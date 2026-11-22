@@ -13,6 +13,8 @@ Your songs live in your own private Cloudflare R2 bucket (the **vault**) and you
 own Supabase project. There is no shared server and no catalog to stream from: you upload the
 music you own, from any of the three apps, and play it anywhere, online or off.
 
+> **Status:** in active development, built for my own setup. There are no ready-made installers: you need your own Supabase project and Cloudflare R2 bucket, and you build the apps yourself (see [Run your own](#run-your-own)). Updates can add database migrations, so apply them before installing a new build.
+
 The library, with the player bar along the bottom. Windows and the web share these screens.
 
 <picture>
