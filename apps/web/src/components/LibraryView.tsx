@@ -52,11 +52,11 @@ export function LibraryView() {
 function EmptyLibrary({ signedIn, onUpload }: { signedIn: boolean; onUpload: () => void }) {
   return (
     <div className="flex flex-col items-center text-center px-6 py-20">
-      <div className="w-20 h-20 rounded-3xl bg-accent-soft text-accent flex items-center justify-center mb-5">
+      <div className="w-20 h-20 rounded-card bg-accent-dim text-accent flex items-center justify-center mb-5">
         <Library className="w-9 h-9" />
       </div>
-      <h2 className="text-xl font-bold">Your library is empty</h2>
-      <p className="text-sm text-muted mt-2 max-w-sm">
+      <h2 className="text-h2 font-bold">Your library is empty</h2>
+      <p className="text-small text-text-dim mt-2 max-w-sm">
         {signedIn
           ? "Upload songs to your vault — or drop music files anywhere on this window."
           : "Sign in (top right) to see the music in your vault."}

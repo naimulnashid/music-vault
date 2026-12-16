@@ -18,7 +18,7 @@ export function DownloadRing({ track, size = 18 }: { track: Track; size?: number
     return (
       <span
         title="Downloaded to this device"
-        className="shrink-0 rounded-full bg-accent text-accent-fg flex items-center justify-center"
+        className="shrink-0 rounded-full bg-accent-fill text-on-accent flex items-center justify-center"
         style={{ width: size - 2, height: size - 2, margin: 1 }}
       >
         <Check className="w-3 h-3" strokeWidth={3.5} />
@@ -35,7 +35,7 @@ export function ProgressRing({ ratio, size = 18, title }: { ratio: number; size?
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="shrink-0 -rotate-90" role="img" aria-label={title}>
       {title && <title>{title}</title>}
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-fg/15" />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-text/15" />
       <circle
         cx={size / 2}
         cy={size / 2}

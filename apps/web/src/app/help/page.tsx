@@ -13,29 +13,29 @@ export const metadata: Metadata = {
  */
 
 function H2({ children }: { children: ReactNode }) {
-  return <h2 className="text-lg font-semibold mt-10 mb-3">{children}</h2>;
+  return <h2 className="text-h2 font-semibold mt-10 mb-3">{children}</h2>;
 }
 
 function P({ children }: { children: ReactNode }) {
-  return <p className="text-sm leading-6 text-muted mb-3">{children}</p>;
+  return <p className="text-small leading-6 text-text-dim mb-3">{children}</p>;
 }
 
 function Li({ children }: { children: ReactNode }) {
-  return <li className="text-sm leading-6 text-muted">{children}</li>;
+  return <li className="text-small leading-6 text-text-dim">{children}</li>;
 }
 
 export default function HelpPage() {
   return (
     <main className="min-h-screen">
       <div className="max-w-2xl mx-auto px-6 py-12">
-        <h1 className="text-2xl font-semibold mb-2">Music Vault Help</h1>
+        <h1 className="text-h2 font-semibold mb-2">Music Vault Help</h1>
         <P>
           One library, three players: the Windows desktop app, the Android app and this
           website share your account, playlists, favorites, queue and listening
           history. Your songs live in your private vault in the cloud; every device
           downloads a track once and keeps it.
         </P>
-        <p className="text-sm">
+        <p className="text-small">
           <Link href="/login" className="text-accent hover:underline">
             ← Back to sign in
           </Link>
@@ -105,7 +105,7 @@ export default function HelpPage() {
         <ul className="list-disc pl-5 space-y-1 mb-3">
           <Li>Mini player: a small always-on-top window; the tray icon has transport controls.</Li>
           <Li>Media keys and the Windows media overlay work out of the box.</Li>
-          <Li>Themes: light, dark or follow the system, plus a pure-black AMOLED mode.</Li>
+          <Li>Themes: light, dark or follow the system.</Li>
           <Li>Sleep timer and synced lyrics (add an .lrc file when you upload a song).</Li>
           <Li>
             Download folder (Downloads view): Change folder picks where downloads are kept, and the

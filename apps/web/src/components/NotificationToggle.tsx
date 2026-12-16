@@ -19,7 +19,7 @@ export function NotificationToggle() {
   };
 
   if (!supported) {
-    return <p className="px-4 pb-2 text-xs text-subtle">This browser doesn’t support notifications.</p>;
+    return <p className="px-4 pb-2 text-caption text-text-faint">This browser doesn’t support notifications.</p>;
   }
 
   return (

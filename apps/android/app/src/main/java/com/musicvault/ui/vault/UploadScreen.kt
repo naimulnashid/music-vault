@@ -53,7 +53,7 @@ import com.musicvault.data.vault.UploadItem
 import com.musicvault.data.vault.UploadStatus
 import com.musicvault.domain.Format
 import com.musicvault.ui.components.PillButton
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * "Upload to your vault" (docs/drive-to-r2-migration.md §2.4): pick files (or
@@ -63,7 +63,7 @@ import com.musicvault.ui.theme.LocalVaultColors
  */
 @Composable
 fun UploadScreen(viewModel: VaultViewModel) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val items by viewModel.items.collectAsStateWithLifecycle()
     val shared by viewModel.shared.collectAsStateWithLifecycle()
     val sharedCover by viewModel.sharedCover.collectAsStateWithLifecycle()
@@ -82,7 +82,7 @@ fun UploadScreen(viewModel: VaultViewModel) {
 
     // imePadding: edge-to-edge leaves the keyboard over the content, so the list
     // shrinks above it and a focused field scrolls into view.
-    Column(modifier = Modifier.fillMaxSize().background(colors.bg).imePadding()) {
+    Column(modifier = Modifier.fillMaxSize().background(colors.canvas).imePadding()) {
         val addFiles = @Composable {
             PillButton(
                 "Add files",
@@ -101,17 +101,17 @@ fun UploadScreen(viewModel: VaultViewModel) {
                 verticalArrangement = Arrangement.Center,
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 32.dp),
             ) {
-                Icon(Icons.Rounded.CloudUpload, null, tint = colors.textMuted, modifier = Modifier.size(48.dp))
+                Icon(Icons.Rounded.CloudUpload, null, tint = colors.textDim, modifier = Modifier.size(48.dp))
                 Spacer(Modifier.size(12.dp))
                 Text(
                     "Choose songs with “Add files”, or share them to MusicVault from another app.",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                 )
                 Text(
                     "You'll review each song's details before anything uploads.",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 13.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 4.dp),
@@ -151,7 +151,7 @@ fun UploadScreen(viewModel: VaultViewModel) {
                                 .padding(12.dp),
                         ) {
                             Text("For all $withSource files", color = colors.text, fontWeight = FontWeight.Medium, fontSize = 14.sp)
-                            Text("Anything filled in here replaces each file's own value. Leave blank to keep them.", color = colors.textMuted, fontSize = 12.sp)
+                            Text("Anything filled in here replaces each file's own value. Leave blank to keep them.", color = colors.textDim, fontSize = 12.sp)
                             Spacer(Modifier.size(8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -204,7 +204,7 @@ fun UploadScreen(viewModel: VaultViewModel) {
                     items.isEmpty() && lastUploaded > 0 -> "$lastUploaded ${if (lastUploaded == 1) "song" else "songs"} uploaded"
                     else -> "$uploadable ready"
                 },
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 13.sp,
                 modifier = Modifier.weight(1f),
             )
@@ -212,7 +212,7 @@ fun UploadScreen(viewModel: VaultViewModel) {
             Button(
                 onClick = viewModel::startUploads,
                 enabled = !running && uploadable > 0,
-                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.accentFg),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accentFill, contentColor = colors.onAccent),
             ) {
                 Icon(Icons.Rounded.CloudUpload, null, modifier = Modifier.size(18.dp))
                 Text(if (running) " Uploading…" else " Upload ${if (uploadable > 0) uploadable else ""}".trimEnd())
@@ -223,7 +223,7 @@ fun UploadScreen(viewModel: VaultViewModel) {
 
 @Composable
 private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Boolean, sharedCover: SharedCover, onPaste: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val editable = item.status == UploadStatus.READY || item.status == UploadStatus.FAILED
     val coverForRow = when (sharedCover) {
         SharedCover.Keep -> item.cover
@@ -249,7 +249,7 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         item.name + (item.source?.let { " · " + Format.formatTime((it.technical.durationSec * 1000).toLong()) } ?: ""),
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -257,12 +257,12 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
                     )
                     if (item.source != null && editable && !running) {
                         IconButton(onClick = onPaste, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Rounded.ContentPaste, "Paste this song's details", tint = colors.textMuted, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ContentPaste, "Paste this song's details", tint = colors.textDim, modifier = Modifier.size(16.dp))
                         }
                     }
                     if (!running && item.status != UploadStatus.UPLOADING) {
                         IconButton(onClick = { viewModel.remove(item.id) }, modifier = Modifier.size(28.dp)) {
-                            Icon(Icons.Rounded.Close, "Remove", tint = colors.textMuted, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Close, "Remove", tint = colors.textDim, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -275,7 +275,7 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
                     LinearProgressIndicator(
                         progress = { (item.sent.toFloat() / item.total).coerceIn(0f, 1f) },
                         color = colors.accent,
-                        trackColor = colors.surface2,
+                        trackColor = colors.surfaceHover,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -298,7 +298,7 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
 /** Paste song details as JSON (data/vault/UploadJson.kt) into one row, or every row they match. */
 @Composable
 private fun PasteDetailsDialog(rowId: String?, viewModel: VaultViewModel, onDismiss: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -312,7 +312,7 @@ private fun PasteDetailsDialog(rowId: String?, viewModel: VaultViewModel, onDism
                 Text(
                     if (rowId != null) "One song as { … }. Only the fields you include change, and you can still edit them."
                     else "One song as { … } or several as [ { … } ]. Each fills the file with the same title. You can still edit them.",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 13.sp,
                 )
                 androidx.compose.material3.OutlinedTextField(
@@ -355,31 +355,31 @@ private fun PasteDetailsDialog(rowId: String?, viewModel: VaultViewModel, onDism
 
 @Composable
 private fun StatusLine(item: UploadItem) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val red = androidx.compose.ui.graphics.Color(0xFFF87171)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         when (item.status) {
             UploadStatus.PREPARING -> {
-                CircularProgressIndicator(strokeWidth = 2.dp, color = colors.textMuted, modifier = Modifier.size(12.dp))
-                Text("Reading file…", color = colors.textMuted, fontSize = 12.sp)
+                CircularProgressIndicator(strokeWidth = 2.dp, color = colors.textDim, modifier = Modifier.size(12.dp))
+                Text("Reading file…", color = colors.textDim, fontSize = 12.sp)
             }
             UploadStatus.INVALID, UploadStatus.FAILED -> {
                 Icon(Icons.Rounded.ErrorOutline, null, tint = red, modifier = Modifier.size(14.dp))
                 Text(item.error.orEmpty(), color = red, fontSize = 12.sp)
             }
-            UploadStatus.QUEUED -> Text("Waiting…", color = colors.textMuted, fontSize = 12.sp)
+            UploadStatus.QUEUED -> Text("Waiting…", color = colors.textDim, fontSize = 12.sp)
             UploadStatus.UPLOADING -> {
-                CircularProgressIndicator(strokeWidth = 2.dp, color = colors.textMuted, modifier = Modifier.size(12.dp))
+                CircularProgressIndicator(strokeWidth = 2.dp, color = colors.textDim, modifier = Modifier.size(12.dp))
                 val pct = if (item.total > 0 && item.stage == "Uploading…") " ${(item.sent * 100 / item.total)}%" else ""
-                Text((item.stage ?: "Uploading…") + pct, color = colors.textMuted, fontSize = 12.sp)
+                Text((item.stage ?: "Uploading…") + pct, color = colors.textDim, fontSize = 12.sp)
             }
             UploadStatus.DONE -> {
                 Icon(Icons.Rounded.CheckCircle, null, tint = colors.accent, modifier = Modifier.size(14.dp))
                 Text(item.outcome ?: "Uploaded", color = colors.accent, fontSize = 12.sp)
             }
             UploadStatus.READY -> item.existingTitle?.let {
-                Icon(Icons.Rounded.Link, null, tint = colors.textMuted, modifier = Modifier.size(14.dp))
-                Text("Matches “$it” — its plays and playlists are kept", color = colors.textMuted, fontSize = 12.sp)
+                Icon(Icons.Rounded.Link, null, tint = colors.textDim, modifier = Modifier.size(14.dp))
+                Text("Matches “$it” — its plays and playlists are kept", color = colors.textDim, fontSize = 12.sp)
             }
         }
     }

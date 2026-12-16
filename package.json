@@ -1,15 +1,17 @@
 {
   "name": "music-vault",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "type": "module",
   "workspaces": [
     "packages/core",
+    "packages/ui",
     "apps/desktop",
     "apps/web",
     "apps/site"
   ],
   "scripts": {
+    "health": "node scripts/health-check.mjs",
     "core:test": "npm run test -w @musicvault/core",
     "core:typecheck": "npm run typecheck -w @musicvault/core",
     "desktop:dev": "npm run tauri dev -w music-vault-desktop",
@@ -30,6 +32,7 @@
     "site:check": "npm run check -w music-vault-site",
     "android:demo-shots": "node apps/android/scripts/demo-shots.mjs",
     "video:render": "npm run render --prefix video/remotion",
-    "android:demo-video": "node apps/android/scripts/demo-video.mjs"
+    "android:demo-video": "node apps/android/scripts/demo-video.mjs",
+    "ui:typecheck": "npm run typecheck -w @musicvault/ui"
   }
 }

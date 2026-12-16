@@ -35,7 +35,7 @@ import com.musicvault.ui.components.AlbumArt
 import com.musicvault.ui.components.EmptyMessage
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Port of AlbumPage.tsx. */
 @Composable
@@ -46,7 +46,7 @@ fun AlbumScreen(
     onBack: () -> Unit,
     onArtistClick: (String) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()
@@ -90,17 +90,17 @@ fun AlbumScreen(
 
 @Composable
 fun PlayPillButton(label: String, onClick: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
-            .background(colors.accent)
+            .background(colors.accentFill)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 8.dp),
     ) {
-        Icon(Icons.Rounded.PlayArrow, null, tint = colors.accentFg, modifier = Modifier.size(18.dp))
+        Icon(Icons.Rounded.PlayArrow, null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
         Spacer(Modifier.size(6.dp))
-        Text(label, color = colors.accentFg, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = colors.onAccent, fontSize = 14.sp, fontWeight = FontWeight.Medium)
     }
 }

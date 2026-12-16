@@ -68,7 +68,7 @@ export function NowPlayingScreen() {
       animate={{ y: 0 }}
       exit={{ y: "100%" }}
       transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
-      className="absolute inset-0 z-20 bg-bg overflow-hidden flex flex-col"
+      className="absolute inset-0 z-20 bg-player overflow-hidden flex flex-col"
     >
       <Ambient track={currentTrack} strength={0.75} />
 
@@ -95,7 +95,7 @@ export function NowPlayingScreen() {
               ) : (
                 <AlbumArt
                   track={currentTrack}
-                  className={`${artSize} aspect-square rounded-2xl object-cover shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] transition-[width] duration-300`}
+                  className={`${artSize} aspect-square rounded-card object-cover shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7)] transition-[width] duration-300`}
                 />
               )}
             </motion.div>
@@ -106,20 +106,20 @@ export function NowPlayingScreen() {
                 key={`t-${currentTrack.id}`}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="text-2xl xl:text-3xl font-bold truncate"
+                className="text-h2 xl:text-h1 font-bold truncate"
               >
                 {currentTrack.title}
               </motion.h1>
-              <div className="text-base text-muted truncate mt-1">
-                <button onClick={() => showArtist(currentTrack.artist)} className="hover:text-fg hover:underline">
+              <div className="text-body text-text-dim truncate mt-1">
+                <button onClick={() => showArtist(currentTrack.artist)} className="hover:text-text hover:underline">
                   {currentTrack.artist}
                 </button>
                 {currentTrack.album && (
                   <>
-                    <span className="mx-2 text-subtle">•</span>
+                    <span className="mx-2 text-text-faint">•</span>
                     <button
                       onClick={() => showAlbum(albumKey(currentTrack))}
-                      className="hover:text-fg hover:underline"
+                      className="hover:text-text hover:underline"
                     >
                       {currentTrack.album}
                     </button>
@@ -152,28 +152,28 @@ export function NowPlayingScreen() {
         </div>
 
         {/* Up next / Lyrics / Details */}
-        <div className="lg:w-[400px] xl:w-[440px] shrink-0 min-h-[420px] lg:min-h-0 flex flex-col rounded-2xl bg-surface/55 backdrop-blur-xl border border-line overflow-hidden">
+        <div className="lg:w-[400px] xl:w-[440px] shrink-0 min-h-[420px] lg:min-h-0 flex flex-col rounded-card bg-surface/55 backdrop-blur-xl border border-border overflow-hidden">
           <div className="flex shrink-0 px-2 pt-2 relative">
             {TABS.map((t) => (
               <button
                 key={t.key}
                 onClick={() => setTab(t.key)}
-                className={`relative flex-1 h-11 text-sm font-semibold transition-colors ${
-                  tab === t.key ? "text-fg" : "text-muted hover:text-fg"
+                className={`relative flex-1 h-11 text-small font-semibold transition-colors ${
+                  tab === t.key ? "text-text" : "text-text-dim hover:text-text"
                 }`}
               >
                 {t.label}
                 {tab === t.key && (
                   <motion.span
                     layoutId="np-tab"
-                    className="absolute left-4 right-4 bottom-0 h-0.5 rounded-full bg-accent"
+                    className="absolute left-4 right-4 bottom-0 h-0.5 rounded-full bg-accent-fill"
                     transition={{ type: "spring", stiffness: 500, damping: 40 }}
                   />
                 )}
               </button>
             ))}
           </div>
-          <div className="h-px bg-line shrink-0" />
+          <div className="h-px bg-border shrink-0" />
           <div className="flex-1 min-h-0 pt-2">
             {tab === "next" && <QueuePanel variant="stage" />}
             {tab === "lyrics" && <LyricsPanel variant="stage" />}
@@ -223,12 +223,12 @@ function TrackDetails({ track }: { track: Track }) {
   ];
   return (
     <div className="h-full overflow-y-auto px-5 py-3 select-text">
-      <dl className="divide-y divide-line">
+      <dl className="divide-y divide-border">
         {rows
           .filter(([, v]) => v)
           .map(([k, v]) => (
-            <div key={k} className="flex gap-4 py-3 text-sm">
-              <dt className="w-24 shrink-0 text-muted">{k}</dt>
+            <div key={k} className="flex gap-4 py-3 text-small">
+              <dt className="w-24 shrink-0 text-text-dim">{k}</dt>
               <dd className="flex-1 min-w-0 font-medium break-words">{v}</dd>
             </div>
           ))}

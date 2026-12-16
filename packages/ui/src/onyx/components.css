@@ -1,0 +1,551 @@
+/*
+ * Styles for the reference components. Every colour is an Onyx token from
+ * dist/web/onyx.css; nothing here may hold a hex. Load after onyx.css.
+ */
+
+/* The base text of an app: put .shell (AppShell) or this class on the root. */
+.shell, .onyx-root { font-family: var(--font-sans); font-size: var(--fs-body); line-height: 1.5; }
+
+/* Every size below assumes border-box. Without it, width: 100% plus padding
+   overflows its parent (found by rendering the demo, 2026-11-12). */
+*, *::before, *::after { box-sizing: border-box; }
+
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ chips */
+
+.chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 0.4rem 0.8rem; border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong); background: transparent;
+  color: var(--text-dim); font: inherit; font-size: var(--fs-small); white-space: nowrap;
+  text-decoration: none; cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+.chip:hover { color: var(--text); background: var(--surface-hover); }
+.chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.chip[data-active='true'] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.chip[data-disabled='true'] { opacity: 0.35; cursor: not-allowed; }
+.chip--small { padding: 0.25rem 0.65rem; font-size: var(--fs-caption); }
+
+/* ------------------------------------------------------------------ pager */
+
+.pager {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 0.75rem 1rem; margin-top: 1.25rem; padding-top: 1.1rem;
+  border-top: 1px solid var(--border);
+}
+.pager-range { margin: 0; font-size: var(--fs-small); color: var(--text-dim); white-space: nowrap; }
+.pager-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 0.45rem; }
+.pager-pages { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0 0.35rem; }
+.pager-number { min-width: 2.4rem; padding-inline: 0.55rem; }
+.pager-gap { color: var(--text-faint); padding: 0 0.15rem; }
+.pager-jump {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-size: var(--fs-small); color: var(--text-dim); white-space: nowrap;
+}
+.pager-input {
+  width: 4.2rem; font: inherit; font-size: var(--fs-small); color: var(--text); text-align: center;
+  background: var(--surface-inset); border: 1px solid var(--border-input);
+  border-radius: var(--radius-sm); padding: 0.3rem 0.5rem;
+}
+.pager-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+
+/* ---------------------------------------------------------------- heat map */
+
+.heatmap { --hm-daycol: 34px; --hm-gap: 3px; }
+
+/*
+ * The padding is a gutter for the hover growth. The columns are 1fr, so the
+ * grid fills its box exactly and a last-column cell would scale past the edge
+ * and raise a scrollbar. Keep it at least cell x (scale - 1) / 2.
+ */
+.heatmap-scroll { overflow-x: auto; padding: 6px; margin: -6px; }
+
+.heatmap-plot {
+  display: grid; grid-template-rows: auto repeat(7, auto);
+  column-gap: var(--hm-gap); row-gap: var(--hm-gap); align-items: center;
+}
+.heatmap-month {
+  font-size: var(--fs-caption); font-weight: 500; line-height: 15px; white-space: nowrap;
+  color: var(--text-faint); align-self: end;
+}
+/* A month that starts in the last columns has no room to its right, so its
+   label is anchored to the right edge of the grid instead of overflowing it. */
+.heatmap-month--end { justify-self: end; }
+.heatmap-day { font-size: var(--fs-caption); line-height: 1; white-space: nowrap; color: var(--text-faint); padding-right: 8px; }
+
+.heatmap-cell {
+  display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius-xs);
+  outline: 1px solid transparent;
+  transition: transform 140ms var(--ease), outline-color 140ms var(--ease);
+}
+/* A day with no data is a hairline, not a fill: it must never read as a quiet day. */
+.heatmap-cell[data-nodata='true'] { box-shadow: inset 0 0 0 1px var(--hm-none-ring); }
+.heatmap-cell:hover { transform: scale(1.14); outline-color: var(--text-faint); }
+a.heatmap-cell:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+/* No hover on touch: a finger cannot aim at an 11px square. */
+@media (hover: none) { .heatmap-cell:hover { transform: none; outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .heatmap-cell { transition: none; } }
+
+.heatmap-swatch { display: inline-block; width: 13px; height: 13px; border-radius: var(--radius-xs); }
+
+/* 1fr auto 1fr centres Expand on the card, not between two texts of unequal width. */
+.heatmap-legend {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px;
+  margin-top: 16px; font-size: var(--fs-caption); color: var(--text-faint);
+}
+.heatmap-summary { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heatmap-scale { white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; justify-self: end; }
+.heatmap-block { margin-bottom: 28px; }
+.heatmap-block-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 0 0 10px; font-size: var(--fs-small); font-weight: 600; color: var(--text);
+}
+.heatmap-block-total { color: var(--text-dim); font-weight: 500; }
+
+/* --------------------------------------------------------------- hour grid */
+
+/* Rows are named things, columns the 24 hours. Cells, colours and hover are
+   the heat map's own (.heatmap-cell); only the two label tracks differ. */
+.hour-grid { --hg-namecol: 172px; }
+.hour-grid-plot { display: grid; column-gap: var(--hm-gap); row-gap: var(--hm-gap); align-items: center; }
+.hour-grid-hour {
+  font-size: var(--fs-small); line-height: 1; text-align: center; padding-bottom: 5px;
+  color: var(--text-faint); font-variant-numeric: tabular-nums;
+}
+.hour-grid-name {
+  min-width: 0; padding-right: 12px; font-size: var(--fs-small); color: var(--text-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none;
+}
+a.hour-grid-name:hover { color: var(--accent-bright); }
+.hour-grid-empty { margin: 0; font-size: var(--fs-small); color: var(--text-dim); }
+/* A chart with too little to draw keeps its height (the caller sets it), so nothing moves when it fills. */
+.chart-empty { display: grid; place-items: center; margin: 0; padding: 0 var(--space-4); text-align: center; font-size: var(--fs-small); color: var(--text-dim); }
+a.hour-grid-name:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: 4px; }
+
+/* ------------------------------------------------------------------- donut */
+
+.donut-layout { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; align-items: center; gap: 28px; margin: 0; }
+/* A size container, so the centre figure follows the ring's SMALLER side:
+   the ring is a circle, so the hole is set by whichever of width and height
+   is less. Its height is always set inline by Donut.tsx. */
+.donut-ring { position: relative; container-type: size; }
+/* The centre text is later in the DOM than the chart; without this it paints over the tooltip. */
+.donut-ring .recharts-tooltip-wrapper { z-index: 2; }
+.donut-ring .recharts-sector { transition: fill-opacity var(--dur) var(--ease); outline: none; }
+.donut-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; pointer-events: none; z-index: 1;
+}
+/* The stat style, shrunk to fit the hole: never larger than the style. */
+.donut-center-value { font-size: min(var(--fs-stat), 10cqmin); font-weight: 650; letter-spacing: -0.035em; color: var(--text); }
+.donut-center-label { font-size: var(--fs-caption); color: var(--text-faint); }
+
+/* Columns, not a grid: they fill top to bottom, so the left column is the top
+   half of the ranking in order. Never give this a max-height: a multi-column
+   box does not scroll its overflow, it lays it out past its right edge. */
+.donut-legend { list-style: none; margin: 0; padding: 0; columns: 2 260px; column-gap: 28px; }
+.donut-legend-row { break-inside: avoid; transition: opacity var(--dur) var(--ease); }
+.donut-legend-row.is-dim { opacity: 0.35; }
+.donut-legend-entry {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3.6rem; align-items: center;
+  gap: 10px; padding: 7px 8px; border-radius: var(--radius-sm); color: var(--text); text-decoration: none;
+}
+/* With logos: one more column, present on every row (Donut.tsx), so a row
+   without a logo cannot push its name into the wrong column. */
+.donut-legend[data-marks='true'] .donut-legend-entry { grid-template-columns: auto 22px minmax(0, 1fr) auto 3.6rem; }
+.donut-legend-mark { width: 22px; height: 22px; display: grid; place-items: center; }
+a.donut-legend-entry:hover { background: var(--surface-hover); }
+a.donut-legend-entry:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.donut-legend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.donut-legend-value { color: var(--text-dim); white-space: nowrap; }
+.donut-legend-share { text-align: right; color: var(--text-dim); }
+.donut-legend-more { font-size: var(--fs-caption); color: var(--text-faint); }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex: none; }
+
+@container (max-width: 560px) { .donut-layout { grid-template-columns: 1fr; } }
+
+/* -------------------------------------------------------------- usage ring */
+/* Used versus a limit: a ring and its figures (UsageRing.tsx). As many to a row as fit. */
+.usage-list {
+  display: grid; gap: var(--space-4) var(--space-6); margin: 0; padding: 0; list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+.usage { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.usage-ring { flex: none; display: block; }
+.usage-track { fill: none; stroke: var(--accent-dim); }
+.usage-ink { fill: none; stroke: var(--accent); stroke-linecap: round; }
+/* Sized in the ring's 64-unit box, so it scales with the ring. */
+.usage-centre { fill: var(--text); font-size: var(--fs-small); font-weight: 650; font-variant-numeric: tabular-nums; }
+.usage[data-level='warn'] .usage-track { stroke: var(--warning-dim); }
+.usage[data-level='warn'] .usage-ink { stroke: var(--warning); }
+.usage[data-level='warn'] .usage-centre { fill: var(--warning); }
+.usage[data-level='warn'] .usage-flag { color: var(--warning); }
+.usage[data-level='over'] .usage-track { stroke: var(--danger-dim); }
+.usage[data-level='over'] .usage-ink { stroke: var(--danger); }
+.usage[data-level='over'] .usage-centre { fill: var(--danger); }
+.usage[data-level='over'] .usage-flag { color: var(--danger); }
+/* Each line beside the ring is one line, cut with an ellipsis; the caller puts the full text in a title. */
+.usage-text { display: grid; gap: 0.1rem; min-width: 0; font-size: var(--fs-small); color: var(--text-dim); }
+.usage-text > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usage-name { color: var(--text); font-weight: 600; }
+.usage-strong { color: var(--text); font-weight: 600; }
+.usage-flag { display: inline-flex; vertical-align: -2px; margin-right: 0.3rem; }
+
+/* ----------------------------------------------------------- chart tooltip */
+
+.chart-tooltip {
+  background: var(--popover); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  padding: 12px 15px; box-shadow: var(--shadow-pop); font-size: var(--fs-small); min-width: 180px;
+}
+.chart-tooltip-title { display: flex; align-items: center; gap: 9px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.chart-tooltip-figure { font-size: var(--fs-h2); font-weight: 650; color: var(--accent-bright); }
+/* Beside the figure, quieter: "above trend", "12% of traffic". */
+.chart-tooltip-tag { margin-left: 8px; font-size: var(--fs-small); font-weight: 500; color: var(--text-dim); }
+/* One fact per line. The rows share three columns (label, value, share), so
+   the values of every line start and end on the same edges. */
+.chart-tooltip-rows { display: grid; grid-template-columns: auto auto auto; gap: 3px 12px; margin: 8px 0 0; justify-content: start; }
+.chart-tooltip-row { display: contents; }
+.chart-tooltip-row dt { display: flex; align-items: center; gap: 7px; color: var(--text-dim); }
+.chart-tooltip-row dd { margin: 0; text-align: right; font-weight: 600; color: var(--text); }
+.chart-tooltip-row dd.chart-tooltip-share { font-weight: 400; color: var(--text-faint); }
+.chart-tooltip-note { color: var(--text-faint); margin-top: 6px; font-size: var(--fs-caption); }
+.chart-tooltip, .chart-tooltip * { white-space: nowrap; }
+
+/* ------------------------------------------------------------------ charts */
+
+/* Recharts draws axis text and grid lines as SVG; these give every chart the
+   same ones, so no chart sets a colour or a size of its own (Charts.tsx).
+   Axis text is the small style, never smaller (components, "Charts"). */
+.chart { min-width: 0; }
+.chart .recharts-cartesian-axis-tick-value { font-size: var(--fs-small); fill: var(--text-faint); font-variant-numeric: tabular-nums; }
+.chart .recharts-cartesian-grid line { stroke: var(--chart-grid); }
+.chart .recharts-surface, .chart .recharts-wrapper *:focus { outline: none; }
+.chart .recharts-bar-rectangle path, .chart .recharts-area-area { transition: fill-opacity var(--dur) var(--ease); }
+/* A limit line (LevelChart): dashed, faint, labelled at its right end. CSS beats Recharts' own stroke attribute. */
+.chart .chart-limit line { stroke: var(--text-faint); }
+.chart .chart-limit-label { font-size: var(--fs-small); fill: var(--text-dim); font-variant-numeric: tabular-nums; }
+
+/* The key of a multi-series chart: centred under the plot, high to low. */
+.chart-legend {
+  list-style: none; margin: var(--space-3) 0 0; padding: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px;
+  font-size: var(--fs-small); color: var(--text-dim);
+}
+.chart-legend-item { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+.chart-legend-value { color: var(--text-faint); }
+/* The highest value, at the right of a chart card's head. */
+.card-callout { font-size: var(--fs-small); color: var(--text-dim); white-space: nowrap; }
+.card-callout strong { font-weight: 600; color: var(--text); }
+
+/* ----------------------------------------------------------------- buttons */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.5rem; padding: 0 1rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong); background: transparent; color: var(--text);
+  font: inherit; font-size: var(--fs-small); font-weight: 550; white-space: nowrap; cursor: pointer;
+  transition: box-shadow var(--dur) var(--ease), border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease), opacity var(--dur-fast) var(--ease);
+}
+.btn:hover { background: var(--surface-hover); }
+.btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn--ghost { border-color: transparent; color: var(--text-dim); }
+/* The fill never lightens on hover: text on a brighter accent drops under 4.5:1. */
+.btn--primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-fill); box-shadow: 0 0 0 4px var(--accent-glow); }
+.btn--danger { background: var(--danger-dim); border-color: var(--danger); color: var(--danger); }
+/* Nothing changed yet: dim, still clickable. */
+.btn[data-idle='true'] { opacity: 0.55; }
+
+/* ------------------------------------------------------------------ fields */
+
+.field { display: grid; gap: 0.4rem; }
+.field-label { font-size: var(--fs-small); color: var(--text-dim); }
+.field-input {
+  min-height: 2.5rem; padding: 0 0.75rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-input); background: var(--surface-inset); color: var(--text);
+  font: inherit;
+}
+.field-input::placeholder { color: var(--text-faint); }
+.field-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.field-input[aria-invalid='true'] { border-color: var(--danger); }
+.field-error { font-size: var(--fs-small); color: var(--danger); }
+
+.range-menu {
+  min-height: 2.1rem; padding: 0 0.6rem; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-dim);
+  font: inherit; font-size: var(--fs-small); cursor: pointer;
+}
+.range-menu:hover { color: var(--text); }
+.range-menu:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ------------------------------------------------------------------ dialog */
+
+/* The <dialog> itself fills the screen and is the backdrop's hit target. */
+.dialog {
+  width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: var(--space-4);
+  border: 0; background: transparent; color: inherit;
+  display: none; align-items: center; justify-content: center;
+}
+.dialog[open] { display: flex; }
+.dialog::backdrop { background: var(--scrim); }
+.dialog-box {
+  width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column;
+  background: var(--popover); border: 1px solid var(--border-strong); border-radius: var(--radius);
+  box-shadow: var(--shadow-pop);
+}
+.dialog--wide .dialog-box { width: min(920px, 100%); }
+.dialog-title { margin: 0; padding: var(--space-5) var(--space-6) 0; font-size: var(--fs-h2); font-weight: 600; }
+/* The one scroll area. Nothing inside it may scroll by itself. */
+.dialog-body {
+  padding: var(--space-5) var(--space-6); overflow-y: auto;
+  display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.dialog-actions {
+  display: flex; justify-content: flex-end; gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-5); border-top: 1px solid var(--border);
+}
+
+/* ------------------------------------------------------------------- toast */
+
+.toast-stack {
+  position: fixed; top: var(--space-4); right: var(--space-4); z-index: 1000;
+  display: grid; gap: var(--space-2); justify-items: end; pointer-events: none;
+}
+.toast {
+  pointer-events: auto; display: flex; align-items: center; gap: var(--space-3);
+  max-width: min(420px, calc(100vw - 2 * var(--space-4)));
+  padding: 0.7rem 0.9rem; border-radius: var(--radius-sm);
+  background: var(--popover); border: 1px solid var(--border-strong); box-shadow: var(--shadow-pop);
+  color: var(--text); font-size: var(--fs-small);
+  animation: toast-in var(--dur) var(--ease);
+}
+.toast[data-tone='error'] { border-color: var(--danger); }
+.toast-action {
+  border: 0; background: none; padding: 0; font: inherit; font-weight: 600;
+  color: var(--accent-bright); cursor: pointer;
+}
+.toast-close { border: 0; background: none; padding: 0 0.2rem; font: inherit; color: var(--text-dim); cursor: pointer; }
+.toast-action:focus-visible, .toast-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+/* ------------------------------------------------------------------- shell */
+
+.shell { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: 100vh; background: var(--canvas); color: var(--text); }
+.shell[data-has-rail='false'] { grid-template-columns: minmax(0, 1fr); }
+.shell-main { display: flex; flex-direction: column; min-width: 0; }
+
+.rail {
+  position: sticky; top: 0; height: 100vh; width: var(--side-w);
+  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3);
+  background: var(--surface); border-right: 1px solid var(--border);
+  transition: width var(--dur) var(--ease);
+}
+:root[data-rail='collapsed'] .rail { width: var(--side-w-collapsed); }
+.rail-burger {
+  width: 2.5rem; height: 2.5rem; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-dim); cursor: pointer; display: grid; place-items: center;
+}
+.rail-burger:hover { background: var(--surface-hover); color: var(--text); }
+.rail-burger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.rail-list { display: grid; gap: var(--space-1); }
+.rail-item {
+  display: flex; align-items: center; gap: var(--space-3); min-height: 2.75rem; padding: 0 0.5rem;
+  border-radius: var(--radius-sm); color: var(--text-dim); font-size: var(--fs-small); text-decoration: none; white-space: nowrap; overflow: hidden;
+}
+.rail-item:hover { background: var(--surface-hover); color: var(--text); }
+.rail-item[data-active='true'] { background: var(--accent-dim); color: var(--accent-bright); }
+.rail-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.rail-mark { flex: none; width: 24px; height: 24px; display: grid; place-items: center; }
+:root[data-rail='collapsed'] .rail-label { display: none; }
+
+/* Sticky, and allowed to wrap by content: tabs left, controls right. */
+.topbar {
+  position: sticky; top: 0; z-index: 10; min-height: var(--topbar-min-h);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--gutter-page);
+  background: var(--topbar-bg); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);
+}
+.topbar-left, .topbar-right { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.topbar-right { margin-left: auto; }
+.topbar-brand { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+.topbar-brand-icon { width: 24px; height: 24px; display: grid; place-items: center; }
+.topbar-tabs { display: flex; align-items: center; gap: var(--space-1); min-width: 0; }
+.nav-link {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.25rem; padding: 0 0.8rem;
+  border-radius: var(--radius-sm); color: var(--text-dim); font-size: var(--fs-small); text-decoration: none; white-space: nowrap;
+}
+.nav-link:hover { background: var(--surface-hover); color: var(--text); }
+.nav-link[data-active='true'] { background: var(--accent-dim); color: var(--accent-bright); }
+.nav-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The thin rule between the primary action and the utilities. */
+.topbar-sep { width: 1px; height: 1.5rem; background: var(--border-strong); }
+
+/* A moderate maximum width: not edge to edge, not a narrow column. One value,
+   the content-max token, read here and nowhere else. */
+.container { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: var(--space-6) var(--gutter-page); flex: 1; }
+.footer {
+  display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap;
+  padding: var(--space-4) var(--gutter-page); border-top: 1px solid var(--border);
+  font-size: var(--fs-caption); color: var(--text-faint);
+}
+
+/* -------------------------------------------------------------------- card */
+
+/* The one card. A container, so what is inside (a donut, a legend) can adapt
+   to the card's width instead of the window's. Chart cards do not lift. */
+.card {
+  container-type: inline-size; min-width: 0; padding: var(--pad-card);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+/* Title left; on the right the chart's highest value or its range menu. */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); }
+.card-head h2 { margin: 0; font-size: var(--fs-h2); font-weight: 600; letter-spacing: -0.01em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Paired cards: equal columns that stack when there is no room for two. */
+.grid-2 { display: grid; gap: var(--gap-grid); grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+
+/* ------------------------------------------------------------ small parts */
+
+/* Read by screen readers, not drawn. */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* An icon-only button: the three-dot menu, the theme toggle, a pencil. */
+.icon-btn {
+  flex: none; width: 2.25rem; height: 2.25rem; display: inline-grid; place-items: center;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-dim); cursor: pointer;
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.icon-btn:hover, .icon-btn[aria-expanded='true'] { background: var(--surface-hover); color: var(--text); }
+.icon-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* Moon in dark, sun in light. CSS picks, so it is right before any script runs. */
+.theme-icon--sun { display: none; }
+:root[data-theme='light'] .theme-icon--sun { display: block; }
+:root[data-theme='light'] .theme-icon--moon { display: none; }
+
+/* -------------------------------------------------------------------- menu */
+
+/* Fixed to its button, in a portal (Menu.tsx). No max-height: a menu shows its whole list. */
+.menu {
+  position: fixed; z-index: 900; display: flex; flex-direction: column;
+  min-width: 12rem; max-width: 20rem; padding: 0.3rem;
+  background: var(--popover); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop); animation: menu-in var(--dur-fast) var(--ease);
+}
+.menu-item {
+  display: flex; align-items: center; gap: 0.6rem; min-height: 2.25rem; padding: 0 0.65rem;
+  border: 0; border-radius: 6px; background: none; color: var(--text-dim);
+  font: inherit; font-size: var(--fs-small); text-align: left; white-space: nowrap; cursor: pointer;
+}
+.menu-item:hover:not(:disabled), .menu-item:focus-visible { background: var(--surface-hover); color: var(--text); outline: none; }
+.menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.menu-item:disabled { opacity: 0.5; cursor: default; }
+.menu-item[data-danger='true'], .menu-item[data-danger='true']:hover:not(:disabled) { color: var(--danger); }
+.menu-item[aria-checked='true'] { color: var(--accent-bright); font-weight: 600; }
+/* A fixed slot, so labels line up whether or not a row has an icon or a tick. */
+.menu-item-icon { flex: none; width: 1rem; height: 1rem; display: grid; place-items: center; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
+
+/* ------------------------------------------------------------------- table */
+
+/* Every column is as wide as its content except the one marked .cell-fill
+   (the name), which takes what is left and truncates: width 100% claims the
+   spare room and max-width 0 lets it shrink below its text. So the table is
+   never wider than its card and no column needs a width set by hand. */
+.table { width: 100%; border-collapse: collapse; font-size: var(--fs-body); }
+.table th, .table td { padding: 0.7rem 0.75rem; text-align: left; white-space: nowrap; }
+.table .cell-fill { width: 100%; max-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.table th {
+  font-size: var(--fs-label); font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--text-faint); border-bottom: 1px solid var(--border);
+}
+.table td { border-top: 1px solid var(--border); color: var(--text); }
+.table tbody tr:first-child td { border-top: 0; }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.table tbody tr { transition: background var(--dur-fast) var(--ease); }
+.table tbody tr:hover { background: var(--surface-hover); }
+/* The cell that holds a row's menu or pencil: as narrow as its button. */
+.table .cell-actions { padding-block: 0; text-align: right; }
+.table a { color: inherit; text-decoration: none; }
+.table a:hover { color: var(--accent-bright); }
+.table a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+
+/* The header's control inherits the header's look; aria-sort stays on the <th>. */
+.th-sort {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 0.3rem;
+  cursor: pointer; transition: color var(--dur-fast) var(--ease);
+}
+/* Flex, not inline-flex: an inline box that starts with the empty arrow slot
+   sits on a different baseline and makes numeric headers 2px taller. */
+.table .num .th-sort { justify-content: flex-end; }
+.th-sort:hover { color: var(--text); }
+.th-sort:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; border-radius: 4px; }
+.table th[data-sorted='true'] { color: var(--accent-bright); }
+/* Always there, so a header does not change width when the sort moves to it. */
+.th-arrow { flex: none; width: 14px; height: 14px; display: inline-grid; place-items: center; }
+
+/* -------------------------------------------------------------- score card */
+
+/* The cards decide their columns from the room the grid really has. */
+.score-grid {
+  display: grid; gap: var(--gap-grid);
+  grid-template-columns: repeat(auto-fit, minmax(var(--col-min), 1fr));
+}
+.score-card {
+  container-type: inline-size; display: block; min-width: 0; padding: var(--pad-card);
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-card); color: var(--text); text-decoration: none;
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+/* A 2px lift and an accent edge with a restrained glow. Chart cards do not lift. */
+.score-card:hover {
+  transform: translateY(-2px); border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover), 0 0 0 3px var(--accent-glow);
+}
+a.score-card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.score-label { display: flex; align-items: center; gap: 0.5rem; color: var(--text-faint); white-space: nowrap; }
+.score-icon { flex: none; display: grid; place-items: center; }
+/* Capped by the card's own width (cqi), so a long figure shrinks instead of overflowing. */
+.score-value {
+  margin-top: 0.6rem; font-size: min(var(--fs-stat), 13cqi); font-weight: 650;
+  letter-spacing: -0.035em; line-height: 1.1; white-space: nowrap;
+}
+.score-card[data-headline='true'] .score-value { font-size: min(var(--fs-hero), 16cqi); color: var(--accent-bright); }
+.score-value[data-tone='positive'] { color: var(--success); }
+.score-value[data-tone='negative'] { color: var(--danger); }
+.score-unit { margin-left: 0.35rem; font-size: 0.42em; font-weight: 600; letter-spacing: 0; color: var(--text-dim); }
+.score-change {
+  display: flex; align-items: center; gap: 0.3rem; min-height: 1.4rem; margin-top: 0.5rem;
+  font-size: var(--fs-small); color: var(--text-dim); white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) { .score-card { transition: none; } .score-card:hover { transform: none; } }
+
+/* ---------------------------------------------------------------- skeleton */
+
+/* The bar is the border shade, the sweep the hover shade: the quietest pair
+   that still shows on a card in BOTH themes. The inset shade is within 1.03:1
+   of a dark card and the bars vanished (found by rendering, 2026-11-12). */
+.skeleton, .sk-mask::after {
+  background: linear-gradient(90deg, var(--border) 25%, var(--surface-hover) 50%, var(--border) 75%);
+  background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; border-radius: var(--radius-sm);
+}
+.sk-block { display: block; }
+.sk-block[data-round='true'] { border-radius: var(--radius-pill); }
+/* Real text, invisible: one bar per line, wrapping where the text wraps. */
+.sk-text { color: transparent !important; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; user-select: none; }
+.sk-text * { color: transparent !important; }
+.sk-mask { position: relative; user-select: none; }
+.sk-mask * { color: transparent !important; }
+.sk-mask::after { content: ''; position: absolute; inset: 0; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .sk-mask::after { animation: none; } }

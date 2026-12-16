@@ -117,7 +117,7 @@ export function Slider({
     >
       <div
         ref={trackRef}
-        className="relative w-full rounded-full bg-fg/15 transition-[height] duration-150 group-hover/slider:h-[var(--th-hover)] group-data-[dragging]/slider:h-[var(--th-hover)]"
+        className="relative w-full rounded-full bg-text/15 transition-[height] duration-150 group-hover/slider:h-[var(--th-hover)] group-data-[dragging]/slider:h-[var(--th-hover)]"
         style={
           {
             height: thickness,
@@ -127,11 +127,11 @@ export function Slider({
       >
         {buffered !== undefined && buffered > 0 && (
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-fg/20"
+            className="absolute inset-y-0 left-0 rounded-full bg-text/20"
             style={{ width: `${Math.min(1, buffered) * 100}%` }}
           />
         )}
-        <div className="absolute inset-y-0 left-0 rounded-full bg-accent" style={{ width: `${ratio * 100}%` }} />
+        <div className="absolute inset-y-0 left-0 rounded-full bg-accent-fill" style={{ width: `${ratio * 100}%` }} />
         <div
           className="absolute top-1/2 w-3.5 h-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_1px_6px_rgb(0_0_0/0.4)] scale-0 transition-transform duration-150 group-hover/slider:scale-100 group-focus-visible/slider:scale-100 group-data-[dragging]/slider:scale-110"
           style={{ left: `${ratio * 100}%` }}
@@ -139,7 +139,7 @@ export function Slider({
       </div>
       {formatTooltip && tooltipRatio !== null && (
         <div
-          className="pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 px-2 py-1 rounded-md bg-surface-3 text-fg text-[11px] font-semibold tabular-nums shadow-lg whitespace-nowrap"
+          className="pointer-events-none absolute bottom-full mb-2 -translate-x-1/2 px-2 py-1 rounded-md bg-border-strong text-text text-caption font-semibold tabular-nums shadow-lg whitespace-nowrap"
           style={{ left: `${tooltipRatio * 100}%` }}
         >
           {formatTooltip(tooltipRatio * safeMax)}

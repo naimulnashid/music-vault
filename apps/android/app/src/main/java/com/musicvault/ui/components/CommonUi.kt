@@ -14,7 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** View title row (big bold title, actions on the right) — same look as desktop/web. */
 @Composable
@@ -23,7 +23,7 @@ fun ViewHeader(
     modifier: Modifier = Modifier,
     trailing: @Composable () -> Unit = {},
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     androidx.compose.foundation.layout.Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -51,7 +51,7 @@ fun HorizontalBorder(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(LocalVaultColors.current.border)
+            .background(LocalOnyx.current.border)
     )
 }
 
@@ -59,7 +59,7 @@ fun HorizontalBorder(modifier: Modifier = Modifier) {
 fun EmptyMessage(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        color = LocalVaultColors.current.textMuted,
+        color = LocalOnyx.current.textDim,
         fontSize = 14.sp,
         textAlign = TextAlign.Center,
         modifier = modifier

@@ -74,7 +74,7 @@ export function NowPlayingBar() {
   return (
     <div
       onClick={onBarClick}
-      className={`relative shrink-0 h-[72px] md:h-20 z-30 bg-surface/85 backdrop-blur-2xl border-t border-line ${currentTrack ? "cursor-pointer" : ""}`}
+      className={`relative shrink-0 h-[72px] md:h-20 z-30 bg-surface/85 backdrop-blur-2xl border-t border-border ${currentTrack ? "cursor-pointer" : ""}`}
     >
       {/* Seek line along the top edge; grows when hovered. */}
       <div className="absolute -top-2 inset-x-0" data-no-expand>
@@ -111,20 +111,20 @@ export function NowPlayingBar() {
             )}
           </button>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-semibold">{currentTrack?.title ?? "Nothing playing"}</div>
-            <div className="truncate text-xs text-muted">
+            <div className="truncate text-small font-semibold">{currentTrack?.title ?? "Nothing playing"}</div>
+            <div className="truncate text-caption text-text-dim">
               <DownloadHint />
               {currentTrack ? (
                 <>
-                  <button onClick={() => showArtist(currentTrack.artist)} className="hover:text-fg hover:underline">
+                  <button onClick={() => showArtist(currentTrack.artist)} className="hover:text-text hover:underline">
                     {currentTrack.artist}
                   </button>
                   {currentTrack.album && (
                     <>
-                      <span className="mx-1.5 text-subtle">•</span>
+                      <span className="mx-1.5 text-text-faint">•</span>
                       <button
                         onClick={() => showAlbum(albumKey(currentTrack))}
-                        className="hover:text-fg hover:underline"
+                        className="hover:text-text hover:underline"
                       >
                         {currentTrack.album}
                       </button>
@@ -158,17 +158,17 @@ export function NowPlayingBar() {
 
         {/* Transport */}
         <div className="flex items-center justify-center gap-1 md:gap-2 md:flex-1">
-          <span className="hidden lg:block w-12 text-right text-xs text-muted tabular-nums">{formatTime(currentTime)}</span>
+          <span className="hidden lg:block w-12 text-right text-caption text-text-dim tabular-nums">{formatTime(currentTime)}</span>
           <ShuffleButton className="max-sm:hidden" iconClassName="w-5 h-5" />
-          <IconButton label="Previous" size="md" onClick={prev} disabled={disabled} className="max-sm:hidden text-fg!">
+          <IconButton label="Previous" size="md" onClick={prev} disabled={disabled} className="max-sm:hidden text-text!">
             <SkipBack className="w-6 h-6 fill-current" />
           </IconButton>
           <PlayPauseButton size="md" className="w-12! h-12!" />
-          <IconButton label="Next" size="md" onClick={next} disabled={disabled} className="text-fg!">
+          <IconButton label="Next" size="md" onClick={next} disabled={disabled} className="text-text!">
             <SkipForward className="w-6 h-6 fill-current" />
           </IconButton>
           <RepeatButton className="max-sm:hidden" iconClassName="w-5 h-5" />
-          <span className="hidden lg:block w-12 text-xs text-muted tabular-nums">{formatTime(duration)}</span>
+          <span className="hidden lg:block w-12 text-caption text-text-dim tabular-nums">{formatTime(duration)}</span>
         </div>
 
         {/* Sound + panels */}

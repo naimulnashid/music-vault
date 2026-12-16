@@ -34,23 +34,23 @@ function StatusLine({ item }: { item: UploadItem }) {
   switch (item.status) {
     case "preparing":
       return (
-        <span className="flex items-center gap-1 text-xs text-muted">
+        <span className="flex items-center gap-1 text-caption text-text-dim">
           <Loader2 className="w-3 h-3 animate-spin" /> Reading file…
         </span>
       );
     case "invalid":
     case "failed":
       return (
-        <span className="flex items-center gap-1 text-xs text-danger">
+        <span className="flex items-center gap-1 text-caption text-danger">
           <AlertCircle className="w-3 h-3 shrink-0" /> {item.error}
         </span>
       );
     case "queued":
-      return <span className="text-xs font-semibold text-muted">Waiting…</span>;
+      return <span className="text-caption font-semibold text-text-dim">Waiting…</span>;
     case "uploading": {
       const pct = item.stage === "uploading" ? percent(item) : null;
       return (
-        <span className="flex items-center gap-1 text-xs text-muted">
+        <span className="flex items-center gap-1 text-caption text-text-dim">
           <Loader2 className="w-3 h-3 animate-spin" /> {STAGE_TEXT[item.stage ?? "resolving"]}
           {pct !== null && ` ${pct}%`}
         </span>
@@ -58,7 +58,7 @@ function StatusLine({ item }: { item: UploadItem }) {
     }
     case "done":
       return (
-        <span className="flex items-center gap-1 text-xs text-accent">
+        <span className="flex items-center gap-1 text-caption text-accent">
           <CheckCircle2 className="w-3 h-3" />
           {item.outcome?.status === "already-in-vault"
             ? "Already in your vault"
@@ -69,7 +69,7 @@ function StatusLine({ item }: { item: UploadItem }) {
       );
     default:
       return item.existing ? (
-        <span className="flex items-center gap-1 text-xs text-muted">
+        <span className="flex items-center gap-1 text-caption text-text-dim">
           <Link2 className="w-3 h-3" /> Matches “{item.existing.title}” — its plays and playlists are kept
         </span>
       ) : null;
@@ -87,7 +87,7 @@ function ItemRow({ item, sharedCoverUrl }: { item: UploadItem; sharedCoverUrl?: 
   const fileName = item.name;
 
   return (
-    <div className="rounded-xl bg-surface-2/40 border border-line p-3">
+    <div className="rounded-control bg-surface-hover/40 border border-border p-3">
       <div className="flex gap-3">
         {item.source ? (
           <CoverControl
@@ -99,22 +99,22 @@ function ItemRow({ item, sharedCoverUrl }: { item: UploadItem; sharedCoverUrl?: 
             onRemove={() => setItemCover(item.id, null)}
           />
         ) : (
-          <div className="w-16 h-16 rounded-md bg-surface-2 shrink-0" />
+          <div className="w-16 h-16 rounded-md bg-surface-hover shrink-0" />
         )}
         <div className="flex-1 min-w-0 space-y-2">
-          <div className="flex items-center gap-2 text-xs text-muted">
+          <div className="flex items-center gap-2 text-caption text-text-dim">
             <span className="truncate" title={item.name}>
               {fileName}
             </span>
             {item.source && <span className="shrink-0">· {formatTime(item.source.technical.duration)}</span>}
             <div className="flex-1" />
             {item.source && editable && !running && (
-              <button onClick={() => setPasting(true)} title="Paste this song's details as JSON" className="hover:text-fg">
+              <button onClick={() => setPasting(true)} title="Paste this song's details as JSON" className="hover:text-text">
                 <ClipboardPaste className="w-3.5 h-3.5" />
               </button>
             )}
             {!running && item.status !== "uploading" && (
-              <button onClick={() => remove(item.id)} title="Remove from this upload" className="hover:text-fg">
+              <button onClick={() => remove(item.id)} title="Remove from this upload" className="hover:text-text">
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
@@ -127,8 +127,8 @@ function ItemRow({ item, sharedCoverUrl }: { item: UploadItem; sharedCoverUrl?: 
           )}
           <StatusLine item={item} />
           {item.status === "uploading" && item.stage === "uploading" && (
-            <div className="h-1 rounded bg-surface-2 overflow-hidden">
-              <div className="h-full bg-accent" style={{ width: `${percent(item) ?? 0}%` }} />
+            <div className="h-1 rounded bg-surface-hover overflow-hidden">
+              <div className="h-full bg-accent-fill" style={{ width: `${percent(item) ?? 0}%` }} />
             </div>
           )}
         </div>
@@ -186,12 +186,12 @@ export function UploadDialog() {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl bg-surface border border-line shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] animate-slide-up"
+        className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-card bg-surface border border-border shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-line">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
           <UploadCloud className="w-5 h-5 text-accent" />
-          <h2 id={titleId} className="text-lg font-bold flex-1">Upload to your vault</h2>
+          <h2 id={titleId} className="text-h2 font-bold flex-1">Upload to your vault</h2>
           <input
             ref={picker}
             type="file"
@@ -208,7 +208,7 @@ export function UploadDialog() {
               onClick={() => setPasting(true)}
               disabled={running}
               title="Fill the songs' details from JSON"
-              className="flex items-center gap-2 h-9 px-4 rounded-full text-sm font-semibold bg-surface-2 hover:bg-surface-3 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 h-9 px-4 rounded-full text-small font-semibold bg-surface-hover hover:bg-border-strong transition-colors disabled:opacity-50"
             >
               <ClipboardPaste className="w-4 h-4" /> Paste details
             </button>
@@ -216,27 +216,27 @@ export function UploadDialog() {
           <button
             onClick={() => picker.current?.click()}
             disabled={running}
-            className="flex items-center gap-2 h-9 px-4 rounded-full text-sm font-semibold bg-surface-2 hover:bg-surface-3 transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 h-9 px-4 rounded-full text-small font-semibold bg-surface-hover hover:bg-border-strong transition-colors disabled:opacity-50"
           >
             <FilePlus2 className="w-4 h-4" /> Add files
           </button>
-          <button aria-label={running ? "Hide (uploads continue)" : "Close"} onClick={close} title={running ? "Hide (uploads continue)" : "Close"} className="text-muted hover:text-fg">
+          <button aria-label={running ? "Hide (uploads continue)" : "Close"} onClick={close} title={running ? "Hide (uploads continue)" : "Close"} className="text-text-dim hover:text-text">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
           {items.length === 0 && (
-            <div className="py-10 text-center text-sm text-muted">
+            <div className="py-10 text-center text-small text-text-dim">
               <p className="mb-1">Drop music files or folders onto the page, or use “Add files”. Add a song's .lrc file too for synced lyrics.</p>
               <p>You'll review each song's details before anything uploads.</p>
             </div>
           )}
 
           {withSource.length > 1 && (
-            <section className="rounded-xl bg-accent-soft/40 border border-accent/30 p-4">
-              <h3 className="text-sm font-medium mb-1">For all {withSource.length} files</h3>
-              <p className="text-xs text-muted mb-3">
+            <section className="rounded-control bg-accent-dim/40 border border-accent/30 p-4">
+              <h3 className="text-small font-medium mb-1">For all {withSource.length} files</h3>
+              <p className="text-caption text-text-dim mb-3">
                 Anything you fill in here replaces each file's own value. Leave a field blank to keep them.
               </p>
               <div className="flex gap-4">
@@ -252,7 +252,7 @@ export function UploadDialog() {
                     onError={setCoverError}
                   />
                   {sharedCover !== undefined && (
-                    <button onClick={() => setSharedCover(undefined)} className="text-[10px] text-muted hover:underline">
+                    <button onClick={() => setSharedCover(undefined)} className="text-caption text-text-dim hover:underline">
                       Use each file's cover
                     </button>
                   )}
@@ -263,7 +263,7 @@ export function UploadDialog() {
                   ))}
                 </div>
               </div>
-              {coverError && <p className="text-xs text-danger mt-2">{coverError}</p>}
+              {coverError && <p className="text-caption text-danger mt-2">{coverError}</p>}
             </section>
           )}
 
@@ -273,8 +273,8 @@ export function UploadDialog() {
           ))}
         </div>
 
-        <div className="flex items-center gap-3 px-5 py-3 border-t border-line">
-          <span className="text-xs text-muted flex-1">
+        <div className="flex items-center gap-3 px-5 py-3 border-t border-border">
+          <span className="text-caption text-text-dim flex-1">
             {running
               ? `Uploading… ${done} of ${done + uploadable.length + items.filter((i) => i.status === "uploading" || i.status === "queued").length} done`
               : done > 0
@@ -284,14 +284,14 @@ export function UploadDialog() {
                   : `${uploadable.length} ready`}
           </span>
           {done > 0 && !running && (
-            <button onClick={clearFinished} className="h-10 px-4 rounded-full text-sm font-semibold text-muted hover:text-fg hover:bg-surface-2 transition-colors">
+            <button onClick={clearFinished} className="h-10 px-4 rounded-full text-small font-semibold text-text-dim hover:text-text hover:bg-surface-hover transition-colors">
               Clear finished
             </button>
           )}
           <button
             onClick={() => void start()}
             disabled={running || uploadable.length === 0}
-            className="flex items-center gap-2 h-10 px-5 rounded-full text-sm font-semibold bg-accent text-accent-fg hover:bg-accent-hover active:scale-[0.97] transition-[background-color,transform] disabled:opacity-50"
+            className="flex items-center gap-2 h-10 px-5 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:bg-accent-fill active:scale-[0.97] transition-[background-color,transform] disabled:opacity-50"
           >
             <UploadCloud className="w-4 h-4" />
             {running ? "Uploading…" : `Upload ${uploadable.length || ""}`.trim()}

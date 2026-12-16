@@ -42,7 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import kotlin.math.roundToInt
 
 /**
@@ -53,7 +53,7 @@ import kotlin.math.roundToInt
  */
 @Composable
 fun VolumeButton(volume: Float, onVolume: (Float) -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     var open by remember { mutableStateOf(false) }
 
     Box {
@@ -65,7 +65,7 @@ fun VolumeButton(volume: Float, onVolume: (Float) -> Unit) {
                     else -> Icons.AutoMirrored.Rounded.VolumeUp
                 },
                 "Volume",
-                tint = if (open) colors.accent else colors.textMuted,
+                tint = if (open) colors.accent else colors.textDim,
                 modifier = Modifier.size(22.dp),
             )
         }
@@ -83,7 +83,7 @@ fun VolumeButton(volume: Float, onVolume: (Float) -> Unit) {
 
 @Composable
 private fun VerticalVolumeSlider(volume: Float, onVolume: (Float) -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     var dragging by remember { mutableStateOf(false) }
     val trackHeight = 180.dp
 
@@ -111,7 +111,7 @@ private fun VerticalVolumeSlider(volume: Float, onVolume: (Float) -> Unit) {
                 .width(40.dp)
                 .height(trackHeight)
                 .clip(RoundedCornerShape(14.dp))
-                .background(colors.surface3)
+                .background(colors.borderStrong)
                 // Press anywhere on the track to jump there, then drag; top is 100 %.
                 .pointerInput(Unit) {
                     fun fractionAt(y: Float) = (1f - y / size.height).coerceIn(0f, 1f)
@@ -133,7 +133,7 @@ private fun VerticalVolumeSlider(volume: Float, onVolume: (Float) -> Unit) {
                 Modifier
                     .fillMaxWidth()
                     .fillMaxHeight(volume.coerceIn(0f, 1f))
-                    .background(colors.accent),
+                    .background(colors.accentFill),
             )
         }
     }

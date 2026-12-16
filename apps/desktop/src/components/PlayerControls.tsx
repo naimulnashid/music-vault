@@ -19,7 +19,7 @@ export function PlayPauseButton({ size = "md", className = "" }: { size?: "md" |
       disabled={!currentTrack}
       title={isPlaying ? "Pause" : "Play"}
       aria-label={isPlaying ? "Pause" : "Play"}
-      className={`${dims} shrink-0 rounded-full bg-fg text-bg flex items-center justify-center shadow-[0_6px_20px_-6px_rgb(0_0_0/0.5)] transition-transform duration-150 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 ${className}`}
+      className={`${dims} shrink-0 rounded-full bg-text text-canvas flex items-center justify-center shadow-[0_6px_20px_-6px_rgb(0_0_0/0.5)] transition-transform duration-150 hover:scale-105 active:scale-95 disabled:opacity-40 disabled:hover:scale-100 ${className}`}
     >
       {/* Both icons share one grid cell and cross-fade in place. AnimatePresence's
           popLayout took the outgoing icon out of the flow, which slid it sideways. */}

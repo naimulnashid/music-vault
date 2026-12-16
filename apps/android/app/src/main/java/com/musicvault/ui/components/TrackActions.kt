@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.musicvault.domain.model.Playlist
 import com.musicvault.domain.model.Track
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import kotlinx.coroutines.launch
 
 /**
@@ -87,7 +87,7 @@ val LocalTrackActions = compositionLocalOf<TrackActions?> { null }
 @Composable
 fun DownloadBadge(trackId: String, modifier: Modifier = Modifier) {
     val actions = LocalTrackActions.current ?: return
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     when {
         actions.downloads.containsKey(trackId) -> ProgressRing(actions.downloads[trackId], modifier, size = 18.dp)
         trackId in actions.pinnedIds -> Box(
@@ -95,9 +95,9 @@ fun DownloadBadge(trackId: String, modifier: Modifier = Modifier) {
             modifier = modifier
                 .size(16.dp)
                 .clip(CircleShape)
-                .background(colors.accent),
+                .background(colors.accentFill),
         ) {
-            Icon(Icons.Rounded.Check, "Downloaded", tint = colors.accentFg, modifier = Modifier.size(11.dp))
+            Icon(Icons.Rounded.Check, "Downloaded", tint = colors.onAccent, modifier = Modifier.size(11.dp))
         }
     }
 }
@@ -115,7 +115,7 @@ fun TrackActionsSheet(
     editIds: List<String>? = null,
 ) {
     val actions = LocalTrackActions.current ?: return
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     var choosingPlaylist by remember { mutableStateOf(false) }
@@ -147,7 +147,7 @@ fun TrackActionsSheet(
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(track.title, color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(track.artist, color = colors.textMuted, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(track.artist, color = colors.textDim, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -165,7 +165,7 @@ fun TrackActionsSheet(
                 if (actions.playlists.isEmpty()) {
                     Text(
                         "No playlists yet — create one from the Collections tab.",
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         fontSize = 14.sp,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                     )
@@ -220,7 +220,7 @@ private fun SheetItem(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -229,7 +229,7 @@ private fun SheetItem(
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 14.dp),
     ) {
-        Icon(icon, null, tint = tint ?: colors.textMuted, modifier = Modifier.size(22.dp))
+        Icon(icon, null, tint = tint ?: colors.textDim, modifier = Modifier.size(22.dp))
         Text(label, color = (textColor ?: colors.text).copy(alpha = if (enabled) 1f else 0.5f), fontSize = 15.sp)
     }
 }

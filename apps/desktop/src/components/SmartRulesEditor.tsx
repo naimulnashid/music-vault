@@ -26,7 +26,7 @@ const FIELD_KEYS: RuleField[] = (Object.keys(RULE_FIELDS) as RuleField[]).filter
 const NO_VALUE_OPS: RuleOp[] = ["isSet", "notSet", "isTrue", "isFalse"];
 
 const inputClass =
-  "px-2 py-1 text-sm rounded bg-surface-2 border border-line outline-none focus:border-accent";
+  "px-2 py-1 text-small rounded bg-surface-hover border border-border outline-none focus:border-accent";
 
 function replaceAt(nodes: RuleNode[], index: number, node: RuleNode): RuleNode[] {
   return nodes.map((n, i) => (i === index ? node : n));
@@ -100,7 +100,7 @@ function ConditionRow({
         />
         {cond.op === "between" && (
           <>
-            <span className="text-xs text-muted">and</span>
+            <span className="text-caption text-text-dim">and</span>
             <input
               type="number"
               value={cond.value2 ?? ""}
@@ -138,7 +138,7 @@ function ConditionRow({
         ))}
       </select>
       {valueInput()}
-      <button onClick={onRemove} title="Remove rule" className="text-muted hover:text-red-400 p-1">
+      <button onClick={onRemove} title="Remove rule" className="text-text-dim hover:text-red-400 p-1">
         <X className="w-4 h-4" />
       </button>
     </div>
@@ -159,11 +159,11 @@ function GroupEditor({
   return (
     <div
       className={`flex flex-col gap-2 ${
-        depth > 0 ? "border-l-2 border-line pl-3 ml-1" : ""
+        depth > 0 ? "border-l-2 border-border pl-3 ml-1" : ""
       }`}
     >
       <div className="flex items-center gap-2">
-        <span className="text-xs text-muted">Match</span>
+        <span className="text-caption text-text-dim">Match</span>
         <select
           value={group.combinator}
           onChange={(e) => onChange({ ...group, combinator: e.target.value as "and" | "or" })}
@@ -172,9 +172,9 @@ function GroupEditor({
           <option value="and">all</option>
           <option value="or">any</option>
         </select>
-        <span className="text-xs text-muted">of the following</span>
+        <span className="text-caption text-text-dim">of the following</span>
         {onRemove && (
-          <button onClick={onRemove} title="Remove group" className="text-muted hover:text-red-400 p-1">
+          <button onClick={onRemove} title="Remove group" className="text-text-dim hover:text-red-400 p-1">
             <X className="w-4 h-4" />
           </button>
         )}
@@ -202,14 +202,14 @@ function GroupEditor({
       <div className="flex items-center gap-3">
         <button
           onClick={() => onChange({ ...group, rules: [...group.rules, defaultConditionFor("genre")] })}
-          className="flex items-center gap-1 text-xs text-accent hover:underline"
+          className="flex items-center gap-1 text-caption text-accent hover:underline"
         >
           <Plus className="w-3 h-3" /> Rule
         </button>
         {depth < 3 && (
           <button
             onClick={() => onChange({ ...group, rules: [...group.rules, { combinator: "and", rules: [] }] })}
-            className="flex items-center gap-1 text-xs text-accent hover:underline"
+            className="flex items-center gap-1 text-caption text-accent hover:underline"
           >
             <Plus className="w-3 h-3" /> Group
           </button>
@@ -227,8 +227,8 @@ export function SmartRulesEditor({ rules, onChange }: SmartRulesEditorProps) {
     <div className="flex flex-col gap-3">
       <GroupEditor group={rules.root} depth={0} onChange={(root) => onChange({ ...rules, root })} />
 
-      <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-line">
-        <span className="text-xs text-muted">Sort by</span>
+      <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-border">
+        <span className="text-caption text-text-dim">Sort by</span>
         <select
           value={rules.sortBy ?? ""}
           onChange={(e) =>
@@ -256,7 +256,7 @@ export function SmartRulesEditor({ rules, onChange }: SmartRulesEditorProps) {
             <option value="desc">descending</option>
           </select>
         )}
-        <span className="text-xs text-muted ml-2">Limit</span>
+        <span className="text-caption text-text-dim ml-2">Limit</span>
         <input
           type="number"
           min={1}

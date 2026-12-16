@@ -52,7 +52,7 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
               tracks={group.tracks}
               collection={collectionKey(smartKey as CollectionKind, group.name)}
               full
-              className={flag ? "w-60 h-40 md:w-72 md:h-48 rounded-xl" : "w-48 h-48 md:w-56 md:h-56 rounded-xl"}
+              className={flag ? "w-60 h-40 md:w-72 md:h-48 rounded-control" : "w-48 h-48 md:w-56 md:h-56 rounded-control"}
             />
           }
           meta={`${group.tracks.length} ${group.tracks.length === 1 ? "song" : "songs"} • ${formatDurationLong(total)}`}
@@ -79,7 +79,7 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
       />
       <div className="px-6 md:px-8 pb-10">
         {groups.length === 0 ? (
-          <p className="text-sm text-muted py-10 text-center">{def.emptyMessage}</p>
+          <p className="text-small text-text-dim py-10 text-center">{def.emptyMessage}</p>
         ) : (
           <CardGrid min={isArtist ? 150 : flag ? 200 : 168}>
             {groups.map((group, i) =>
@@ -97,8 +97,8 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
                       className="w-full aspect-square transition-transform duration-500 group-hover:scale-[1.04]"
                     />
                   </div>
-                  <div className="text-sm font-semibold truncate">{group.name}</div>
-                  <div className="text-xs text-muted truncate mt-0.5">
+                  <div className="text-small font-semibold truncate">{group.name}</div>
+                  <div className="text-caption text-text-dim truncate mt-0.5">
                     {group.tracks.length} {group.tracks.length === 1 ? "song" : "songs"}
                   </div>
                 </motion.button>
@@ -143,7 +143,7 @@ function GroupCard({
         onContextMenu={context.onContextMenu}
         className="group min-w-0 text-left"
       >
-        <div className="relative overflow-hidden mb-3 rounded-xl">
+        <div className="relative overflow-hidden mb-3 rounded-control">
           <Mosaic
             tracks={group.tracks}
             collection={collection}
@@ -153,8 +153,8 @@ function GroupCard({
           <CardPlayButton tracks={group.tracks} />
           <CardCoverButton collection={collection} />
         </div>
-        <div className="text-sm font-semibold truncate">{group.name}</div>
-        <div className="text-xs text-muted truncate mt-0.5">
+        <div className="text-small font-semibold truncate">{group.name}</div>
+        <div className="text-caption text-text-dim truncate mt-0.5">
           {group.tracks.length} {group.tracks.length === 1 ? "song" : "songs"}
         </div>
       </motion.button>

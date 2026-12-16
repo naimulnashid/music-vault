@@ -40,7 +40,7 @@ import com.musicvault.ui.components.AlbumArt
 import com.musicvault.ui.components.SectionTitle
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Search across the library: artists, albums, then every matching song. */
 @Composable
@@ -52,7 +52,7 @@ fun SearchScreen(
     onAlbumClick: (String) -> Unit,
     contentPadding: PaddingValues,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val query by libraryViewModel.search.collectAsStateWithLifecycle()
     val songs by libraryViewModel.filteredTracks.collectAsStateWithLifecycle()
     val all by libraryViewModel.tracks.collectAsStateWithLifecycle()
@@ -106,7 +106,7 @@ fun SearchScreen(
                     if (q.isEmpty()) {
                         Text(
                             "Find songs by title, artist or album.",
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
@@ -116,7 +116,7 @@ fun SearchScreen(
                     } else if (artists.isEmpty() && albums.isEmpty() && shownSongs.isEmpty()) {
                         Text(
                             "No results for “$query”",
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 15.sp,
                             textAlign = TextAlign.Center,
                             modifier = Modifier
@@ -173,7 +173,7 @@ fun SearchScreen(
                                         overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.padding(top = 6.dp),
                                     )
-                                    Text(album.artist, color = colors.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Text(album.artist, color = colors.textDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }

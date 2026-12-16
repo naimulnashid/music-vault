@@ -15,7 +15,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import java.io.File
 
 /** Port of AlbumArt.tsx: artwork image with a music-note placeholder. */
@@ -25,11 +25,11 @@ fun AlbumArt(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(8.dp),
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Box(
         modifier = modifier
             .clip(shape)
-            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colors.surface3, colors.surface2))),
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(colors.borderStrong, colors.surfaceHover))),
     ) {
         if (artworkPath != null) {
             AsyncImage(
@@ -45,7 +45,7 @@ fun AlbumArt(
             Icon(
                 imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,
-                tint = colors.subtle,
+                tint = colors.textFaint,
                 modifier = Modifier.fillMaxSize(0.4f).align(Alignment.Center),
             )
         }

@@ -57,7 +57,7 @@ export function AccountForm(props: {
   };
 
   const inputClass =
-    "w-full px-3 py-2 text-sm rounded-md bg-surface-2 border border-line focus:outline-none focus:border-accent";
+    "w-full px-3 py-2 text-small rounded-md bg-surface-hover border border-border focus:outline-none focus:border-accent";
 
   return (
     <main className="min-h-screen flex justify-center p-4 md:p-8">
@@ -66,28 +66,28 @@ export function AccountForm(props: {
           <button
             onClick={() => router.push("/")}
             title="Back to library"
-            className="text-muted hover:text-fg"
+            className="text-text-dim hover:text-text"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <h1 className="text-lg font-semibold">Account</h1>
+          <h1 className="text-h2 font-semibold">Account</h1>
         </div>
 
-        <section className="rounded-xl bg-surface border border-line p-5 space-y-4">
+        <section className="rounded-control bg-surface border border-border p-5 space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-surface-2 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-full bg-surface-hover flex items-center justify-center">
               <UserRound className="w-5 h-5 text-accent" />
             </div>
             <div className="min-w-0">
-              <p className="text-sm truncate">{props.email}</p>
-              <p className="text-xs text-muted">
+              <p className="text-small truncate">{props.email}</p>
+              <p className="text-caption text-text-dim">
                 Member since {new Date(props.createdAt).toLocaleDateString()}
               </p>
             </div>
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs text-muted">Display name</label>
+            <label className="text-caption text-text-dim">Display name</label>
             <div className="flex gap-2">
               <input
                 value={displayName}
@@ -98,38 +98,38 @@ export function AccountForm(props: {
               <button
                 onClick={() => void save()}
                 disabled={saving}
-                className="px-3 py-2 rounded-md text-sm bg-accent text-accent-fg hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5"
+                className="px-3 py-2 rounded-md text-small bg-accent-fill text-on-accent hover:opacity-90 disabled:opacity-50 flex items-center gap-1.5"
               >
                 <Save className="w-4 h-4" />
                 {saved ? "Saved" : "Save"}
               </button>
             </div>
-            {error && <p className="text-xs text-red-400">{error}</p>}
+            {error && <p className="text-caption text-red-400">{error}</p>}
           </div>
         </section>
 
-        <section className="rounded-xl bg-surface border border-line p-5">
-          <h2 className="text-sm font-medium mb-3 flex items-center gap-2">
+        <section className="rounded-control bg-surface border border-border p-5">
+          <h2 className="text-small font-medium mb-3 flex items-center gap-2">
             <MonitorSmartphone className="w-4 h-4 text-accent" /> Devices
           </h2>
           <ul className="space-y-2">
             {props.devices.map((d) => (
-              <li key={d.id} className="flex items-center justify-between text-sm">
+              <li key={d.id} className="flex items-center justify-between text-small">
                 <span className="truncate">{d.name}</span>
-                <span className="text-xs text-muted shrink-0 ml-3">
+                <span className="text-caption text-text-dim shrink-0 ml-3">
                   {d.platform} · {new Date(d.lastSeenAt).toLocaleDateString()}
                 </span>
               </li>
             ))}
             {props.devices.length === 0 && (
-              <li className="text-xs text-muted">No devices registered yet.</li>
+              <li className="text-caption text-text-dim">No devices registered yet.</li>
             )}
           </ul>
         </section>
 
         <button
           onClick={() => void handleSignOut()}
-          className="flex items-center gap-2 text-sm text-red-400 hover:text-red-300"
+          className="flex items-center gap-2 text-small text-red-400 hover:text-red-300"
         >
           <LogOut className="w-4 h-4" /> Sign out
         </button>

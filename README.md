@@ -302,7 +302,7 @@ reports/         Feature inventory, cross-platform parity, API, database, change
 - [reports/FEATURES.md](reports/FEATURES.md) and
   [reports/FEATURE_PARITY.md](reports/FEATURE_PARITY.md): what each app does, and where they
   differ.
-- [reports/CHANGELOG.md](reports/CHANGELOG.md): what changed, release by release;
+- [CHANGELOG.md](CHANGELOG.md): what changed, release by release;
   [reports/PHASE_PROGRESS.md](reports/PHASE_PROGRESS.md) and [PLAN.md](PLAN.md) tell how the
   project was built.
 - The web app's `/help` page is the user guide.

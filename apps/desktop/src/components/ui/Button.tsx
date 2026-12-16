@@ -4,16 +4,16 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent text-accent-fg hover:bg-accent-hover shadow-[0_6px_20px_-8px_var(--color-accent)]",
-  secondary: "bg-surface-2 text-fg hover:bg-surface-3",
-  ghost: "text-muted hover:text-fg hover:bg-surface-2",
+  primary: "bg-accent-fill text-on-accent hover:bg-accent-fill shadow-[0_6px_20px_-8px_var(--accent)]",
+  secondary: "bg-surface-hover text-text hover:bg-border-strong",
+  ghost: "text-text-dim hover:text-text hover:bg-surface-hover",
   danger: "text-danger hover:bg-danger/10",
 };
 
 const SIZES: Record<Size, string> = {
-  sm: "h-8 px-3 text-xs gap-1.5",
-  md: "h-9 px-4 text-sm gap-2",
-  lg: "h-11 px-6 text-sm gap-2",
+  sm: "h-8 px-3 text-caption gap-1.5",
+  md: "h-9 px-4 text-small gap-2",
+  lg: "h-11 px-6 text-small gap-2",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -66,12 +66,12 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       aria-pressed={active || undefined}
       {...rest}
-      className={`relative inline-flex items-center justify-center rounded-full shrink-0 transition-[background-color,color,transform] duration-150 active:scale-90 disabled:opacity-35 disabled:active:scale-100 hover:bg-surface-2 ${
-        active ? "text-accent" : "text-muted hover:text-fg"
+      className={`relative inline-flex items-center justify-center rounded-full shrink-0 transition-[background-color,color,transform] duration-150 active:scale-90 disabled:opacity-35 disabled:active:scale-100 hover:bg-surface-hover ${
+        active ? "text-accent" : "text-text-dim hover:text-text"
       } ${ICON_SIZES[size]} ${className}`}
     >
       {children}
-      {active && <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-accent" />}
+      {active && <span className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-accent-fill" />}
     </button>
   );
 });

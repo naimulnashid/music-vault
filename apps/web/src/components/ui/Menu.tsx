@@ -122,10 +122,10 @@ function MenuPanel({ anchor, items, onClose, header }: MenuProps & { anchor: Men
         transformOrigin: pos?.origin ?? "top right",
         visibility: pos ? "visible" : "hidden",
       }}
-      className="z-[100] min-w-56 max-w-72 py-1.5 rounded-xl bg-surface border border-line shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]"
+      className="z-[100] min-w-56 max-w-72 py-1.5 rounded-control bg-surface border border-border shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]"
       onContextMenu={(e) => e.preventDefault()}
     >
-      {header && <div className="px-3 pt-1.5 pb-2 mb-1 border-b border-line">{header}</div>}
+      {header && <div className="px-3 pt-1.5 pb-2 mb-1 border-b border-border">{header}</div>}
       <MenuList items={items} onClose={onClose} />
     </motion.div>
   );
@@ -137,7 +137,7 @@ function MenuList({ items, onClose }: { items: MenuEntry[]; onClose: () => void 
     <>
       {items.map((item, i) =>
         item === "divider" ? (
-          <div key={`d${i}`} className="my-1.5 h-px bg-line" />
+          <div key={`d${i}`} className="my-1.5 h-px bg-border" />
         ) : (
           <MenuRow
             key={item.label}
@@ -185,15 +185,15 @@ function MenuRow({
           item.onSelect?.();
           onClose();
         }}
-        className={`w-full flex items-center gap-3 px-3 py-2 text-sm text-left transition-colors disabled:opacity-40 ${
-          item.danger ? "text-danger hover:bg-danger/10" : "text-fg hover:bg-surface-2"
-        } ${subOpen ? "bg-surface-2" : ""}`}
+        className={`w-full flex items-center gap-3 px-3 py-2 text-small text-left transition-colors disabled:opacity-40 ${
+          item.danger ? "text-danger hover:bg-danger/10" : "text-text hover:bg-surface-hover"
+        } ${subOpen ? "bg-surface-hover" : ""}`}
       >
-        <span className="w-4 h-4 shrink-0 flex items-center justify-center text-muted [&>svg]:w-4 [&>svg]:h-4">
+        <span className="w-4 h-4 shrink-0 flex items-center justify-center text-text-dim [&>svg]:w-4 [&>svg]:h-4">
           {item.icon}
         </span>
         <span className="flex-1 truncate">{item.label}</span>
-        {item.submenu && <ChevronRight className="w-4 h-4 text-muted" />}
+        {item.submenu && <ChevronRight className="w-4 h-4 text-text-dim" />}
       </button>
       <AnimatePresence>
         {item.submenu && subOpen && (
@@ -205,10 +205,10 @@ function MenuRow({
             transition={{ duration: 0.14 }}
             className={`absolute top-[-6px] ${
               side === "right" ? "left-full ml-1" : "right-full mr-1"
-            } min-w-52 max-w-64 max-h-80 overflow-y-auto py-1.5 rounded-xl bg-surface border border-line shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]`}
+            } min-w-52 max-w-64 max-h-80 overflow-y-auto py-1.5 rounded-control bg-surface border border-border shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]`}
           >
             {item.submenu.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-muted">{item.emptyText ?? "Nothing here"}</p>
+              <p className="px-3 py-2 text-caption text-text-dim">{item.emptyText ?? "Nothing here"}</p>
             ) : (
               <MenuList items={item.submenu} onClose={onClose} />
             )}

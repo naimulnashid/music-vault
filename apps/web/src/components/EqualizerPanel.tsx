@@ -55,7 +55,7 @@ export function EqualizerPanel() {
         <div className="h-56 flex items-end justify-between gap-2 px-4 pb-4">
           {EQ_FREQS.map((freq, i) => (
             <div key={freq} className="flex flex-col items-center gap-2 h-full">
-              <span className="text-xs text-muted tabular-nums">{eqBands[i]?.toFixed(0)}</span>
+              <span className="text-caption text-text-dim tabular-nums">{eqBands[i]?.toFixed(0)}</span>
               <input
                 type="range"
                 min={-12}
@@ -68,13 +68,13 @@ export function EqualizerPanel() {
                 className="flex-1 w-2"
                 style={{ writingMode: "vertical-lr", direction: "rtl" }}
               />
-              <span className="text-[10px] text-muted">{formatFreq(freq)}</span>
+              <span className="text-caption text-text-dim">{formatFreq(freq)}</span>
             </div>
           ))}
         </div>
 
-        <div className="border-t border-line px-5 py-4 space-y-4">
-          <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-subtle">Playback</div>
+        <div className="border-t border-border px-5 py-4 space-y-4">
+          <div className="text-caption font-bold uppercase tracking-[0.08em] text-text-faint">Playback</div>
 
           <Toggle
             checked={gapless}
@@ -84,9 +84,9 @@ export function EqualizerPanel() {
           />
 
           <div>
-            <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center justify-between text-small">
               <span>Crossfade</span>
-              <span className="text-muted tabular-nums">
+              <span className="text-text-dim tabular-nums">
                 {crossfadeDuration === 0 ? "Off" : `${crossfadeDuration}s`}
               </span>
             </div>
@@ -99,7 +99,7 @@ export function EqualizerPanel() {
               formatTooltip={(v) => (Math.round(v) === 0 ? "Off" : `${Math.round(v)}s`)}
               className="mt-2"
             />
-            <div className="text-xs text-muted mt-1">
+            <div className="text-caption text-text-dim mt-1">
               Overlap and fade between tracks. Overrides gapless when above 0.
             </div>
           </div>

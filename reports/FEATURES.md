@@ -38,7 +38,7 @@ A file already in the vault is reported as such; a known song keeps its history.
 **What** — title, artist, featured artists, album, genre, subgenre, mood,
 vocals, language, country, release date (a year, year and month, or full date), plain and synced
 lyrics, and the cover are stored in the Supabase row and edited from any app,
-one track or several at once (Ctrl+S saves on desktop and web). Technical facts (duration, codec, sample rate, bit depth, channels,
+one track or several at once (Alt+S saves on desktop and web). Technical facts (duration, codec, sample rate, bit depth, channels,
 size, ReplayGain, hash) are read-only. Edits travel as `track.edit` sync ops with field-level
 last-writer-wins ([core/trackFields.ts](../packages/core/src/trackFields.ts), Kotlin
 `TrackEdit.kt`, SQL `apply_track_edit`), pinned by `docs/fixtures/track-edit.golden.json`.
@@ -469,9 +469,10 @@ web IndexedDB `settings` store ([lib/db.ts:23-32](../apps/web/src/lib/db.ts)).
 ### Theming
 **Status** ⚠️ **Files** — `useTheme.ts` / `ThemeSwitcher.tsx` (desktop/web),
 [ui/theme/Theme.kt](../apps/android/app/src/main/java/com/musicvault/ui/theme/Theme.kt).
-`theme` is `dark | light`, with device-local follow-system and pure-black AMOLED on all three
-apps. Since the 2026-10-13 redesign every client uses one accent, Vibrant Violet `#8B5CF6`, and
-the Figtree typeface; accent presets, the custom accent picker and Android's Material You colour
+`theme` is `dark | light`, with device-local follow-system on all three apps. Since 2026-12-16
+every client is on the Onyx design system: true black in dark (the player keeps a charcoal
+ground), `#e6e6ea` in light, Onyx violet and the Geist typeface. The AMOLED switch is gone,
+since dark is pure black already. Since the 2026-10-13 redesign every client uses one accent; accent presets, the custom accent picker and Android's Material You colour
 are gone. The synced `accent` field stays in the `Settings` shape so older builds can still
 write it, but nothing applies it ([useTheme.ts](../apps/desktop/src/hooks/useTheme.ts)).
 

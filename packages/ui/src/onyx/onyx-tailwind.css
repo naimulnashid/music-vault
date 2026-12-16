@@ -1,0 +1,125 @@
+/* Onyx for Tailwind CSS v4. Generated from tokens/tokens.json by scripts/build.mjs. Do not edit by hand.
+ * Import after onyx.css. Colour utilities read the live variables, so they switch with
+ * data-theme and data-accent: bg-surface, text-text-dim, border-border-input, bg-accent-fill.
+ * Shadows: use shadow-(--shadow-card); Tailwind's own --shadow-* names would collide.
+ */
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-inset: var(--surface-inset);
+  --color-popover: var(--popover);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-border-input: var(--border-input);
+  --color-text: var(--text);
+  --color-text-dim: var(--text-dim);
+  --color-text-faint: var(--text-faint);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-blue-bright: var(--accent-blue-bright);
+  --color-accent-blue-fill: var(--accent-blue-fill);
+  --color-on-accent-blue: var(--on-accent-blue);
+  --color-accent-blue-dim: var(--accent-blue-dim);
+  --color-accent-blue-glow: var(--accent-blue-glow);
+  --color-accent-green: var(--accent-green);
+  --color-accent-green-bright: var(--accent-green-bright);
+  --color-accent-green-fill: var(--accent-green-fill);
+  --color-on-accent-green: var(--on-accent-green);
+  --color-accent-green-dim: var(--accent-green-dim);
+  --color-accent-green-glow: var(--accent-green-glow);
+  --color-accent-violet: var(--accent-violet);
+  --color-accent-violet-bright: var(--accent-violet-bright);
+  --color-accent-violet-fill: var(--accent-violet-fill);
+  --color-on-accent-violet: var(--on-accent-violet);
+  --color-accent-violet-dim: var(--accent-violet-dim);
+  --color-accent-violet-glow: var(--accent-violet-glow);
+  --color-accent-teal: var(--accent-teal);
+  --color-accent-teal-bright: var(--accent-teal-bright);
+  --color-accent-teal-fill: var(--accent-teal-fill);
+  --color-on-accent-teal: var(--on-accent-teal);
+  --color-accent-teal-dim: var(--accent-teal-dim);
+  --color-accent-teal-glow: var(--accent-teal-glow);
+  --color-accent-crimson: var(--accent-crimson);
+  --color-accent-crimson-bright: var(--accent-crimson-bright);
+  --color-accent-crimson-fill: var(--accent-crimson-fill);
+  --color-on-accent-crimson: var(--on-accent-crimson);
+  --color-accent-crimson-dim: var(--accent-crimson-dim);
+  --color-accent-crimson-glow: var(--accent-crimson-glow);
+  --color-accent: var(--accent);
+  --color-accent-bright: var(--accent-bright);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --color-accent-dim: var(--accent-dim);
+  --color-accent-glow: var(--accent-glow);
+  --color-focus-ring: var(--focus-ring);
+  --color-danger: var(--danger);
+  --color-danger-dim: var(--danger-dim);
+  --color-success: var(--success);
+  --color-success-dim: var(--success-dim);
+  --color-warning: var(--warning);
+  --color-warning-dim: var(--warning-dim);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-other: var(--series-other);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-cursor: var(--chart-cursor);
+  --color-hm-none: var(--hm-none);
+  --color-hm-none-ring: var(--hm-none-ring);
+  --color-hm-0: var(--hm-0);
+  --color-hm-1: var(--hm-1);
+  --color-hm-2: var(--hm-2);
+  --color-hm-3: var(--hm-3);
+  --color-hm-4: var(--hm-4);
+  --color-hm-5: var(--hm-5);
+  --color-topbar-bg: var(--topbar-bg);
+  --color-scrim: var(--scrim);
+  --color-plate: var(--plate);
+}
+
+@theme {
+  --font-sans: Geist, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "Cascadia Mono", ui-monospace, monospace;
+  --radius-cell: 4px;
+  --radius-control: 9px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --text-hero: 5.4rem;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.045em;
+  --text-hero--font-weight: 680;
+  --text-stat: 3rem;
+  --text-stat--line-height: 1.1;
+  --text-stat--letter-spacing: -0.035em;
+  --text-stat--font-weight: 650;
+  --text-h1: 2.2rem;
+  --text-h1--line-height: 1.2;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.3rem;
+  --text-h2--line-height: 1.3;
+  --text-h2--letter-spacing: -0.01em;
+  --text-h2--font-weight: 600;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 400;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.5;
+  --text-small--font-weight: 400;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.09em;
+  --text-label--font-weight: 600;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.4;
+  --text-caption--font-weight: 400;
+  --text-mono: 0.9375rem;
+  --text-mono--line-height: 1.5;
+  --text-mono--font-weight: 400;
+  --ease-onyx: cubic-bezier(0.22, 0.9, 0.3, 1);
+}

@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.musicvault.data.vault.VaultMerge
 import com.musicvault.domain.model.Track
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * "Download" action for a collection — port of desktop DownloadAllButton.tsx:
@@ -27,7 +27,7 @@ fun DownloadAllButton(
     onDownload: (List<String>) -> Unit,
 ) {
     if (tracks.isEmpty()) return
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val missing = tracks.filter { VaultMerge.isCloudUri(it.uri) && it.id !in pinnedIds }
     val busy = missing.any { it.id in downloadingIds }
     val allDone = missing.isEmpty()
@@ -43,7 +43,7 @@ fun DownloadAllButton(
                 busy -> "Downloading"
                 else -> "Download ${missing.size} ${if (missing.size == 1) "track" else "tracks"} to this device"
             },
-            tint = if (allDone || busy) colors.accent else colors.textMuted,
+            tint = if (allDone || busy) colors.accent else colors.textDim,
             modifier = Modifier.size(18.dp),
         )
     }

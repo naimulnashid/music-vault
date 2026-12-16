@@ -62,9 +62,9 @@ export function ConfirmHost() {
                 <AlertTriangle className="w-4.5 h-4.5" />
               </div>
             )}
-            <div className="flex flex-col gap-2 text-sm min-w-0">
+            <div className="flex flex-col gap-2 text-small min-w-0">
               <p className="break-words">{shown.message}</p>
-              {shown.detail && <p className="text-muted">{shown.detail}</p>}
+              {shown.detail && <p className="text-text-dim">{shown.detail}</p>}
             </div>
           </div>
           <div className="flex justify-end gap-2">

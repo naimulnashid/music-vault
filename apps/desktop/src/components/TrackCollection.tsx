@@ -42,7 +42,7 @@ export function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (mode
       aria-label={title}
       aria-pressed={mode === value}
       className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-        mode === value ? "bg-surface-3 text-fg" : "text-muted hover:text-fg hover:bg-surface-2"
+        mode === value ? "bg-border-strong text-text" : "text-text-dim hover:text-text hover:bg-surface-hover"
       }`}
     >
       {icon}
@@ -150,7 +150,7 @@ const SongCard = memo(function SongCard({
         onMenu({ x: e.clientX, y: e.clientY }, track);
       }}
     >
-      <button onClick={() => onPlay(index)} className="relative block w-full rounded-xl overflow-hidden bg-surface-2" title={track.title}>
+      <button onClick={() => onPlay(index)} className="relative block w-full rounded-control overflow-hidden bg-surface-hover" title={track.title}>
         <AlbumArt
           track={track}
           thumb
@@ -162,7 +162,7 @@ const SongCard = memo(function SongCard({
             <NowPlayingBars playing={isPlaying} />
           </span>
         )}
-        <span className="absolute right-2.5 bottom-2.5 w-11 h-11 rounded-full bg-accent text-accent-fg flex items-center justify-center shadow-[0_8px_20px_-6px_rgb(0_0_0/0.6)] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200">
+        <span className="absolute right-2.5 bottom-2.5 w-11 h-11 rounded-full bg-accent-fill text-on-accent flex items-center justify-center shadow-[0_8px_20px_-6px_rgb(0_0_0/0.6)] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200">
           {isCurrent && isPlaying ? (
             <Pause className="w-5 h-5 fill-current" strokeWidth={0} />
           ) : (
@@ -172,13 +172,13 @@ const SongCard = memo(function SongCard({
       </button>
       <div className="flex items-start gap-1 mt-2.5">
         <div className="min-w-0 flex-1">
-          <div className={`text-sm font-semibold truncate ${isCurrent ? "text-accent" : ""}`}>{track.title}</div>
-          <div className="text-xs text-muted truncate mt-0.5">{track.artist}</div>
+          <div className={`text-small font-semibold truncate ${isCurrent ? "text-accent" : ""}`}>{track.title}</div>
+          <div className="text-caption text-text-dim truncate mt-0.5">{track.artist}</div>
         </div>
         <button
           onClick={(e) => onMenu(anchorFromElement(e.currentTarget), track)}
           title="More"
-          className="shrink-0 w-7 h-7 -mr-1 rounded-full flex items-center justify-center text-muted hover:text-fg hover:bg-surface-2 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          className="shrink-0 w-7 h-7 -mr-1 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
         >
           <MoreVertical className="w-4 h-4" />
         </button>

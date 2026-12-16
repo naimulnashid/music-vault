@@ -20,7 +20,7 @@ import com.musicvault.ui.components.EmptyMessage
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.components.ViewHeader
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Port of SmartPlaylistView.tsx + SimpleTrackView.tsx. */
 @Composable
@@ -30,7 +30,7 @@ fun SmartPlaylistScreen(
     playerViewModel: PlayerViewModel,
     onArtistClick: (String) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val history by libraryViewModel.history.collectAsStateWithLifecycle()
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()

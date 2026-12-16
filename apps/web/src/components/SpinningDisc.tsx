@@ -18,7 +18,7 @@ export function SpinningDisc({ track, playing, className = "" }: { track: Track;
           <AlbumArt track={track} className="w-full h-full object-cover" />
         </div>
         {/* Spindle hole. */}
-        <div className="absolute left-1/2 top-1/2 w-[3.5%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full bg-bg ring-2 ring-black/50" />
+        <div className="absolute left-1/2 top-1/2 w-[3.5%] aspect-square -translate-x-1/2 -translate-y-1/2 rounded-full bg-canvas ring-2 ring-black/50" />
       </div>
       <div aria-hidden className="mv-disc-sheen pointer-events-none absolute inset-0 rounded-full" />
     </div>

@@ -41,7 +41,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.musicvault.domain.model.Track
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.isDark
 
 /**
  * Header for a collection page (album, artist, playlist, smart list): a
@@ -65,11 +66,11 @@ fun CollectionHeader(
     cover: (@Composable (Modifier) -> Unit)? = null,
     extraActions: @Composable () -> Unit = {},
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val art = tracks.firstOrNull { it.artworkPath != null }?.artworkPath
     val tint = rememberArtworkColor(art)
     val wash by animateColorAsState(
-        tint?.let { lerp(colors.bg, it, if (colors.isDark) 0.5f else 0.3f) } ?: colors.bg,
+        tint?.let { lerp(colors.canvas, it, if (colors.isDark) 0.5f else 0.3f) } ?: colors.canvas,
         tween(500),
         label = "headerWash",
     )
@@ -80,7 +81,7 @@ fun CollectionHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(wash, colors.bg)))
+            .background(Brush.verticalGradient(listOf(wash, colors.canvas)))
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         val coverModifier = Modifier
@@ -90,7 +91,7 @@ fun CollectionHeader(
         if (cover != null) cover(coverModifier) else AlbumArt(art, modifier = coverModifier, shape = coverShape)
 
         Spacer(Modifier.height(20.dp))
-        Text(kind.uppercase(), color = colors.textMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+        Text(kind.uppercase(), color = colors.textDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
         Text(
             title,
             color = colors.text,
@@ -116,7 +117,7 @@ fun CollectionHeader(
             )
         }
         if (meta != null) {
-            Text(meta, color = colors.textMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            Text(meta, color = colors.textDim, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
         }
 
         Spacer(Modifier.height(18.dp))
@@ -150,7 +151,7 @@ fun CollectionHeader(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(colors.surface2)
+                        .background(colors.surfaceHover)
                         .clickable {
                             when {
                                 download.active.isNotEmpty() -> download.active.forEach { actions!!.cancelDownload(it) }
@@ -176,7 +177,7 @@ fun CollectionHeader(
                 } else {
                     "${download.done} of ${download.ids.size} downloaded"
                 },
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 12.sp,
                 modifier = Modifier.padding(top = 10.dp),
             )

@@ -21,7 +21,7 @@ export function ArtistAvatar({
   const photoKey = useArtistPhotoStore((s) => s.photos[name]);
   const photo = useVaultArtUrl(photoKey, !full);
   if (photo) return <img src={photo} alt="" draggable={false} className={`${className} rounded-full object-cover`} />;
-  if (photoKey) return <div className={`${className} rounded-full bg-surface-2`} />;
+  if (photoKey) return <div className={`${className} rounded-full bg-surface-hover`} />;
   if (track && artKeyOf(track)) {
     return <AlbumArt track={track} thumb={!full} className={`${className} rounded-full object-cover`} />;
   }

@@ -70,8 +70,8 @@ function TrackMenu({ open, onClose }: { open: OpenMenu | null; onClose: () => vo
       <div className="flex items-center gap-3 min-w-0">
         <AlbumArt track={track} thumb className="w-10 h-10 rounded-md object-cover shrink-0" />
         <div className="min-w-0">
-          <div className="text-sm font-semibold truncate">{track.title}</div>
-          <div className="text-xs text-muted truncate">{track.artist}</div>
+          <div className="text-small font-semibold truncate">{track.title}</div>
+          <div className="text-caption text-text-dim truncate">{track.artist}</div>
         </div>
       </div>
     );

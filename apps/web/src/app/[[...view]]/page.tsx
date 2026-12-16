@@ -12,7 +12,7 @@ import dynamic from "next/dynamic";
 const MusicVaultApp = dynamic(() => import("../../components/MusicVaultApp"), {
   ssr: false,
   loading: () => (
-    <div className="h-screen flex items-center justify-center text-sm text-[var(--color-text-muted)]">
+    <div className="h-screen flex items-center justify-center text-small text-[var(--text-dim)]">
       Loading Music Vault…
     </div>
   ),

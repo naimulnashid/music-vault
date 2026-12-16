@@ -49,7 +49,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.ui.components.AlbumArt
 import com.musicvault.ui.components.rememberArtworkColor
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.isDark
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -65,7 +66,7 @@ fun MiniPlayerBar(
     onExpand: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()
     val positionMs by playerViewModel.positionMs.collectAsStateWithLifecycle()
     val track = playback.currentTrack ?: return
@@ -76,14 +77,14 @@ fun MiniPlayerBar(
     val swipeThreshold = with(density) { 90.dp.toPx() }
     val expandThreshold = with(density) { 40.dp.toPx() }
     val tint = rememberArtworkColor(track.artworkPath)
-    val cardColor = tint?.let { lerp(if (colors.isDark) colors.surface2 else colors.surface, it, if (colors.isDark) 0.3f else 0.14f) } ?: colors.surface2
+    val cardColor = tint?.let { lerp(if (colors.isDark) colors.surfaceHover else colors.surface, it, if (colors.isDark) 0.3f else 0.14f) } ?: colors.surfaceHover
 
     Box(
         modifier = modifier
             .padding(horizontal = 8.dp)
             .fillMaxWidth()
             .height(64.dp)
-            .shadow(16.dp, RoundedCornerShape(14.dp), ambientColor = colors.bg, spotColor = colors.bg)
+            .shadow(16.dp, RoundedCornerShape(14.dp), ambientColor = colors.canvas, spotColor = colors.canvas)
             .clip(RoundedCornerShape(14.dp))
             .background(cardColor)
             .pointerInput(playback.queue.size) {
@@ -154,7 +155,7 @@ fun MiniPlayerBar(
                     )
                     Text(
                         track.artist,
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         fontSize = 12.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

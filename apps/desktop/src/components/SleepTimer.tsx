@@ -39,7 +39,7 @@ export function SleepTimer() {
         <Moon className="w-[18px] h-[18px]" />
       </IconButton>
       {active && (
-        <span className="absolute left-1/2 -translate-x-1/2 -top-3 px-1 rounded bg-accent text-accent-fg text-[9px] font-bold tabular-nums whitespace-nowrap pointer-events-none">
+        <span className="absolute left-1/2 -translate-x-1/2 -top-3 px-1 rounded bg-accent-fill text-on-accent text-[9px] font-bold tabular-nums whitespace-nowrap pointer-events-none">
           {formatRemaining(remainingMs)}
         </span>
       )}
@@ -51,9 +51,9 @@ export function SleepTimer() {
             exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: "bottom right" }}
-            className="absolute right-0 bottom-11 z-40 w-48 bg-surface border border-line rounded-xl shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)] py-1.5"
+            className="absolute right-0 bottom-11 z-40 w-48 bg-surface border border-border rounded-control shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)] py-1.5"
           >
-            <div className="px-3 pt-1 pb-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-subtle">Stop playing in</div>
+            <div className="px-3 pt-1 pb-1.5 text-caption font-bold uppercase tracking-[0.08em] text-text-faint">Stop playing in</div>
             {OPTIONS.map((minutes) => (
               <button
                 key={minutes}
@@ -61,7 +61,7 @@ export function SleepTimer() {
                   start(minutes);
                   setOpen(false);
                 }}
-                className="block w-full text-left px-3 py-2 text-sm hover:bg-surface-2 transition-colors"
+                className="block w-full text-left px-3 py-2 text-small hover:bg-surface-hover transition-colors"
               >
                 {minutes} minutes
               </button>
@@ -72,7 +72,7 @@ export function SleepTimer() {
                   cancel();
                   setOpen(false);
                 }}
-                className="block w-full text-left px-3 py-2 text-sm text-danger hover:bg-danger/10 border-t border-line mt-1"
+                className="block w-full text-left px-3 py-2 text-small text-danger hover:bg-danger/10 border-t border-border mt-1"
               >
                 Turn off timer
               </button>

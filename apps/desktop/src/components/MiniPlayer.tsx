@@ -45,22 +45,22 @@ export function MiniPlayer() {
   return (
     <div
       data-tauri-drag-region
-      className="relative h-screen w-screen flex items-center gap-3 px-3 bg-bg border border-line select-none overflow-hidden"
+      className="relative h-screen w-screen flex items-center gap-3 px-3 bg-canvas border border-border select-none overflow-hidden"
     >
       <Ambient artworkPath={state?.artworkPath ?? undefined} strength={0.6} />
       <AlbumArt
         artworkPath={state?.artworkPath ?? undefined}
         thumb
-        className="relative w-[96px] h-[96px] rounded-lg object-cover shrink-0 pointer-events-none shadow-lg"
+        className="relative w-[96px] h-[96px] rounded-control object-cover shrink-0 pointer-events-none shadow-lg"
       />
 
       <div className="relative flex-1 min-w-0 flex flex-col gap-1.5" data-tauri-drag-region>
         <div className="flex items-center gap-2" data-tauri-drag-region>
           <div className="min-w-0 flex-1" data-tauri-drag-region>
-            <div className="truncate text-sm font-bold" data-tauri-drag-region>
+            <div className="truncate text-small font-bold" data-tauri-drag-region>
               {state?.title ?? "Nothing playing"}
             </div>
-            <div className="truncate text-xs text-muted" data-tauri-drag-region>
+            <div className="truncate text-caption text-text-dim" data-tauri-drag-region>
               {state?.artist ?? "—"}
             </div>
           </div>
@@ -68,14 +68,14 @@ export function MiniPlayer() {
             onClick={() => void emitMiniCmd({ action: "favorite" })}
             disabled={!hasTrack}
             title="Favorite"
-            className={`shrink-0 disabled:opacity-30 ${state?.favorite ? "text-accent" : "text-muted hover:text-fg"}`}
+            className={`shrink-0 disabled:opacity-30 ${state?.favorite ? "text-accent" : "text-text-dim hover:text-text"}`}
           >
             <Heart className="w-4 h-4" fill={state?.favorite ? "currentColor" : "none"} />
           </button>
           <button
             onClick={() => void miniToggle()}
             title="Back to full window"
-            className="shrink-0 text-muted hover:text-fg"
+            className="shrink-0 text-text-dim hover:text-text"
           >
             <Maximize2 className="w-4 h-4" />
           </button>
@@ -92,7 +92,7 @@ export function MiniPlayer() {
           <button
             onClick={() => void emitMiniCmd({ action: "toggle" })}
             disabled={!hasTrack}
-            className="w-9 h-9 rounded-full bg-fg text-bg flex items-center justify-center transition-transform hover:scale-105 active:scale-95 disabled:opacity-30"
+            className="w-9 h-9 rounded-full bg-text text-canvas flex items-center justify-center transition-transform hover:scale-105 active:scale-95 disabled:opacity-30"
           >
             {playing ? <Pause className="w-4 h-4 fill-current" strokeWidth={0} /> : <Play className="w-4 h-4 ml-0.5 fill-current" strokeWidth={0} />}
           </button>
@@ -103,7 +103,7 @@ export function MiniPlayer() {
           >
             <SkipForward className="w-4 h-4 fill-current" />
           </button>
-          <div className="flex-1 flex items-center gap-2 text-[10px] text-muted">
+          <div className="flex-1 flex items-center gap-2 text-caption text-text-dim">
             <span className="tabular-nums">{formatTime(position)}</span>
             <Slider
               label="Seek"

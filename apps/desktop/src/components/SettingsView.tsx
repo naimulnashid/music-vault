@@ -9,9 +9,9 @@ import { Button, IconButton } from "./ui/Button";
 
 function Section({ icon: Icon, title, children }: { icon: typeof Bell; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-2xl bg-surface border border-line p-5">
+    <section className="rounded-card bg-surface border border-border p-5">
       <h2 className="flex items-center gap-2 font-bold mb-3">
-        <Icon className="w-5 h-5 text-muted" />
+        <Icon className="w-5 h-5 text-text-dim" />
         {title}
       </h2>
       {children}
@@ -39,21 +39,21 @@ function BackupSection() {
 
   return (
     <Section icon={DatabaseBackup} title="Backup Music Vault">
-      <p className="text-sm text-muted max-w-2xl">
+      <p className="text-small text-text-dim max-w-2xl">
         Keeps a full copy of your vault in a folder on this PC, so nothing is lost if the cloud database or storage is:
-        every song as a tagged file in <span className="text-fg">Music</span>, every cover in{" "}
-        <span className="text-fg">Covers</span>, artist photos in <span className="text-fg">Artist photos</span>, and your
+        every song as a tagged file in <span className="text-text">Music</span>, every cover in{" "}
+        <span className="text-text">Covers</span>, artist photos in <span className="text-text">Artist photos</span>, and your
         songs' details, playlists, favourites, play history and settings as JSON in{" "}
-        <span className="text-fg">Database</span>. It updates itself after each sync and only writes what changed.
+        <span className="text-text">Database</span>. It updates itself after each sync and only writes what changed.
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <div className="flex-1 min-w-0">
           {dir ? (
-            <div className="text-sm truncate" title={dir}>
+            <div className="text-small truncate" title={dir}>
               {dir}
             </div>
           ) : (
-            <div className="text-sm text-muted">{signedIn ? "No folder chosen." : "Sign in to back up your vault."}</div>
+            <div className="text-small text-text-dim">{signedIn ? "No folder chosen." : "Sign in to back up your vault."}</div>
           )}
         </div>
         {dir && (
@@ -83,21 +83,21 @@ function BackupSection() {
       </div>
       {dir && running && (
         <>
-          <div className="mt-4 h-2 rounded-full bg-surface-3 overflow-hidden">
+          <div className="mt-4 h-2 rounded-full bg-border-strong overflow-hidden">
             <div
-              className="h-full rounded-full bg-accent transition-[width] duration-300"
+              className="h-full rounded-full bg-accent-fill transition-[width] duration-300"
               style={{ width: running.total > 0 ? `${Math.min(100, (running.done / running.total) * 100)}%` : "100%" }}
             />
           </div>
-          <p className="text-xs text-muted mt-3 tabular-nums">
+          <p className="text-caption text-text-dim mt-3 tabular-nums">
             {PHASE_LABEL[running.phase]}
             {running.total > 0 && ` · ${running.done.toLocaleString()} of ${running.total.toLocaleString()}`}
           </p>
         </>
       )}
-      {dir && !running && problem && <p className="text-xs text-danger mt-3">{problem}</p>}
+      {dir && !running && problem && <p className="text-caption text-danger mt-3">{problem}</p>}
       {dir && !running && !problem && summary && (
-        <p className="text-xs text-muted mt-3">
+        <p className="text-caption text-text-dim mt-3">
           {summary}
           {lastRun && ` · last finished ${new Date(lastRun).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`}
         </p>
@@ -117,7 +117,7 @@ function ZoomSection() {
         <IconButton label="Zoom out (Ctrl+minus)" size="md" onClick={zoomOut} disabled={zoom <= ZOOM_STEPS[0]}>
           <Minus className="w-5 h-5" />
         </IconButton>
-        <span className="w-14 text-center text-lg font-semibold tabular-nums">{zoomPercent(zoom)}</span>
+        <span className="w-14 text-center text-h2 font-semibold tabular-nums">{zoomPercent(zoom)}</span>
         <IconButton label="Zoom in (Ctrl+plus)" size="md" onClick={zoomIn} disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]}>
           <Plus className="w-5 h-5" />
         </IconButton>

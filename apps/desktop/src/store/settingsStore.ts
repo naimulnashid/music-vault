@@ -18,7 +18,6 @@ const DEFAULT_SETTINGS: Settings = {
   crossfadeDuration: 0,
   notificationsEnabled: false,
   replayGainMode: "off",
-  amoled: false,
   followSystemTheme: false,
 };
 
@@ -38,8 +37,8 @@ const GLOBAL_KEYS = new Set<keyof Settings>([
   "replayGainMode",
 ]);
 const DEVICE_KEYS = new Set<keyof Settings>(["volume", "eqPreset", "eqBands"]);
-// amoled + followSystemTheme are deliberately in neither set: they describe
-// this screen/OS, so they persist locally but never sync (matches Android).
+// followSystemTheme is deliberately in neither set: it describes
+// this OS, so it persists locally but never sync (matches Android).
 
 /** Enqueues a settings sync op with the right scope; no-op when signed out. */
 function pushSetting(key: keyof Settings, value: Settings[keyof Settings]) {
@@ -70,7 +69,6 @@ interface SettingsState extends Settings {
   setCrossfadeDuration: (seconds: number) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   setReplayGainMode: (mode: ReplayGainMode) => void;
-  setAmoled: (amoled: boolean) => void;
   setFollowSystemTheme: (follow: boolean) => void;
   /** Sync engine pull: applies without re-enqueueing (remote already knows). */
   applyRemoteSetting: (scope: string, key: string, value: unknown) => void;
@@ -158,10 +156,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     persist({ ...extractSettings(get()), replayGainMode });
     pushSetting("replayGainMode", replayGainMode);
   },
-  setAmoled: (amoled) => {
-    set({ amoled });
-    persist({ ...extractSettings(get()), amoled });
-  },
   setFollowSystemTheme: (followSystemTheme) => {
     set({ followSystemTheme });
     persist({ ...extractSettings(get()), followSystemTheme });
@@ -178,6 +172,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 }));
 
 function extractSettings(state: SettingsState): Settings {
-  const { id, theme, accent, eqPreset, eqBands, volume, shuffle, repeat, gapless, crossfadeDuration, notificationsEnabled, replayGainMode, amoled, followSystemTheme } = state;
-  return { id, theme, accent, eqPreset, eqBands, volume, shuffle, repeat, gapless, crossfadeDuration, notificationsEnabled, replayGainMode, amoled, followSystemTheme };
+  const { id, theme, accent, eqPreset, eqBands, volume, shuffle, repeat, gapless, crossfadeDuration, notificationsEnabled, replayGainMode, followSystemTheme } = state;
+  return { id, theme, accent, eqPreset, eqBands, volume, shuffle, repeat, gapless, crossfadeDuration, notificationsEnabled, replayGainMode, followSystemTheme };
 }

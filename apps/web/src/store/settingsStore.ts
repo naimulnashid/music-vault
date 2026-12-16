@@ -54,7 +54,7 @@ function mirrorTheme(state: Settings) {
   try {
     localStorage.setItem("mv.theme", state.theme);
     localStorage.setItem("mv.followSystem", state.followSystemTheme ? "1" : "0");
-    localStorage.setItem("mv.amoled", state.amoled ? "1" : "0");
+    localStorage.removeItem("mv.amoled");
     localStorage.removeItem("mv.accent");
   } catch {
     // Ignore storage failures.
@@ -75,7 +75,6 @@ interface SettingsState extends Settings {
   setCrossfadeDuration: (seconds: number) => void;
   setNotificationsEnabled: (enabled: boolean) => void;
   /** Device-local (not synced), like desktop: pure black in dark theme. */
-  setAmoled: (amoled: boolean) => void;
   /** Device-local: follow the OS light/dark setting. */
   setFollowSystemTheme: (follow: boolean) => void;
   /** Sync engine pull: applies without re-enqueueing (remote already knows). */
@@ -160,10 +159,6 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     pushSetting("notificationsEnabled", notificationsEnabled);
   },
 
-  setAmoled: (amoled) => {
-    set({ amoled });
-    persist({ ...extractSettings(get()), amoled });
-  },
   setFollowSystemTheme: (followSystemTheme) => {
     set({ followSystemTheme });
     persist({ ...extractSettings(get()), followSystemTheme });
@@ -192,7 +187,6 @@ function extractSettings(state: SettingsState): Settings {
     gapless,
     crossfadeDuration,
     notificationsEnabled,
-    amoled,
     followSystemTheme,
   } = state;
   return {
@@ -207,7 +201,6 @@ function extractSettings(state: SettingsState): Settings {
     gapless,
     crossfadeDuration,
     notificationsEnabled,
-    amoled,
     followSystemTheme,
   };
 }

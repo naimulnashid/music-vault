@@ -37,7 +37,7 @@ export function ArtistAvatar({
   if (photo.path) {
     return <AlbumArt track={{ artworkPath: photo.path }} thumb={!full} className={`${className} rounded-full object-cover`} />;
   }
-  if (photo.key) return <div className={`${className} rounded-full bg-surface-2`} />;
+  if (photo.key) return <div className={`${className} rounded-full bg-surface-hover`} />;
   if (track && artKeyOf(track)) {
     return <AlbumArt track={track} thumb={!full} className={`${className} rounded-full object-cover`} />;
   }

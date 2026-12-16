@@ -49,7 +49,7 @@ import com.musicvault.data.vault.TrackForm
 import com.musicvault.ui.components.ComboField
 import com.musicvault.ui.components.FieldOptions
 import com.musicvault.ui.components.LocalFieldOptions
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import java.io.File
 
 /** Shared form controls for the upload screen and the track editor. */
@@ -64,20 +64,20 @@ fun FieldInput(
     modifier: Modifier = Modifier,
     placeholder: String? = null,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val multiline = field in TrackForm.MULTILINE
     val isDate = field == "release_date"
     val value = values[field].orEmpty()
     val label: @Composable () -> Unit = { Text(LABELS[field] ?: field, fontSize = 12.sp) }
     val hintText = placeholder ?: TrackForm.PLACEHOLDERS[field]
-    val hint: (@Composable () -> Unit)? = hintText?.let { text -> { Text(text, fontSize = 13.sp, color = colors.textMuted) } }
+    val hint: (@Composable () -> Unit)? = hintText?.let { text -> { Text(text, fontSize = 13.sp, color = colors.textDim) } }
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedTextColor = colors.text,
         unfocusedTextColor = colors.text,
         focusedBorderColor = colors.accent,
         unfocusedBorderColor = colors.border,
         focusedLabelColor = colors.accent,
-        unfocusedLabelColor = colors.textMuted,
+        unfocusedLabelColor = colors.textDim,
         cursorColor = colors.accent,
     )
     // Title is suggested in smart rules only; here it stays a plain field.
@@ -195,7 +195,7 @@ fun CoverControl(
     onPick: (android.net.Uri) -> Unit,
     onRemove: (() -> Unit)?,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val pickCover = rememberCoverPicker(onPick)
     val path = picked?.thumb?.absolutePath ?: existingPath
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -203,13 +203,13 @@ fun CoverControl(
             modifier = Modifier
                 .size(size)
                 .clip(RoundedCornerShape(6.dp))
-                .background(colors.surface2),
+                .background(colors.surfaceHover),
             contentAlignment = Alignment.Center,
         ) {
             if (path != null) {
                 AsyncImage(model = File(path), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             } else {
-                Icon(Icons.Rounded.MusicNote, null, tint = colors.textMuted, modifier = Modifier.size(size / 3))
+                Icon(Icons.Rounded.MusicNote, null, tint = colors.textDim, modifier = Modifier.size(size / 3))
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -222,7 +222,7 @@ fun CoverControl(
             }
             if (onRemove != null && path != null) {
                 IconButton(onClick = onRemove, enabled = enabled, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Rounded.Delete, "Remove cover", tint = colors.textMuted, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Delete, "Remove cover", tint = colors.textDim, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -233,7 +233,7 @@ fun CoverControl(
 fun SectionLabel(text: String) {
     Text(
         text.uppercase(),
-        color = LocalVaultColors.current.textMuted,
+        color = LocalOnyx.current.textDim,
         fontSize = 11.sp,
         modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
     )

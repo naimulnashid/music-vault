@@ -92,7 +92,7 @@ import com.musicvault.ui.screens.SearchScreen
 import com.musicvault.ui.screens.SmartPlaylistScreen
 import com.musicvault.ui.screens.HeatmapScreen
 import com.musicvault.ui.screens.StatsScreen
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import java.net.URLDecoder
 import java.net.URLEncoder
 
@@ -131,7 +131,7 @@ private val TABS = listOf(
  */
 @Composable
 fun AppRoot() {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val navController = rememberNavController()
 
     val libraryViewModel: LibraryViewModel = hiltViewModel()
@@ -270,7 +270,7 @@ fun AppRoot() {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(colors.bg),
+                .background(colors.canvas),
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 if (currentRoute != Routes.SEARCH) {
@@ -429,7 +429,7 @@ fun AppRoot() {
                 }
 
                 NavigationBar(
-                    containerColor = colors.bg,
+                    containerColor = colors.canvas,
                     tonalElevation = 0.dp,
                 ) {
                     TABS.forEach { tab ->
@@ -442,9 +442,9 @@ fun AppRoot() {
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = colors.text,
                                 selectedTextColor = colors.text,
-                                indicatorColor = colors.accentSoft,
-                                unselectedIconColor = colors.textMuted,
-                                unselectedTextColor = colors.textMuted,
+                                indicatorColor = colors.accentDim,
+                                unselectedIconColor = colors.textDim,
+                                unselectedTextColor = colors.textDim,
                             ),
                         )
                     }
@@ -492,7 +492,7 @@ private fun TopBar(
     /** Drops down from the avatar; composed inside its box so it anchors there. */
     accountMenu: @Composable () -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

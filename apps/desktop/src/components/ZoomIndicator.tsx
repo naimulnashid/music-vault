@@ -30,10 +30,10 @@ export function ZoomIndicator() {
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
           transition={{ duration: 0.18 }}
-          className="flex items-center h-9 rounded-full bg-surface-2 text-sm"
+          className="flex items-center h-9 rounded-full bg-surface-hover text-small"
         >
           {recent && (
-            <button onClick={zoomOut} aria-label="Zoom out" className="w-8 h-9 flex items-center justify-center text-muted hover:text-fg">
+            <button onClick={zoomOut} aria-label="Zoom out" className="w-8 h-9 flex items-center justify-center text-text-dim hover:text-text">
               <Minus className="w-4 h-4" />
             </button>
           )}
@@ -46,7 +46,7 @@ export function ZoomIndicator() {
             {zoomPercent(zoom)}
           </button>
           {recent && (
-            <button onClick={zoomIn} aria-label="Zoom in" className="w-8 h-9 flex items-center justify-center text-muted hover:text-fg">
+            <button onClick={zoomIn} aria-label="Zoom in" className="w-8 h-9 flex items-center justify-center text-text-dim hover:text-text">
               <Plus className="w-4 h-4" />
             </button>
           )}

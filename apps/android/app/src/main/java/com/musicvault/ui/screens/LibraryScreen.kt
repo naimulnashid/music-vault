@@ -41,7 +41,7 @@ import com.musicvault.ui.components.PillButton
 import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Library tab: every song, with sort chips; tapping a song plays from there. */
 @Composable
@@ -55,7 +55,7 @@ fun LibraryScreen(
     contentPadding: PaddingValues = PaddingValues(),
 ) {
     val signedIn = vaultViewModel?.signedIn?.collectAsStateWithLifecycle()?.value ?: false
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val allTracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val sortKey by libraryViewModel.sortKey.collectAsStateWithLifecycle()
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
@@ -76,7 +76,7 @@ fun LibraryScreen(
                 modifier = Modifier
                     .size(84.dp)
                     .clip(RoundedCornerShape(26.dp))
-                    .background(colors.accentSoft),
+                    .background(colors.accentDim),
             ) {
                 Icon(Icons.AutoMirrored.Rounded.QueueMusic, null, tint = colors.accent, modifier = Modifier.size(40.dp))
             }
@@ -85,7 +85,7 @@ fun LibraryScreen(
             Spacer(Modifier.height(6.dp))
             Text(
                 if (signedIn) "Upload songs to your vault to start listening." else "Sign in (tap your avatar, top right) to see your vault.",
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
             )
@@ -138,27 +138,27 @@ fun SearchField(
     textModifier: Modifier = Modifier,
     onChange: (String) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
             .height(46.dp)
             .clip(RoundedCornerShape(23.dp))
-            .background(colors.surface2)
+            .background(colors.surfaceHover)
             .padding(horizontal = 16.dp),
     ) {
-        Icon(Icons.Rounded.Search, null, tint = colors.textMuted, modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.Search, null, tint = colors.textDim, modifier = Modifier.size(20.dp))
         Spacer(Modifier.size(10.dp))
         Box(modifier = Modifier.weight(1f)) {
             if (value.isEmpty()) {
-                Text(placeholder, color = colors.subtle, fontSize = 15.sp)
+                Text(placeholder, color = colors.textFaint, fontSize = 15.sp)
             }
             BasicTextField(
                 value = value,
                 onValueChange = onChange,
                 singleLine = true,
-                textStyle = TextStyle(color = colors.text, fontSize = 15.sp, fontFamily = com.musicvault.ui.theme.Figtree),
+                textStyle = TextStyle(color = colors.text, fontSize = 15.sp, fontFamily = com.musicvault.ui.theme.Geist),
                 cursorBrush = SolidColor(colors.accent),
                 modifier = textModifier.fillMaxWidth(),
             )

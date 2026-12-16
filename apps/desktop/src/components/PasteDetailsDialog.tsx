@@ -51,7 +51,7 @@ export function PasteDetailsDialog({ open, rowId, onClose }: { open: boolean; ro
   return (
     <Dialog open={open} onClose={close} title={rowId ? "Paste details for this song" : "Paste song details"} widthClass="max-w-2xl">
       <div className="px-5 pb-5 space-y-3">
-        <p className="text-xs text-muted">
+        <p className="text-caption text-text-dim">
           {rowId
             ? "One song as { … }. Only the fields you include change, and you can still edit them before uploading."
             : "One song as { … } or several as [ { … }, { … } ]. Each fills the file with the same title. Only the fields you include change, and you can still edit them before uploading."}
@@ -66,10 +66,10 @@ export function PasteDetailsDialog({ open, rowId, onClose }: { open: boolean; ro
           spellCheck={false}
           rows={10}
           placeholder={'{ "title": "…", "artist": "…", "mood": "Romantic, Yearning" }'}
-          className="mv-field font-mono text-xs resize-y"
+          className="mv-field font-mono text-caption resize-y"
         />
-        {error && <p className="text-xs text-danger">{error}</p>}
-        {result && <p className="text-xs text-accent">{result}</p>}
+        {error && <p className="text-caption text-danger">{error}</p>}
+        {result && <p className="text-caption text-accent">{result}</p>}
         <div className="flex items-center gap-2">
           <Button variant="secondary" onClick={() => void copyTemplate()} icon={<Copy className="w-4 h-4" />}>
             {copied ? "Copied" : "Copy template"}
@@ -82,9 +82,9 @@ export function PasteDetailsDialog({ open, rowId, onClose }: { open: boolean; ro
             Fill
           </Button>
         </div>
-        <details className="text-xs text-muted">
-          <summary className="cursor-pointer hover:text-fg">Template</summary>
-          <pre className="mt-2 p-3 rounded-lg bg-surface-2 text-fg overflow-x-auto select-text">{TEMPLATE}</pre>
+        <details className="text-caption text-text-dim">
+          <summary className="cursor-pointer hover:text-text">Template</summary>
+          <pre className="mt-2 p-3 rounded-control bg-surface-hover text-text overflow-x-auto select-text">{TEMPLATE}</pre>
         </details>
       </div>
     </Dialog>

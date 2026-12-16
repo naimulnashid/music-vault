@@ -18,7 +18,7 @@ The Android client of Music Vault. Fully native — Kotlin, Jetpack Compose, Med
 - **Sync**: favorites, playlists, smart playlists, edits, play history, settings and the queue sync with desktop and web through the shared sync protocol (Kotlin port of the engine). At startup the newest queue wins: the phone's own, or the one left on another device if that was written later.
 - **Persistence**: queue, playback position and settings survive restarts (Room + DataStore). Playback resumes paused at the saved position.
 - **System integration**: MediaStyle notification, lock screen controls, Bluetooth/headset buttons, Android Auto browse tree (Tracks/Albums/Playlists/Favorites), audio-focus and becoming-noisy handling, sleep timer (15/30/45/60 min) that keeps counting in the background.
-- **Theming**: light, dark or follow the system, plus pure-black AMOLED; one violet accent and the Figtree typeface, as on desktop and web.
+- **Theming**: light, dark or follow the system, on the Onyx design system: true black in dark, one violet accent and the Geist typeface, as on desktop and web.
 
 ## Building
 

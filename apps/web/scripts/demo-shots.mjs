@@ -23,7 +23,7 @@ const SHOTS = [
   { name: "library", path: "/", wait: "main h1" },
   { name: "album", path: "/albums", click: "main >> text=Saltwater Hours", wait: "main h1" },
   { name: "now-playing", path: "/", openPlayer: true },
-  { name: "statistics", path: "/stats", wait: "text=Last 6 Months", height: 1240 },
+  { name: "statistics", path: "/stats", wait: "text=Last 6 months", height: 1240 },
   { name: "downloads", path: "/downloads", wait: "main h1" },
 ];
 

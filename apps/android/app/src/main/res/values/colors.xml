@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Matches the web app's dark background so cold start doesn't flash white. -->
-    <color name="window_background">#121214</color>
-    <color name="accent_purple">#A855F7</color>
+    <!-- Only what the platform needs before Compose starts (Onyx tokens.md): the
+         window ground (Onyx canvas, dark) so a cold start does not flash, and the accent. -->
+    <color name="window_background">#000000</color>
+    <color name="accent_purple">#8B5CF6</color>
 </resources>

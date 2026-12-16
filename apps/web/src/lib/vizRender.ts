@@ -64,8 +64,8 @@ interface Colors {
 function readColors(): Colors {
   const css = getComputedStyle(document.documentElement);
   return {
-    accent: css.getPropertyValue("--color-accent").trim() || "#8b5cf6",
-    fg: css.getPropertyValue("--color-fg").trim() || "#ffffff",
+    accent: css.getPropertyValue("--accent").trim() || "#8b5cf6",
+    fg: css.getPropertyValue("--text").trim() || "#ffffff",
   };
 }
 

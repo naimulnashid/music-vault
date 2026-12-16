@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.musicvault.domain.model.Playlist
 import com.musicvault.domain.model.Track
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 val TRACK_ROW_HEIGHT = 64.dp
 
@@ -93,7 +93,7 @@ fun TrackList(
     /** Shown when [tracks] is empty (null = the header handles it). */
     emptyMessage: String? = "No songs here yet.",
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     // Long-press starts a selection; while one exists, taps toggle rows.
     var selection by remember { mutableStateOf(setOf<String>()) }
     val selectable = onEdit != null || onDeleteFromVault != null
@@ -120,7 +120,7 @@ fun TrackList(
                         .padding(horizontal = 12.dp, vertical = 6.dp)
                         .fillMaxWidth()
                         .clip(CircleShape)
-                        .background(colors.surface3)
+                        .background(colors.borderStrong)
                         .padding(start = 18.dp, end = 4.dp),
                 ) {
                     Text(
@@ -144,7 +144,7 @@ fun TrackList(
                         }
                     }
                     IconButton(onClick = { selection = emptySet() }) {
-                        Icon(Icons.Rounded.Close, "Clear selection", tint = colors.textMuted, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Rounded.Close, "Clear selection", tint = colors.textDim, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -153,7 +153,7 @@ fun TrackList(
             item(key = "empty") {
                 Text(
                     emptyMessage,
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 14.sp,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
                 )
@@ -195,7 +195,7 @@ fun TrackList(
                             Icon(
                                 Icons.Rounded.DragHandle,
                                 contentDescription = "Reorder",
-                                tint = colors.subtle,
+                                tint = colors.textFaint,
                                 modifier = Modifier
                                     .size(22.dp)
                                     .pointerInput(index, tracks.size) {
@@ -259,12 +259,12 @@ fun TrackRowInline(
     editIds: List<String>? = null,
     highlighted: Boolean = false,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     var menuOpen by remember { mutableStateOf(false) }
     val bg by animateColorAsState(
         when {
-            selected -> colors.accentSoft
-            highlighted -> colors.surface3
+            selected -> colors.accentDim
+            highlighted -> colors.borderStrong
             else -> Color.Transparent
         },
         label = "rowBg",
@@ -321,7 +321,7 @@ fun TrackRowInline(
                         append(track.artist)
                         if (track.album.isNotBlank()) append(" • ").append(track.album)
                     },
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 13.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -336,7 +336,7 @@ fun TrackRowInline(
         }
 
         IconButton(onClick = { menuOpen = true }, modifier = Modifier.size(44.dp)) {
-            Icon(Icons.Rounded.MoreVert, contentDescription = "More", tint = colors.textMuted, modifier = Modifier.size(20.dp))
+            Icon(Icons.Rounded.MoreVert, contentDescription = "More", tint = colors.textDim, modifier = Modifier.size(20.dp))
         }
     }
 

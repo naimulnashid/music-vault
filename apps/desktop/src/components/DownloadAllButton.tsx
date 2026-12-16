@@ -28,7 +28,7 @@ export function DownloadAllButton({ tracks, className }: { tracks: Track[]; clas
       title={title}
       className={
         className ??
-        "group inline-flex items-center gap-2 h-11 px-5 rounded-full bg-surface-2 hover:bg-surface-3 text-sm font-semibold active:scale-[0.97] transition-[background-color,transform]"
+        "group inline-flex items-center gap-2 h-11 px-5 rounded-full bg-surface-hover hover:bg-border-strong text-small font-semibold active:scale-[0.97] transition-[background-color,transform]"
       }
     >
       {state === "downloading" ? (

@@ -40,7 +40,7 @@ export function Mosaic({
     return (
       <div
         className={`${className} flex items-center justify-center ${
-          smart ? "bg-gradient-to-br from-accent to-fuchsia-600 text-white" : "bg-gradient-to-br from-surface-3 to-surface-2 text-muted"
+          smart ? "bg-gradient-to-br from-accent to-fuchsia-600 text-white" : "bg-gradient-to-br from-border-strong to-surface-hover text-text-dim"
         }`}
       >
         {smart ? <Sparkles className="w-1/3 h-1/3" strokeWidth={1.5} /> : <ListMusic className="w-1/3 h-1/3" strokeWidth={1.5} />}

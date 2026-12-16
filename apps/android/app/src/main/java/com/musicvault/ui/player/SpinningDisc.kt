@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import com.musicvault.ui.components.AlbumArt
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 private const val PREFS = "player_ui"
 private const val DISC_KEY = "spinningDisc"
@@ -41,7 +41,7 @@ fun saveSpinningDisc(context: Context, on: Boolean) {
  */
 @Composable
 fun SpinningDisc(artworkPath: String?, playing: Boolean, modifier: Modifier = Modifier) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val rotation = remember { Animatable(0f) }
     LaunchedEffect(playing) {
         if (!playing) return@LaunchedEffect
@@ -74,7 +74,7 @@ fun SpinningDisc(artworkPath: String?, playing: Boolean, modifier: Modifier = Mo
                 shape = CircleShape,
             )
             Canvas(Modifier.fillMaxSize()) {
-                drawCircle(colors.bg, size.minDimension * 0.0175f)
+                drawCircle(colors.canvas, size.minDimension * 0.0175f)
             }
         }
         // Fixed sheen over the turning record.

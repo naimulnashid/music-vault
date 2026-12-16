@@ -51,7 +51,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Port of ArtistPage.tsx. */
 @Composable
@@ -62,7 +62,7 @@ fun ArtistScreen(
     onBack: () -> Unit,
     onAlbumClick: (key: String) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()

@@ -69,8 +69,8 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
             <button
               key={item.label}
               onClick={item.onClick}
-              className={`w-16 flex flex-col items-center gap-1 py-3 rounded-xl text-[10px] font-medium transition-colors ${
-                item.active ? "bg-surface-2 text-fg" : "text-muted hover:bg-surface-2/60 hover:text-fg"
+              className={`w-16 flex flex-col items-center gap-1 py-3 rounded-control text-caption font-medium transition-colors ${
+                item.active ? "bg-surface-hover text-text" : "text-text-dim hover:bg-surface-hover/60 hover:text-text"
               }`}
             >
               <item.icon
@@ -83,7 +83,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
         </div>
         {playlists.length > 0 && (
           <>
-            <div className="my-3 w-10 h-px shrink-0 bg-line" />
+            <div className="my-3 w-10 h-px shrink-0 bg-border" />
             <div className="flex-1 min-h-0 w-full overflow-y-auto mv-quiet-scroll flex flex-col items-center gap-2 pb-1">
               {playlists.map((p) => (
                 <RailPlaylist
@@ -101,13 +101,13 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
   }
 
   return (
-    <div className="w-60 h-full flex flex-col bg-bg md:bg-transparent">
+    <div className="w-(--side-w) h-full flex flex-col bg-canvas md:bg-transparent">
       {/* Drawer header (mobile only; desktop has the top bar). */}
       <div className="md:hidden h-16 px-4 flex items-center justify-between shrink-0">
         <Logo className="flex" />
         <button
           onClick={() => setSidebarOpen(false)}
-          className="w-9 h-9 rounded-full flex items-center justify-center text-muted hover:text-fg hover:bg-surface-2"
+          className="w-9 h-9 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover"
           aria-label="Close menu"
         >
           <X className="w-5 h-5" />
@@ -121,19 +121,19 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
           ))}
         </nav>
 
-        <div className="my-4 mx-3 h-px bg-line" />
+        <div className="my-4 mx-3 h-px bg-border" />
 
         <div className="flex items-center gap-2 px-1">
           <button
             onClick={() => setCreating(true)}
-            className="flex-1 h-10 flex items-center justify-center gap-2 rounded-full bg-surface-2 hover:bg-surface-3 text-sm font-semibold transition-[background-color,transform] active:scale-[0.97]"
+            className="flex-1 h-10 flex items-center justify-center gap-2 rounded-full bg-surface-hover hover:bg-border-strong text-small font-semibold transition-[background-color,transform] active:scale-[0.97]"
           >
             <Plus className="w-4 h-4" /> New playlist
           </button>
           <button
             onClick={() => setSmartDialog(true)}
             title="New smart playlist (fills itself from rules)"
-            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-surface-2 hover:bg-surface-3 text-accent transition-[background-color,transform] active:scale-95"
+            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-surface-hover hover:bg-border-strong text-accent transition-[background-color,transform] active:scale-95"
           >
             <Sparkles className="w-4 h-4" />
           </button>
@@ -168,14 +168,14 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
               <button
                 type="submit"
                 disabled={!name.trim()}
-                className="flex-1 h-8 rounded-full text-sm font-semibold bg-accent text-accent-fg hover:bg-accent-hover transition-colors disabled:opacity-40"
+                className="flex-1 h-8 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:bg-accent-fill transition-colors disabled:opacity-40"
               >
                 Create
               </button>
               <button
                 type="button"
                 onClick={cancelCreate}
-                className="flex-1 h-8 rounded-full text-sm font-semibold bg-surface-2 hover:bg-surface-3 transition-colors"
+                className="flex-1 h-8 rounded-full text-small font-semibold bg-surface-hover hover:bg-border-strong transition-colors"
               >
                 Cancel
               </button>
@@ -186,7 +186,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
         <button
           onClick={() => setSmartOpen(!smartOpen)}
           aria-expanded={smartOpen}
-          className="w-full mt-5 mb-1 px-3 flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em] text-subtle hover:text-muted transition-colors"
+          className="w-full mt-5 mb-1 px-3 flex items-center justify-between text-caption font-bold uppercase tracking-[0.08em] text-text-faint hover:text-text-dim transition-colors"
         >
           Smart playlists
           <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${smartOpen ? "" : "-rotate-90"}`} />
@@ -211,7 +211,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
 
         {playlists.length > 0 && (
           <>
-            <div className="mt-5 mb-1 px-3 text-[11px] font-bold uppercase tracking-[0.08em] text-subtle">
+            <div className="mt-5 mb-1 px-3 text-caption font-bold uppercase tracking-[0.08em] text-text-faint">
               Your playlists
             </div>
             <nav className="space-y-0.5">
@@ -248,14 +248,14 @@ function NavItem({
   return (
     <button
       onClick={onClick}
-      className={`relative w-full flex items-center gap-4 px-3 rounded-xl text-sm transition-colors duration-150 ${
+      className={`relative w-full flex items-center gap-4 px-3 rounded-control text-small transition-colors duration-150 ${
         compact ? "h-9" : "h-11"
-      } ${active ? "text-fg font-semibold" : "text-muted hover:text-fg hover:bg-surface-2/60"}`}
+      } ${active ? "text-text font-semibold" : "text-text-dim hover:text-text hover:bg-surface-hover/60"}`}
     >
       {active && (
         <motion.span
           layoutId="sidebar-active"
-          className="absolute inset-0 rounded-xl bg-surface-2"
+          className="absolute inset-0 rounded-control bg-surface-hover"
           transition={{ type: "spring", stiffness: 500, damping: 40 }}
         />
       )}
@@ -276,17 +276,17 @@ function PlaylistCover({ playlist, className = "" }: { playlist: Playlist; class
     const first = s.tracks.find((t) => t.id === playlist.trackIds[0]);
     return first && artKeyOf(first) ? first : undefined;
   });
-  if (custom) return <CustomCover coverKey={custom} className={`relative rounded-lg shrink-0 ${className}`} />;
+  if (custom) return <CustomCover coverKey={custom} className={`relative rounded-control shrink-0 ${className}`} />;
   if (firstTrack) {
-    return <AlbumArt track={firstTrack} thumb className={`relative rounded-lg object-cover shrink-0 ${className}`} />;
+    return <AlbumArt track={firstTrack} thumb className={`relative rounded-control object-cover shrink-0 ${className}`} />;
   }
   const label = coverLetters(playlist.name);
   return (
     <span
-      className={`relative rounded-lg shrink-0 flex items-center justify-center font-bold ${
-        label.length > 1 ? "text-[11px] tracking-tight" : "text-base"
+      className={`relative rounded-control shrink-0 flex items-center justify-center font-bold ${
+        label.length > 1 ? "text-caption tracking-tight" : "text-body"
       } ${
-        playlist.isSmart ? "bg-gradient-to-br from-accent/80 to-fuchsia-500/70 text-white" : "bg-surface-2 text-muted"
+        playlist.isSmart ? "bg-gradient-to-br from-accent/80 to-fuchsia-500/70 text-white" : "bg-surface-hover text-text-dim"
       } ${className}`}
     >
       {label}
@@ -315,7 +315,7 @@ function RailPlaylist({ playlist, active, onClick }: { playlist: Playlist; activ
         onContextMenu={context.onContextMenu}
         title={playlist.name}
         aria-label={playlist.name}
-        className={`shrink-0 rounded-xl p-1 transition-colors ${active ? "bg-surface-2" : "hover:bg-surface-2/60"}`}
+        className={`shrink-0 rounded-control p-1 transition-colors ${active ? "bg-surface-hover" : "hover:bg-surface-hover/60"}`}
       >
         <PlaylistCover playlist={playlist} className={`w-11 h-11 ${active ? "ring-2 ring-accent" : ""}`} />
       </button>
@@ -331,21 +331,21 @@ function PlaylistItem({ playlist, active, onClick }: { playlist: Playlist; activ
       <button
         onClick={onClick}
         onContextMenu={context.onContextMenu}
-        className={`relative w-full flex items-center gap-3 h-12 px-2 rounded-xl text-sm text-left transition-colors duration-150 ${
-          active ? "text-fg font-semibold" : "text-muted hover:text-fg hover:bg-surface-2/60"
+        className={`relative w-full flex items-center gap-3 h-12 px-2 rounded-control text-small text-left transition-colors duration-150 ${
+          active ? "text-text font-semibold" : "text-text-dim hover:text-text hover:bg-surface-hover/60"
         }`}
       >
         {active && (
           <motion.span
             layoutId="sidebar-active"
-            className="absolute inset-0 rounded-xl bg-surface-2"
+            className="absolute inset-0 rounded-control bg-surface-hover"
             transition={{ type: "spring", stiffness: 500, damping: 40 }}
           />
         )}
         <PlaylistCover playlist={playlist} className="w-9 h-9" />
         <span className="relative min-w-0 flex-1">
           <span className="block truncate">{playlist.name}</span>
-          <span className="block truncate text-xs font-normal text-subtle">
+          <span className="block truncate text-caption font-normal text-text-faint">
             {playlist.isSmart
               ? "Smart playlist"
               : `${playlist.trackIds.length} ${playlist.trackIds.length === 1 ? "song" : "songs"}`}

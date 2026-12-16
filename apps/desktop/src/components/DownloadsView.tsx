@@ -150,19 +150,19 @@ export function DownloadsView() {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="rounded-2xl bg-surface border border-line p-5">
+              <div className="rounded-card bg-surface border border-border p-5">
                 <div className="flex items-center gap-4">
                   <ProgressRing ratio={aggTotal > 0 ? aggDownloaded / aggTotal : 0} size={44} />
                   <div className="min-w-0 flex-1">
                     <div className="font-bold">
                       Downloading {inProgress.length} {inProgress.length === 1 ? "song" : "songs"}
                     </div>
-                    <div className="text-sm text-muted tabular-nums">
+                    <div className="text-small text-text-dim tabular-nums">
                       {formatBytes(aggDownloaded)}
                       {aggTotal > 0 && ` of ${formatBytes(aggTotal)}`} • {formatSpeed(speed)}
                     </div>
                   </div>
-                  <div className="text-2xl font-extrabold tabular-nums">
+                  <div className="text-h2 font-extrabold tabular-nums">
                     {aggTotal > 0 ? Math.floor((aggDownloaded / aggTotal) * 100) : 0}%
                   </div>
                 </div>
@@ -175,15 +175,15 @@ export function DownloadsView() {
                       <div key={fileId} className="flex items-center gap-3">
                         <AlbumArt track={track} thumb className="w-10 h-10 rounded-md object-cover shrink-0" />
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-baseline justify-between gap-3 text-sm">
+                          <div className="flex items-baseline justify-between gap-3 text-small">
                             <span className="truncate font-medium">{track?.title ?? title}</span>
-                            <span className="text-xs text-muted shrink-0 tabular-nums">
+                            <span className="text-caption text-text-dim shrink-0 tabular-nums">
                               {Math.floor(pct)}% • {formatBytes(p.downloaded)} / {p.total > 0 ? formatBytes(p.total) : "…"}
                             </span>
                           </div>
-                          {(track?.artist ?? subtitle) && <div className="text-xs text-muted truncate">{track?.artist ?? subtitle}</div>}
-                          <div className="mt-1.5 h-1 rounded-full bg-surface-3 overflow-hidden">
-                            <div className="h-full rounded-full bg-accent transition-[width] duration-300" style={{ width: `${pct}%` }} />
+                          {(track?.artist ?? subtitle) && <div className="text-caption text-text-dim truncate">{track?.artist ?? subtitle}</div>}
+                          <div className="mt-1.5 h-1 rounded-full bg-border-strong overflow-hidden">
+                            <div className="h-full rounded-full bg-accent-fill transition-[width] duration-300" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
                       </div>
@@ -195,9 +195,9 @@ export function DownloadsView() {
           )}
         </AnimatePresence>
 
-        <section className="rounded-2xl bg-surface border border-line p-5">
+        <section className="rounded-card bg-surface border border-border p-5">
           <div className="flex items-start gap-3">
-            <CloudDownload className="w-5 h-5 text-muted mt-1.5" />
+            <CloudDownload className="w-5 h-5 text-text-dim mt-1.5" />
             <div className="flex-1 min-w-0">
               <Toggle
                 checked={autoDownload}
@@ -206,7 +206,7 @@ export function DownloadsView() {
                 hint="Songs added to your vault download to this PC, and songs deleted from it are removed. No auto-cache is needed while this is on."
               />
               {autoDownload && library.total > 0 && (
-                <p className="text-xs text-muted mt-1 tabular-nums">
+                <p className="text-caption text-text-dim mt-1 tabular-nums">
                   {library.done} of {library.total} songs on this PC
                 </p>
               )}
@@ -215,18 +215,18 @@ export function DownloadsView() {
         </section>
 
         {cacheStats && !autoDownload && (
-          <section className="rounded-2xl bg-surface border border-line p-5">
+          <section className="rounded-card bg-surface border border-border p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <HardDrive className="w-5 h-5 text-muted" />
+              <HardDrive className="w-5 h-5 text-text-dim" />
               <div className="flex-1 min-w-0">
                 <div className="font-bold">Auto-cache</div>
-                <div className="text-sm text-muted">
+                <div className="text-small text-text-dim">
                   {cacheStats.maxBytes === 0
                     ? `Off${cacheStats.autoBytes > 0 ? ` • ${formatBytes(cacheStats.autoBytes)} for the songs playing now` : ""}`
                     : `${formatBytes(cacheStats.autoBytes)} used of ${formatBytes(cacheStats.maxBytes)}`}
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-sm text-muted">
+              <label className="flex items-center gap-2 text-small text-text-dim">
                 Limit
                 <select
                   value={cacheStats.maxBytes}
@@ -252,13 +252,13 @@ export function DownloadsView() {
                 Clear cache
               </Button>
             </div>
-            <div className="mt-4 h-2 rounded-full bg-surface-3 overflow-hidden">
+            <div className="mt-4 h-2 rounded-full bg-border-strong overflow-hidden">
               <div
-                className="h-full rounded-full bg-accent"
+                className="h-full rounded-full bg-accent-fill"
                 style={{ width: `${Math.min(100, (cacheStats.autoBytes / Math.max(1, cacheStats.maxBytes)) * 100)}%` }}
               />
             </div>
-            <p className="text-xs text-muted mt-3">
+            <p className="text-caption text-text-dim mt-3">
               Songs you play are cached automatically; the least recently played leave first when the cache is full.
               Downloads ({formatBytes(cacheStats.pinnedBytes)}) stay until you remove them.
             </p>
@@ -266,12 +266,12 @@ export function DownloadsView() {
         )}
 
         {downloadsDir && (
-          <section className="rounded-2xl bg-surface border border-line p-5">
+          <section className="rounded-card bg-surface border border-border p-5">
             <div className="flex flex-wrap items-center gap-3">
-              <FolderOpen className="w-5 h-5 text-muted" />
+              <FolderOpen className="w-5 h-5 text-text-dim" />
               <div className="flex-1 min-w-0">
                 <div className="font-bold">Download folder</div>
-                <div className="text-sm text-muted truncate" title={downloadsDir.path}>
+                <div className="text-small text-text-dim truncate" title={downloadsDir.path}>
                   {downloadsDir.path}
                 </div>
               </div>
@@ -296,29 +296,29 @@ export function DownloadsView() {
             </div>
             {moving ? (
               <>
-                <div className="mt-4 h-2 rounded-full bg-surface-3 overflow-hidden">
+                <div className="mt-4 h-2 rounded-full bg-border-strong overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-accent transition-[width] duration-300"
+                    className="h-full rounded-full bg-accent-fill transition-[width] duration-300"
                     style={{ width: `${moving.totalBytes > 0 ? Math.min(100, (moving.bytes / moving.totalBytes) * 100) : 0}%` }}
                   />
                 </div>
-                <p className="text-xs text-muted mt-3 tabular-nums">
+                <p className="text-caption text-text-dim mt-3 tabular-nums">
                   Moving {moving.done} of {moving.total} {moving.total === 1 ? "download" : "downloads"}
                   {moving.totalBytes > 0 && ` • ${formatBytes(moving.bytes)} of ${formatBytes(moving.totalBytes)}`}
                 </p>
               </>
             ) : (
               (inProgress.length > 0 || queuedCount > 0) && (
-                <p className="text-xs text-muted mt-3">The folder can be changed once the downloads finish.</p>
+                <p className="text-caption text-text-dim mt-3">The folder can be changed once the downloads finish.</p>
               )
             )}
           </section>
         )}
       </div>
 
-      {pinned.length === 0 && <h2 className="px-6 md:px-8 pb-2 text-xl font-bold">On this device</h2>}
+      {pinned.length === 0 && <h2 className="px-6 md:px-8 pb-2 text-h2 font-bold">On this device</h2>}
       {pinned.length === 0 ? (
-        <p className="px-8 pb-10 text-sm text-muted">
+        <p className="px-8 pb-10 text-small text-text-dim">
           Nothing downloaded yet — choose “Download” on a song, album, artist or playlist.
         </p>
       ) : (
@@ -326,18 +326,18 @@ export function DownloadsView() {
           <TrackCollection
             page="downloads"
             tracks={pinnedTracks}
-            toolbar={<h2 className="text-xl font-bold">On this device</h2>}
+            toolbar={<h2 className="text-h2 font-bold">On this device</h2>}
           />
           {orphans.map((entry) => {
             const { title } = label(entry.fileId, entry.path);
             return (
-              <div key={entry.fileId} className="group flex items-center gap-3 mx-4 px-2 h-14 rounded-lg hover:bg-surface-2">
-                <span className="flex-1 truncate text-sm text-muted">{title} (no longer in your vault)</span>
-                <span className="text-xs text-muted">{formatBytes(entry.size)}</span>
+              <div key={entry.fileId} className="group flex items-center gap-3 mx-4 px-2 h-14 rounded-control hover:bg-surface-hover">
+                <span className="flex-1 truncate text-small text-text-dim">{title} (no longer in your vault)</span>
+                <span className="text-caption text-text-dim">{formatBytes(entry.size)}</span>
                 <button
                   onClick={() => void removeDownload(entry.fileId)}
                   title="Remove download from this device"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:text-danger hover:bg-surface-3"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-text-dim hover:text-danger hover:bg-border-strong"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

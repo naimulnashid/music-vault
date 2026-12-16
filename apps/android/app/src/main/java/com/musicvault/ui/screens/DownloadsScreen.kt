@@ -54,7 +54,7 @@ import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.SectionTitle
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * Downloads tab: live progress for every song downloading (overall and per
@@ -66,7 +66,7 @@ fun DownloadsScreen(
     playerViewModel: PlayerViewModel,
     libraryViewModel: LibraryViewModel = hiltViewModel(),
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     val active by viewModel.activeDownloads.collectAsStateWithLifecycle()
     val failed by viewModel.failedDownloads.collectAsStateWithLifecycle()
@@ -133,7 +133,7 @@ fun DownloadsScreen(
                                         wifiOnly -> "Waiting for Wi-Fi (change below)"
                                         else -> "Starting…"
                                     },
-                                    color = colors.textMuted,
+                                    color = colors.textDim,
                                     fontSize = 13.sp,
                                 )
                             }
@@ -161,7 +161,7 @@ fun DownloadsScreen(
                                         Text(
                                             item.progress?.let { "${(it * 100).toInt()}%" }
                                                 ?: if (wifiOnly) "Waiting for Wi-Fi" else if (chargingOnly) "Waiting to charge" else "Starting…",
-                                            color = colors.textMuted,
+                                            color = colors.textDim,
                                             fontSize = 12.sp,
                                         )
                                     }
@@ -169,7 +169,7 @@ fun DownloadsScreen(
                                     ProgressLine(item.progress)
                                 }
                                 IconButton(onClick = { viewModel.cancel(item.fileId) }, modifier = Modifier.size(36.dp)) {
-                                    Icon(Icons.Rounded.Close, "Cancel download", tint = colors.textMuted, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Close, "Cancel download", tint = colors.textDim, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -215,7 +215,7 @@ fun DownloadsScreen(
                                     )
                                     Text(
                                         item.reason,
-                                        color = colors.textMuted,
+                                        color = colors.textDim,
                                         fontSize = 12.sp,
                                         maxLines = 2,
                                         overflow = TextOverflow.Ellipsis,
@@ -225,7 +225,7 @@ fun DownloadsScreen(
                                     Icon(Icons.Rounded.Refresh, "Retry download", tint = colors.text, modifier = Modifier.size(20.dp))
                                 }
                                 IconButton(onClick = { viewModel.dismissFailure(item) }, modifier = Modifier.size(36.dp)) {
-                                    Icon(Icons.Rounded.Close, "Dismiss", tint = colors.textMuted, modifier = Modifier.size(18.dp))
+                                    Icon(Icons.Rounded.Close, "Dismiss", tint = colors.textDim, modifier = Modifier.size(18.dp))
                                 }
                             }
                         }
@@ -260,12 +260,12 @@ fun DownloadsScreen(
                             .fillMaxWidth()
                             .padding(32.dp),
                     ) {
-                        Icon(Icons.Rounded.DownloadForOffline, null, tint = colors.subtle, modifier = Modifier.size(48.dp))
+                        Icon(Icons.Rounded.DownloadForOffline, null, tint = colors.textFaint, modifier = Modifier.size(48.dp))
                         Spacer(Modifier.height(12.dp))
                         Text("Nothing downloaded yet", color = colors.text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         Text(
                             "Open a song's ⋮ menu → Download to keep it for offline listening.",
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(top = 4.dp),
                         )
@@ -283,7 +283,7 @@ private val CACHE_CHOICES_GB = listOf(0L, 1L, 2L, 5L, 10L)
 
 @Composable
 private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         modifier = Modifier
             .padding(horizontal = 16.dp, vertical = 8.dp)
@@ -297,7 +297,7 @@ private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear
                 Text("Auto-cache", color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 Text(
                     if (max == 0L) "Off" else "${Format.formatBytes(usage)} used of ${Format.formatBytes(max)}",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 12.sp,
                 )
             }
@@ -306,12 +306,12 @@ private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(colors.surface2)
+                    .background(colors.surfaceHover)
                     .clickable(enabled = usage > 0, onClick = onClear)
                     .padding(horizontal = 14.dp, vertical = 8.dp),
             ) {
-                Icon(Icons.Rounded.DeleteOutline, null, tint = if (usage > 0) colors.text else colors.subtle, modifier = Modifier.size(16.dp))
-                Text("Clear cache", color = if (usage > 0) colors.text else colors.subtle, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Rounded.DeleteOutline, null, tint = if (usage > 0) colors.text else colors.textFaint, modifier = Modifier.size(16.dp))
+                Text("Clear cache", color = if (usage > 0) colors.text else colors.textFaint, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Spacer(Modifier.height(12.dp))
@@ -321,11 +321,11 @@ private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear
                 val selected = bytes == max
                 Text(
                     if (gb == 0L) "Off" else "$gb GB",
-                    color = if (selected) colors.accentFg else colors.textMuted,
+                    color = if (selected) colors.onAccent else colors.textDim,
                     fontSize = 13.sp,
                     modifier = Modifier
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (selected) colors.accent else colors.surface2)
+                        .background(if (selected) colors.accent else colors.surfaceHover)
                         .clickable { onMax(bytes) }
                         .padding(horizontal = 12.dp, vertical = 7.dp),
                 )
@@ -333,7 +333,7 @@ private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear
         }
         Text(
             "Songs you play are kept here so they don't download twice; the least recently played leave first when it's full.",
-            color = colors.subtle,
+            color = colors.textFaint,
             fontSize = 12.sp,
             modifier = Modifier.padding(top = 10.dp),
         )
@@ -342,14 +342,14 @@ private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear
 
 @Composable
 private fun ProgressLine(progress: Float?) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val animated by animateFloatAsState(progress ?: 0f, label = "line")
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(4.dp)
             .clip(CircleShape)
-            .background(colors.surface3),
+            .background(colors.borderStrong),
     ) {
         if (progress != null) {
             Box(
@@ -357,7 +357,7 @@ private fun ProgressLine(progress: Float?) {
                     .fillMaxWidth(animated)
                     .height(4.dp)
                     .clip(CircleShape)
-                    .background(colors.accent),
+                    .background(colors.accentFill),
             )
         }
     }
@@ -365,7 +365,7 @@ private fun ProgressLine(progress: Float?) {
 
 @Composable
 private fun OptionRow(label: String, hint: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -375,7 +375,7 @@ private fun OptionRow(label: String, hint: String, checked: Boolean, onChange: (
     ) {
         Column(Modifier.weight(1f)) {
             Text(label, color = colors.text, fontSize = 15.sp)
-            Text(hint, color = colors.subtle, fontSize = 12.sp)
+            Text(hint, color = colors.textFaint, fontSize = 12.sp)
         }
         Switch(
             checked = checked,

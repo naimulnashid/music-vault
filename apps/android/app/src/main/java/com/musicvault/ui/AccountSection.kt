@@ -42,7 +42,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.data.cloud.AuthState
 import com.musicvault.data.sync.SyncPhase
 import com.musicvault.data.sync.describeSyncStatus
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * Top of the account menu, as on desktop: who is signed in (or Sign in), then
@@ -50,7 +50,7 @@ import com.musicvault.ui.theme.LocalVaultColors
  */
 @Composable
 fun AccountSection(authViewModel: AuthViewModel, onClose: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val state by authViewModel.authState.collectAsStateWithLifecycle()
     var showDialog by remember { mutableStateOf(false) }
     var reauth by remember { mutableStateOf(false) }
@@ -62,9 +62,9 @@ fun AccountSection(authViewModel: AuthViewModel, onClose: () -> Unit) {
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
-            Icon(Icons.Rounded.CloudOff, null, tint = colors.textMuted, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.CloudOff, null, tint = colors.textDim, modifier = Modifier.size(18.dp))
             Spacer(Modifier.size(10.dp))
-            Text("Music Vault needs an account, and this build has none configured", color = colors.textMuted, fontSize = 13.sp)
+            Text("Music Vault needs an account, and this build has none configured", color = colors.textDim, fontSize = 13.sp)
         }
 
         is AuthState.SignedIn -> {
@@ -86,7 +86,7 @@ fun AccountSection(authViewModel: AuthViewModel, onClose: () -> Unit) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text("Signed in", color = colors.textMuted, fontSize = 12.sp)
+                    Text("Signed in", color = colors.textDim, fontSize = 12.sp)
                 }
             }
             Hairline()
@@ -106,7 +106,7 @@ fun AccountSection(authViewModel: AuthViewModel, onClose: () -> Unit) {
                     tint = when (sync.phase) {
                         SyncPhase.SYNCING -> colors.accent
                         SyncPhase.ERROR, SyncPhase.AUTH -> Color(0xFFFBBF24)
-                        else -> colors.textMuted
+                        else -> colors.textDim
                     },
                     modifier = Modifier.size(18.dp),
                 )
@@ -115,13 +115,13 @@ fun AccountSection(authViewModel: AuthViewModel, onClose: () -> Unit) {
                 Column(Modifier.weight(1f)) {
                     Text(
                         text.label,
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         fontSize = 13.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     for (line in text.details) {
-                        Text(line, color = colors.textMuted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(line, color = colors.textDim, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (text.needsSignIn) {
@@ -147,17 +147,17 @@ fun AccountSection(authViewModel: AuthViewModel, onClose: () -> Unit) {
                     .fillMaxWidth()
                     .height(44.dp)
                     .clip(CircleShape)
-                    .background(colors.accent)
+                    .background(colors.accentFill)
                     .clickable(enabled = state != AuthState.Loading) {
                         reauth = false
                         showDialog = true
                     },
             ) {
-                Icon(Icons.AutoMirrored.Rounded.Login, null, tint = colors.accentFg, modifier = Modifier.size(18.dp))
+                Icon(Icons.AutoMirrored.Rounded.Login, null, tint = colors.onAccent, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.size(8.dp))
                 Text(
                     if (state == AuthState.Loading) "Checking account…" else "Sign in",
-                    color = colors.accentFg,
+                    color = colors.onAccent,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -228,7 +228,7 @@ private fun AuthDialog(authViewModel: AuthViewModel, reauthEmail: String?, onDis
                 }
                 notice?.let {
                     Spacer(Modifier.size(8.dp))
-                    Text(it, color = LocalVaultColors.current.accent, fontSize = 12.sp)
+                    Text(it, color = LocalOnyx.current.accent, fontSize = 12.sp)
                 }
                 if (reauthEmail == null) {
                     Spacer(Modifier.size(4.dp))

@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.musicvault.domain.model.Track
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Rows shown at once; a search narrows a big library to what fits. */
 private const val MAX_ROWS = 100
@@ -50,7 +50,7 @@ fun AddSongsSheet(
     onAdd: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
     val matches = remember(tracks, query) {
@@ -98,7 +98,7 @@ fun AddSongsSheet(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            Text(track.artist, color = colors.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(track.artist, color = colors.textDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         // Stays enabled once added: a disabled button drops keyboard and TalkBack focus.
                         IconButton(onClick = { if (!added) onAdd(track.id) }) {
@@ -114,7 +114,7 @@ fun AddSongsSheet(
                     item {
                         Text(
                             "No songs match “${query.trim()}”.",
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(vertical = 24.dp),
                         )
@@ -128,7 +128,7 @@ fun AddSongsSheet(
             ) {
                 Text(
                     if (matches.size > MAX_ROWS) "First $MAX_ROWS of ${matches.size}; search to narrow." else "",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 12.sp,
                     modifier = Modifier.weight(1f),
                 )

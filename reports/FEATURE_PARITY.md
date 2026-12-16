@@ -205,7 +205,7 @@ shared fixture makes disagreement a test failure ([TESTING.md §1](TESTING.md#1-
 | Per-device scoping | ✅ | ✅ | ✅ | Supabase `(user_id, scope, key)` where scope = `'global'` or a device id ([0001_init.sql:234-245](../supabase/migrations/0001_init.sql)). |
 | Theme (dark/light) | ✅ | ✅ | ✅ | Synced. |
 | Accent | ✅ | ✅ | ✅ | One accent, Vibrant Violet `#8B5CF6`, on every client since the 2026-10-13 redesign. The synced `accent` setting stays in the shape for older builds but is no longer applied (desktop [useTheme.ts](../apps/desktop/src/hooks/useTheme.ts)). |
-| AMOLED | ✅ | ✅ | ✅ | Device-local, never synced ([core/types.ts:98-99](../packages/core/src/types.ts)); a switch beside the theme control in each account menu. |
+| AMOLED | removed | removed | removed | Removed 2026-12-16: dark is true black on every client (Onyx), so the switch did nothing. |
 | Follow system theme | ✅ | ✅ | ✅ | Device-local ([core/types.ts:100-101](../packages/core/src/types.ts)). |
 | **Material You dynamic color** | ❌ | ✅ | ❌ | Android-only (`setDynamicColor`, [SettingsRepository.kt:100](../apps/android/app/src/main/java/com/musicvault/data/prefs/SettingsRepository.kt); [Theme.kt](../apps/android/app/src/main/java/com/musicvault/ui/theme/Theme.kt)), commit `d459f1e`. Platform-appropriate — **not a gap**. |
 | `notificationsEnabled` | ✅ | ❌ | ✅ | See [OS integration](#os-integration): the setting syncs to Android and does nothing. |

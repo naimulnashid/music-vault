@@ -44,13 +44,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.domain.model.Eq
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Port of EqualizerPanel.tsx: preset picker, 10 vertical sliders, gapless + crossfade. */
 @OptIn(ExperimentalMaterial3Api::class) // Slider with a custom thumb
 @Composable
 fun EqualizerSheet(playerViewModel: PlayerViewModel) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val settings by playerViewModel.settings.collectAsStateWithLifecycle()
 
     Column(
@@ -68,12 +68,12 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(colors.surface2)
+                    .background(colors.surfaceHover)
                     .clickable { presetMenuOpen = true }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 Text(settings.eqPreset, color = colors.text, fontSize = 14.sp, modifier = Modifier.weight(1f))
-                Icon(Icons.Rounded.ArrowDropDown, null, tint = colors.textMuted)
+                Icon(Icons.Rounded.ArrowDropDown, null, tint = colors.textDim)
             }
             DropdownMenu(expanded = presetMenuOpen, onDismissRequest = { presetMenuOpen = false }) {
                 (Eq.PRESETS.keys + if (settings.eqPreset == Eq.CUSTOM) listOf(Eq.CUSTOM) else emptyList()).forEach { name ->
@@ -102,12 +102,12 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("${gain.toInt()}", color = colors.textMuted, fontSize = 10.sp)
+                    Text("${gain.toInt()}", color = colors.textDim, fontSize = 10.sp)
                     val interactionSource = remember { MutableInteractionSource() }
                     val sliderColors = SliderDefaults.colors(
                         thumbColor = colors.accent,
                         activeTrackColor = colors.accent,
-                        inactiveTrackColor = colors.surface2,
+                        inactiveTrackColor = colors.surfaceHover,
                     )
                     Slider(
                         value = gain,
@@ -132,7 +132,7 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                             .weight(1f)
                             .vertical(),
                     )
-                    Text(formatFreq(freq), color = colors.textMuted, fontSize = 10.sp)
+                    Text(formatFreq(freq), color = colors.textDim, fontSize = 10.sp)
                 }
             }
         }
@@ -141,7 +141,7 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
         androidx.compose.material3.HorizontalDivider(color = colors.border)
 
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("PLAYBACK", color = colors.textMuted, fontSize = 11.sp, letterSpacing = 1.sp)
+            Text("PLAYBACK", color = colors.textDim, fontSize = 11.sp, letterSpacing = 1.sp)
             Spacer(Modifier.height(12.dp))
 
             Row(
@@ -154,7 +154,7 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                     Text("Gapless", color = colors.text, fontSize = 14.sp)
                     Text(
                         "Preload the next track for seamless transitions",
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         fontSize = 12.sp,
                     )
                 }
@@ -170,7 +170,7 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                 Text("Crossfade", color = colors.text, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 Text(
                     if (settings.crossfadeSeconds == 0) "Off" else "${settings.crossfadeSeconds}s",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 14.sp,
                 )
             }
@@ -182,12 +182,12 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                 colors = SliderDefaults.colors(
                     thumbColor = colors.accent,
                     activeTrackColor = colors.accent,
-                    inactiveTrackColor = colors.surface2,
+                    inactiveTrackColor = colors.surfaceHover,
                 ),
             )
             Text(
                 "Overlap and fade between tracks. Overrides gapless when above 0.",
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 12.sp,
             )
             Spacer(Modifier.height(24.dp))

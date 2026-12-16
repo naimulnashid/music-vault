@@ -41,7 +41,6 @@ class MainActivity : ComponentActivity() {
             }
             MusicVaultTheme(
                 theme = if (settings.followSystemTheme) null else settings.theme,
-                amoled = settings.amoled,
             ) {
                 AppRoot()
             }

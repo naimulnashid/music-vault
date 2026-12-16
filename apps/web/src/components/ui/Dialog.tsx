@@ -46,16 +46,16 @@ export function Dialog({ open, onClose, title, widthClass = "max-w-md", children
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className={`relative w-full ${widthClass} max-h-[calc(100vh-2rem)] flex flex-col rounded-2xl bg-surface border border-line shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] overflow-hidden`}
+            className={`relative w-full ${widthClass} max-h-[calc(100vh-2rem)] flex flex-col rounded-card bg-surface border border-border shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] overflow-hidden`}
           >
             {title !== undefined && (
               <div className="flex items-center gap-3 px-5 pt-5 pb-3 shrink-0">
-                <h2 id={titleId} className="flex-1 min-w-0 text-lg font-bold truncate">{title}</h2>
+                <h2 id={titleId} className="flex-1 min-w-0 text-h2 font-bold truncate">{title}</h2>
                 {dismissible && (
                   <button
                     onClick={onClose}
                     aria-label="Close"
-                    className="w-8 h-8 -mr-1.5 rounded-full flex items-center justify-center text-muted hover:text-fg hover:bg-surface-2 transition-colors"
+                    className="w-8 h-8 -mr-1.5 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>

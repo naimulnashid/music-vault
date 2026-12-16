@@ -20,11 +20,11 @@ export function Toggle({
       className="w-full flex items-center gap-3 py-1.5 text-left"
     >
       <span className="flex-1 min-w-0">
-        <span className="block text-sm">{label}</span>
-        {hint && <span className="block text-xs text-subtle">{hint}</span>}
+        <span className="block text-small">{label}</span>
+        {hint && <span className="block text-caption text-text-faint">{hint}</span>}
       </span>
       <span
-        className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${checked ? "bg-accent" : "bg-surface-3"}`}
+        className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${checked ? "bg-accent-fill" : "bg-border-strong"}`}
       >
         <motion.span
           className="absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow"

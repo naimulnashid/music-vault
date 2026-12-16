@@ -55,7 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -98,7 +98,7 @@ fun NowPlayingBars(playing: Boolean, color: Color, modifier: Modifier = Modifier
 /** Circular determinate progress (null = waiting for the size). */
 @Composable
 fun ProgressRing(progress: Float?, modifier: Modifier = Modifier, size: Dp = 20.dp, stroke: Dp = 2.5.dp) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val animated by animateFloatAsState(progress ?: 0f, tween(300), label = "ring")
     val spin = rememberInfiniteTransition(label = "spin").animateFloat(
         initialValue = 0f,
@@ -130,12 +130,12 @@ fun PillButton(
     enabled: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp),
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(stiffness = 600f), label = "press")
-    val bg = if (primary) colors.accent else colors.surface2
-    val fg = if (primary) colors.accentFg else colors.text
+    val bg = if (primary) colors.accent else colors.surfaceHover
+    val fg = if (primary) colors.onAccent else colors.text
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -158,15 +158,15 @@ fun PillButton(
 /** Single-choice pill row (sort orders, filters). */
 @Composable
 fun <T> ChipRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
     ) {
         options.forEach { (key, label) ->
             val active = key == selected
-            val bg by animateColorAsState(if (active) colors.text else colors.surface2, label = "chipBg")
-            val fg by animateColorAsState(if (active) colors.bg else colors.text, label = "chipFg")
+            val bg by animateColorAsState(if (active) colors.text else colors.surfaceHover, label = "chipBg")
+            val fg by animateColorAsState(if (active) colors.canvas else colors.text, label = "chipFg")
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -190,7 +190,7 @@ fun ScreenTitle(
     subtitle: String? = null,
     trailing: @Composable () -> Unit = {},
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
@@ -200,7 +200,7 @@ fun ScreenTitle(
         Column(Modifier.weight(1f)) {
             Text(title, color = colors.text, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
-                Text(subtitle, color = colors.textMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, color = colors.textDim, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         trailing()
@@ -217,7 +217,7 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composa
     ) {
         Text(
             text,
-            color = LocalVaultColors.current.text,
+            color = LocalOnyx.current.text,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.weight(1f),
@@ -267,6 +267,6 @@ fun Hairline(modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(LocalVaultColors.current.border),
+            .background(LocalOnyx.current.border),
     )
 }

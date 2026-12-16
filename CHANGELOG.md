@@ -4,23 +4,30 @@
 > **Generated from commit history** (45 commits, 2026-07-14 → 2026-07-17, single branch, no merges,
 > then the vault migration, 2026-10-11 → 13).
 > The repository ships no changelog and no version tags; the version `1.0.0` is read from
-> [package.json](../package.json), [Cargo.toml](../apps/desktop/src-tauri/Cargo.toml) and
-> [tauri.conf.json](../apps/desktop/src-tauri/tauri.conf.json) (Android: `versionName "1.0"`,
+> [package.json](package.json), [Cargo.toml](apps/desktop/src-tauri/Cargo.toml) and
+> [tauri.conf.json](apps/desktop/src-tauri/tauri.conf.json) (Android: `versionName "1.0"`,
 > `versionCode 1`).
 > Entries are grouped by release and theme rather than one line per commit.
 > Format follows [Keep a Changelog](https://keepachangelog.com/) conventions.
 > Releases since: `v1.0.0` and `v1.1.0`, both 2026-10-15, published as source on the public repo
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
-> published the same way.
+> published the same way; `v1.6.0`, 2026-12-16, published the same way.
 
 ---
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-16
+
+Every app moves onto the Onyx design system: true black in dark, the `#e6e6ea` page in light,
+Onyx violet, Geist, and on Windows and the web the Onyx charts and heat map from one shared
+package. Also the visualizer styles, the spinning disc, Paste details and five more song details.
+Versions: 1.6.0 everywhere; Android `versionCode 8`. Migration 0010 is live (2026-10-27).
+
 ### Added
 - Every app: Paste details on the upload screen fills songs' details from JSON
-  ([docs/upload-json.md](../docs/upload-json.md)): one song as an object or several as an array,
+  ([docs/upload-json.md](docs/upload-json.md)): one song as an object or several as an array,
   each matched to the file with the same title, or pasted on one file with its own button. Lists
   become comma-separated values, missing or empty keys leave a field as it is, pasted lyrics
   replace the file's own and show as editable fields, and keys with no field (such as links) are
@@ -49,9 +56,20 @@
   record that turns while the song plays and stops where it is on pause; the choice is
   remembered on the device. On Windows and the web the button is in the player bar, beside the
   visualizer; on Android it is at the top right of the full player.
-- Windows and web: Ctrl+S saves the Edit details dialog.
+- Windows and web: Alt+S saves the Edit details and smart playlist dialogs (Ctrl+S opens the
+  browser's own Save dialog).
 
 ### Changed
+- Every app: the Onyx design system. Dark is true black everywhere except the full player,
+  which keeps its charcoal ground; light is a `#e6e6ea` page with white cards. The accent is
+  Onyx violet, the typeface Geist (bundled on Android), and colour, size and corner names are
+  Onyx's. Windows and the web share one stylesheet in `packages/ui`.
+- Windows and web: Statistics draws with Onyx's charts. Listening activity is a line by day (or
+  columns by month for This year and All time), the listening clock is 24 columns, the Top lists
+  are ranked bars that open their artist or group, Play time by device is the Onyx donut, and the
+  heat map is Onyx's, Saturday first, in violet. Card titles are sentence case and each card
+  head names its busiest day, hour or item. The page subtitle is gone.
+- Web: phones get the desktop layout (`width=1024`); the login page keeps the phone's width.
 - Every app: a new visualizer with three styles, remembered on the device. Bars is a
   log-spaced spectrum (bass gets as many bars as treble) that rises fast, falls slowly and leaves
   falling peak caps; Wave holds the waveform still (it starts each frame on a rising zero crossing
@@ -68,6 +86,7 @@
   before this change were cut square, so pick them again to see the whole flag.
 
 ### Removed
+- Every app: the Pure black (AMOLED) switch. Dark is pure black already.
 - Every app: the Secondary genres field, from the editor, the upload form, the Now Playing
   details, the JSON template and the smart playlist rule fields. The column and any values
   already saved stay in the database, and a smart playlist rule saved with it still works.
@@ -341,8 +360,8 @@ Versions: 1.2.0 everywhere; Android `versionCode 3`.
   cut: title card, six web shots with a drawn cursor, zooms on clicks and captions, the phone
   shot with drawn touches, the How it works diagram and an end card, over CC0 music, plus a
   15-second silent loop for the landing page (MP4 and WebM, 1280x720) that ends on its first frame. The Android
-  screenshot script shares the emulator helpers (`apps/android/scripts/emulator.mjs`). Steps in [video/README.md](../video/README.md), music credit in
-  [video/CREDITS.md](../video/CREDITS.md). Remotion has its own license: free for individuals
+  screenshot script shares the emulator helpers (`apps/android/scripts/emulator.mjs`). Steps in [video/README.md](video/README.md), music credit in
+  [video/CREDITS.md](video/CREDITS.md). Remotion has its own license: free for individuals
   and for companies of up to 3 people. The demo's "Saltwater Hours" now has made-up synced
   lyrics, and the README screenshot scripts share the demo build helper
   (`scripts/demo-server.mjs`).
@@ -350,7 +369,7 @@ Versions: 1.2.0 everywhere; Android `versionCode 3`.
   features, the screenshots from `docs/screenshots/`, how it works, privacy and its limits, the
   four setup steps and an FAQ. No client framework, no third-party requests, no analytics; a CSP
   with hashed inline scripts. Deployed as its own Vercel project (Root Directory `apps/site`); see
-  [docs/site-setup.md](../docs/site-setup.md). CI runs `site:check` and `site:build`.
+  [docs/site-setup.md](docs/site-setup.md). CI runs `site:check` and `site:build`.
 - Landing page: a light/dark toggle in the header. First visits still follow the system theme; a
   choice is saved in the browser and applied before first paint, and choosing the system's own
   theme goes back to following the system. Screenshots and the browser's theme color follow the
@@ -453,7 +472,7 @@ Versions: 1.2.0 everywhere; Android `versionCode 3`.
   A user could set their own row's `artwork_key` to another user's cover with a direct update, and
   the service-role delete would then have removed that object. Live since the `vault` Edge
   Function was redeployed on 2026-10-20.
-- Migration [0007_artwork_key_guard.sql](../supabase/migrations/0007_artwork_key_guard.sql)
+- Migration [0007_artwork_key_guard.sql](supabase/migrations/0007_artwork_key_guard.sql)
   makes the database reject a direct client write of an `artwork_key` that is not the row owner's
   own full cover key. Applied to the live project on 2026-10-20.
 - Signing out (and, on Android, switching accounts) no longer leaves the previous account's
@@ -584,7 +603,7 @@ the July [1.0.0](#100--2026-07-17) entry.
 - Song details: **Country** added after Language; **Year** replaced by **Release date** ("2019",
   "2019-05" or "2019-05-14"; `year` now follows it). Album artist, track number, disc number,
   composer and BPM are no longer edited, uploaded or shown. Supabase migration
-  [0006_release_date_country.sql](../supabase/migrations/0006_release_date_country.sql).
+  [0006_release_date_country.sql](supabase/migrations/0006_release_date_country.sql).
 - Desktop/web form fields no longer show a drop-down arrow, except Language and Country.
 - Smart playlist rules: Album Artist, Composer, BPM, Track # and Disc # removed; **Country** added.
   A saved rule on a retired field counts it as never set (no crash).
@@ -599,12 +618,12 @@ the July [1.0.0](#100--2026-07-17) entry.
 ## [1.0.0 public release] — the vault (2026-10-11 → 2026-10-13)
 
 Google Drive, local-folder libraries and local mode replaced by a private Cloudflare R2 vault —
-steps M0–M8 of [docs/drive-to-r2-migration.md](../docs/drive-to-r2-migration.md). No version bump.
+steps M0–M8 of [docs/drive-to-r2-migration.md](docs/drive-to-r2-migration.md). No version bump.
 
 ### Added
 - **The vault**: a private R2 bucket (`users/<uid>/audio/<blake3>.<ext>`, covers by SHA-256 with a
   256 px thumbnail) and the **`vault` Edge Function** — `sign-get`, `sign-put`, `commit`, `delete`
-  (`adb3772`). Setup guide [docs/vault-setup.md](../docs/vault-setup.md) (`589df7e`).
+  (`adb3772`). Setup guide [docs/vault-setup.md](docs/vault-setup.md) (`589df7e`).
 - **Supabase migration 0004**: vault columns on `tracks` (`storage_key`, `uploaded_at`,
   `artwork_key`, `field_edited_at`, `deleted_at`, `merged_into`), the protected-column trigger,
   and `apply_track_edit`, `resolve_upload_target`, `merge_tracks`, `delete_track` (`adb3772`).
@@ -638,7 +657,7 @@ steps M0–M8 of [docs/drive-to-r2-migration.md](../docs/drive-to-r2-migration.m
 - Android: startup crash when WorkManager was touched during Hilt injection (`6f2ad62`).
 
 ### Documentation
-- Guides and reports rewritten for the vault; [VAULT.md](VAULT.md) replaces the Google Drive report
+- Guides and reports rewritten for the vault; [VAULT.md](reports/VAULT.md) replaces the Google Drive report
   and `docs/google-drive-setup.md` (M8, `9523e8d` …).
 
 ---
@@ -672,7 +691,7 @@ No version bump accompanies these changes.
 - **Queue clearing** — one bug, three commits, three clients: clearing the queue now also clears the
   saved resume point on desktop (`5423e5b`) and web (`f381eb5`), and a cleared queue propagates to
   other devices (`a1247c0`). Regression-tested by "an empty queue.set clears the handoff row and
-  reaches the other device" ([syncEngine.test.ts:404](../packages/core/tests/syncEngine.test.ts)).
+  reaches the other device" ([syncEngine.test.ts:404](packages/core/tests/syncEngine.test.ts)).
 - **Desktop — startup crash**: jump-list initialization caused a black screen and auto-close on
   startup; a Phase 8c regression (`62a4e1b`).
 - **Web — track language**: the folder-derived language is now preserved on synced cloud tracks
@@ -686,8 +705,8 @@ No version bump accompanies these changes.
 
 ## [1.0.0] — 2026-07-17
 
-The complete ten-phase build ([PLAN.md](../PLAN.md) Phases 0–9). Full derivation:
-[PHASE_PROGRESS.md](PHASE_PROGRESS.md).
+The complete ten-phase build ([PLAN.md](PLAN.md) Phases 0–9). Full derivation:
+[PHASE_PROGRESS.md](reports/PHASE_PROGRESS.md).
 
 ### Phase 9 — Hardening & release · 2026-07-16 → 07-17
 
@@ -732,7 +751,7 @@ The complete ten-phase build ([PLAN.md](../PLAN.md) Phases 0–9). Full derivati
   **yearly recap** on desktop and web.
 
 > ⚠️ Android's recap engine was ported but no screen was built for it — see
-> [FEATURE_PARITY.md](FEATURE_PARITY.md).
+> [FEATURE_PARITY.md](reports/FEATURE_PARITY.md).
 
 ### Phase 6 — Android cloud parity · 2026-07-15 → 07-16
 
@@ -757,7 +776,7 @@ The complete ten-phase build ([PLAN.md](../PLAN.md) Phases 0–9). Full derivati
 
 #### Added
 - **The sync engine**: persisted outbox (survives crashes), LWW merge, fractional indexes, Supabase
-  Realtime, cross-device queue handoff; spec in [docs/sync-protocol.md](../docs/sync-protocol.md)
+  Realtime, cross-device queue handoff; spec in [docs/sync-protocol.md](docs/sync-protocol.md)
   (`5ae7b45`). **SQLite v4**; **Supabase migration 0003**.
 
 #### Changed
@@ -806,7 +825,7 @@ The complete ten-phase build ([PLAN.md](../PLAN.md) Phases 0–9). Full derivati
 
 ## Schema version history
 
-Useful when diagnosing an old install. Details in [DATABASE.md](DATABASE.md).
+Useful when diagnosing an old install. Details in [DATABASE.md](reports/DATABASE.md).
 
 | Release | Desktop SQLite | Android Room | Supabase |
 |---|---|---|---|

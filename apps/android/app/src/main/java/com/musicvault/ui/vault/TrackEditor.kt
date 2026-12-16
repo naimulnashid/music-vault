@@ -44,7 +44,7 @@ import com.musicvault.data.vault.PreparedCover
 import com.musicvault.data.vault.TrackForm
 import com.musicvault.domain.Format
 import com.musicvault.domain.model.Track
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * Edit track details — one track or several at once. Details live online:
@@ -54,7 +54,7 @@ import com.musicvault.ui.theme.LocalVaultColors
 @Composable
 fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
     if (tracks.isEmpty()) return
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val single = tracks.singleOrNull()
     val initial = remember(tracks.map { it.id }) {
         if (single != null) TrackForm.valuesFromTrack(single) else TrackForm.commonValues(tracks)
@@ -79,7 +79,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.bg)
+            .background(colors.canvas)
             // Swallow touches so they never reach the list underneath.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
@@ -104,7 +104,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
                 if (single == null) {
                     Text(
                         "Only the fields you change are applied to all ${tracks.size} tracks. “Multiple values” fields stay as they are unless you type in them.",
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         fontSize = 12.sp,
                     )
                 }
@@ -169,9 +169,9 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
                         }
                     },
                     enabled = !busy,
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.accentFg),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentFill, contentColor = colors.onAccent),
                 ) {
-                    if (busy) CircularProgressIndicator(strokeWidth = 2.dp, color = colors.accentFg, modifier = Modifier.size(14.dp))
+                    if (busy) CircularProgressIndicator(strokeWidth = 2.dp, color = colors.onAccent, modifier = Modifier.size(14.dp))
                     Text(if (busy) " Saving" else "Save")
                 }
             }
@@ -201,7 +201,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
 
 @Composable
 private fun ReadOnlyFacts(track: Track) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val facts = listOfNotNull(
         "Length" to Format.formatTime(track.durationMs),
         track.fileSize.takeIf { it > 0 }?.let { "File size" to "%.1f MB".format(it / 1_048_576.0) },
@@ -212,7 +212,7 @@ private fun ReadOnlyFacts(track: Track) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         facts.forEach { (label, value) ->
             Row {
-                Text(label, color = colors.textMuted, fontSize = 12.sp, modifier = Modifier.size(width = 110.dp, height = 18.dp))
+                Text(label, color = colors.textDim, fontSize = 12.sp, modifier = Modifier.size(width = 110.dp, height = 18.dp))
                 Text(value, color = colors.text, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

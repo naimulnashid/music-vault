@@ -107,8 +107,6 @@ export interface Settings {
   notificationsEnabled: boolean;
   /** ReplayGain volume normalization (synced; only desktop applies it). */
   replayGainMode?: ReplayGainMode;
-  /** Pure-black dark theme (device-local, never synced). */
-  amoled?: boolean;
   /** Follow the OS light/dark preference (device-local, never synced). */
   followSystemTheme?: boolean;
 }

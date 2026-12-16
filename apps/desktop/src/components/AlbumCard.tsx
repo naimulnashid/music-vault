@@ -40,7 +40,7 @@ export function CardPlayButton({ tracks }: { tracks: Track[] }) {
         setShuffle(false);
         playQueue(tracks, 0);
       }}
-      className="absolute right-2.5 bottom-2.5 w-11 h-11 rounded-full bg-accent text-accent-fg flex items-center justify-center shadow-[0_8px_20px_-6px_rgb(0_0_0/0.6)] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200 hover:scale-105 active:scale-95"
+      className="absolute right-2.5 bottom-2.5 w-11 h-11 rounded-full bg-accent-fill text-on-accent flex items-center justify-center shadow-[0_8px_20px_-6px_rgb(0_0_0/0.6)] opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-[opacity,transform] duration-200 hover:scale-105 active:scale-95"
     >
       <Play className="w-5 h-5 fill-current translate-x-[1px]" strokeWidth={0} />
     </span>
@@ -52,7 +52,7 @@ export function AlbumCard({ album, index = 0, showArtist = true }: { album: Albu
   const year = album.tracks.find((t) => t.year)?.year;
   return (
     <motion.button {...cardMotion(index)} onClick={() => showAlbum(album.key)} className="group text-left min-w-0">
-      <div className="relative rounded-xl overflow-hidden mb-3 bg-surface-2">
+      <div className="relative rounded-control overflow-hidden mb-3 bg-surface-hover">
         <AlbumArt
           track={album.tracks[0]}
           thumb
@@ -61,8 +61,8 @@ export function AlbumCard({ album, index = 0, showArtist = true }: { album: Albu
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-200" />
         <CardPlayButton tracks={album.tracks} />
       </div>
-      <div className="text-sm font-semibold truncate">{album.album || "Unknown album"}</div>
-      <div className="text-xs text-muted truncate mt-0.5">
+      <div className="text-small font-semibold truncate">{album.album || "Unknown album"}</div>
+      <div className="text-caption text-text-dim truncate mt-0.5">
         {showArtist ? album.artist : `${album.tracks.length} ${album.tracks.length === 1 ? "song" : "songs"}`}
         {year ? ` • ${year}` : ""}
       </div>

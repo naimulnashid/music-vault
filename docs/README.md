@@ -52,7 +52,7 @@ Two sets of documents live in this repository:
 | Document | What's in it |
 |---|---|
 | [PHASE_PROGRESS.md](../reports/PHASE_PROGRESS.md) | Phases 0–9 and the vault migration, with remaining work. |
-| [CHANGELOG.md](../reports/CHANGELOG.md) | Release-style history generated from 45 commits, plus a schema-version table. |
+| [CHANGELOG.md](../CHANGELOG.md) | Release-style history generated from 45 commits, plus a schema-version table. |
 | [ARCHITECTURE_DECISIONS.md](../reports/ARCHITECTURE_DECISIONS.md) | 18 ADRs with quoted rationale; speculation flagged as such. |
 | [ROADMAP.md](../reports/ROADMAP.md) | Completed / In Progress / Not Started / Future Ideas, with dependencies. |
 

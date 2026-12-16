@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/figtree";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d0d10",
+  themeColor: "#000000",
+  // Phones get the desktop layout (Onyx ui.md 3.7). Next would add
+  // initial-scale=1 to a custom width, so it is cleared explicitly.
+  width: "1024",
+  initialScale: undefined,
 };
 
 /**
@@ -25,13 +30,12 @@ try {
     t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   root.setAttribute("data-theme", t);
-  if (t === "dark" && localStorage.getItem("mv.amoled") === "1") root.setAttribute("data-amoled", "true");
 } catch (e) {}
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html lang="en" data-theme="dark" data-accent="violet" suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: themeBoot }} />
         {children}

@@ -16,7 +16,7 @@ export function Chips<T extends string>({
   const id = useId();
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-2">
-      {label && <span className="text-xs font-semibold text-subtle mr-1">{label}</span>}
+      {label && <span className="text-caption font-semibold text-text-faint mr-1">{label}</span>}
       {options.map((o) => {
         const active = o.key === value;
         return (
@@ -25,14 +25,14 @@ export function Chips<T extends string>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.key)}
-            className={`relative h-8 px-3.5 rounded-lg text-sm font-semibold transition-colors ${
-              active ? "text-bg" : "bg-surface-2 text-fg hover:bg-surface-3"
+            className={`relative h-8 px-3.5 rounded-full border text-small font-medium whitespace-nowrap transition-colors ${
+              active ? "border-accent-fill text-on-accent" : "border-border-strong text-text-dim hover:text-text hover:bg-surface-hover"
             }`}
           >
             {active && (
               <motion.span
                 layoutId={`chip-${id}`}
-                className="absolute inset-0 rounded-lg bg-fg"
+                className="absolute -inset-px rounded-full bg-accent-fill"
                 transition={{ type: "spring", stiffness: 500, damping: 38 }}
               />
             )}

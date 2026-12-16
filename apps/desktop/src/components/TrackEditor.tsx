@@ -1,4 +1,5 @@
 import { useId, useRef, useEffect, useMemo, useState } from "react";
+import { isSaveKey } from "./ui/saveKey";
 import { createPortal } from "react-dom";
 import { useModalFocus } from "./ui/useModalFocus";
 import { CloudOff, Loader2, X } from "lucide-react";
@@ -40,12 +41,12 @@ function ReadOnlyFacts({ track }: { track: Track }) {
     ["Where", "In your vault"],
   ];
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-caption">
       {facts
         .filter(([, v]) => v)
         .map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-muted">{label}</dt>
+            <dt className="text-text-dim">{label}</dt>
             <dd className="truncate" title={value}>
               {value}
             </dd>
@@ -148,28 +149,28 @@ export function TrackEditor() {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-surface border border-line shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] animate-slide-up"
+        className="w-full max-w-2xl max-h-[88vh] flex flex-col rounded-card bg-surface border border-border shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] animate-slide-up"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
-          // Ctrl+S (Cmd+S on a Mac) saves, as in a document editor.
-          if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s") {
+          // Alt+S saves (Onyx keyboard rule); Ctrl+S is the browser's own Save.
+          if (isSaveKey(e)) {
             e.preventDefault();
             if (!busy) void save();
           }
         }}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-line">
-          <h2 id={titleId} className="text-lg font-bold flex-1 truncate">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-border">
+          <h2 id={titleId} className="text-h2 font-bold flex-1 truncate">
             {single ? `Edit “${single.title}”` : `Edit ${tracks.length} tracks`}
           </h2>
-          <button aria-label="Close" onClick={close} disabled={busy} className="text-muted hover:text-fg">
+          <button aria-label="Close" onClick={close} disabled={busy} className="text-text-dim hover:text-text">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-5 py-4">
           {!single && (
-            <p className="text-xs text-muted mb-3">
+            <p className="text-caption text-text-dim mb-3">
               Only the fields you change are applied to all {tracks.length} tracks. Fields marked “Multiple values” stay as they are unless you type in them.
             </p>
           )}
@@ -199,33 +200,33 @@ export function TrackEditor() {
             <FieldInput field="lyrics_synced" values={values} onChange={onChange} placeholder={differing("lyrics_synced") ? "Multiple values" : undefined} />
           </div>
           {single && (
-            <section className="mt-5 pt-4 border-t border-line">
-              <h3 className="text-xs font-medium uppercase tracking-wide text-muted mb-2">From the audio file</h3>
+            <section className="mt-5 pt-4 border-t border-border">
+              <h3 className="text-caption font-medium uppercase tracking-wide text-text-dim mb-2">From the audio file</h3>
               <ReadOnlyFacts track={single} />
             </section>
           )}
-          {error && <p className="text-xs text-danger mt-3">{error}</p>}
+          {error && <p className="text-caption text-danger mt-3">{error}</p>}
         </div>
 
-        <div className="flex items-center gap-2 px-5 py-3 border-t border-line">
+        <div className="flex items-center gap-2 px-5 py-3 border-t border-border">
           {inVault.length > 0 && (
             <button
               onClick={() => void remove()}
               disabled={busy}
-              className="flex items-center gap-2 h-10 px-4 rounded-full text-sm font-semibold text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 h-10 px-4 rounded-full text-small font-semibold text-danger hover:bg-danger/10 transition-colors disabled:opacity-50"
             >
               <CloudOff className="w-4 h-4" /> Delete from vault
             </button>
           )}
           <div className="flex-1" />
-          <button onClick={close} disabled={busy} className="h-10 px-4 rounded-full text-sm font-semibold text-muted hover:text-fg hover:bg-surface-2 transition-colors">
+          <button onClick={close} disabled={busy} className="h-10 px-4 rounded-full text-small font-semibold text-text-dim hover:text-text hover:bg-surface-hover transition-colors">
             Cancel
           </button>
           <button
             onClick={() => void save()}
-            title="Save (Ctrl+S)"
+            title="Save (Alt+S)"
             disabled={busy}
-            className="flex items-center gap-2 h-10 px-5 rounded-full text-sm font-semibold bg-accent text-accent-fg hover:bg-accent-hover active:scale-[0.97] transition-[background-color,transform] disabled:opacity-50"
+            className="flex items-center gap-2 h-10 px-5 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:bg-accent-fill active:scale-[0.97] transition-[background-color,transform] disabled:opacity-50"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />} Save
           </button>

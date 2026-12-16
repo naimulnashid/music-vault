@@ -12,6 +12,6 @@ export function CustomCover({ coverKey, thumb = true, className = "" }: { coverK
       if (found[coverKey]) useLibraryStore.getState().adoptVaultArt(coverKey, found[coverKey]);
     });
   }, [coverKey, path]);
-  if (!path) return <div className={`${className} bg-surface-2`} />;
+  if (!path) return <div className={`${className} bg-surface-hover`} />;
   return <AlbumArt track={{ artworkPath: path }} thumb={thumb} className={`${className} object-cover`} />;
 }

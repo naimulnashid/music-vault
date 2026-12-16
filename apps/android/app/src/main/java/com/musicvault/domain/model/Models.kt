@@ -71,8 +71,6 @@ enum class AccentColor { PURPLE, BLUE, GREEN, PINK }
 data class Settings(
     val theme: ThemeMode = ThemeMode.DARK,
     val accent: AccentColor = AccentColor.PURPLE,
-    /** Pure-black dark variant for OLED panels (device-local, Phase 6e). */
-    val amoled: Boolean = false,
     /** Follow the system light/dark setting (device-local). */
     val followSystemTheme: Boolean = false,
     val eqPreset: String = "Flat",

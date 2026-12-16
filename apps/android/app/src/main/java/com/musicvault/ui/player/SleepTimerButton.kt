@@ -19,7 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 private val OPTIONS = listOf(15, 30, 45, 60)
 
@@ -30,7 +30,7 @@ fun SleepTimerButton(
     onStart: (minutes: Int) -> Unit,
     onCancel: () -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     var open by remember { mutableStateOf(false) }
     val active = remainingMs != null
 
@@ -40,7 +40,7 @@ fun SleepTimerButton(
                 Icon(
                     Icons.Rounded.Bedtime,
                     "Sleep timer",
-                    tint = if (active) colors.accent else colors.textMuted,
+                    tint = if (active) colors.accent else colors.textDim,
                     modifier = Modifier.size(20.dp),
                 )
             }
@@ -50,7 +50,7 @@ fun SleepTimerButton(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text("SLEEP IN", color = colors.textMuted, fontSize = 11.sp, letterSpacing = 1.sp) },
+                text = { Text("SLEEP IN", color = colors.textDim, fontSize = 11.sp, letterSpacing = 1.sp) },
                 onClick = {},
                 enabled = false,
             )

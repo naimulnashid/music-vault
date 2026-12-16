@@ -145,7 +145,8 @@ are deterministic in tests and local-midnight-correct on devices.
   and commands flow over the `mini://*` Tauri events (`lib/miniBridge.ts`).
 - **Theming**: synced `theme` stays dark/light; every client uses one violet
   accent since the 2026-10-13 redesign (the synced `accent` field is kept but
-  not applied); AMOLED pure-black and follow-OS-theme are device-local settings.
+  not applied); follow-OS-theme is a device-local setting. Dark is true black
+  (Onyx) since 2026-12-16, so the AMOLED setting is gone.
 - **ReplayGain**: `replayGainMode` (off/track/album) syncs; the desktop engine
   applies a per-stream linear gain inside `StreamState::pull`, so it is
   per-track-correct across gapless splices and crossfades. Gains are read

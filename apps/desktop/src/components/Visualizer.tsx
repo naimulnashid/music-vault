@@ -43,7 +43,7 @@ function useAnalysis(frame: VizFrame): void {
 
 function ModePicker({ mode, onChange }: { mode: VizMode; onChange: (mode: VizMode) => void }) {
   return (
-    <div className="flex items-center gap-0.5 bg-surface-2/80 rounded-full p-0.5" role="radiogroup" aria-label="Visualizer style">
+    <div className="flex items-center gap-0.5 bg-surface-hover/80 rounded-full p-0.5" role="radiogroup" aria-label="Visualizer style">
       {MODES.map(({ key, label, Icon }) => (
         <button
           key={key}
@@ -52,7 +52,7 @@ function ModePicker({ mode, onChange }: { mode: VizMode; onChange: (mode: VizMod
           onClick={() => onChange(key)}
           title={label}
           className={`w-7 h-7 flex items-center justify-center rounded-full transition-colors ${
-            mode === key ? "bg-accent text-accent-fg" : "text-muted hover:text-fg"
+            mode === key ? "bg-accent-fill text-on-accent" : "text-text-dim hover:text-text"
           }`}
         >
           <Icon className="w-3.5 h-3.5" />
@@ -125,7 +125,7 @@ export function Visualizer({ variant = "panel" }: { variant?: "panel" | "stage" 
             onClick={closePanel}
             aria-label="Close visualizer"
             title="Close visualizer"
-            className="w-8 h-8 flex items-center justify-center rounded-full text-muted hover:text-fg hover:bg-surface-2/80 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-full text-text-dim hover:text-text hover:bg-surface-hover/80 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

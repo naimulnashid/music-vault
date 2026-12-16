@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { computeRecap, recapYears, systemZone } from "@musicvault/core";
 import { useStatsStore } from "../store/statsStore";
-import { formatHours } from "./StatsView";
+import { formatHours } from "./statsFormat";
 import { ViewHeader } from "./ViewHeader";
 import { Chips } from "./ui/Chips";
 import { useChartTooltip } from "./ChartTooltip";
@@ -53,7 +53,7 @@ export function RecapView() {
       <div className="pb-8">
         {recap.plays === 0 ? (
           <div className="p-6">
-            <div className="rounded-2xl border border-line bg-surface p-6 text-sm text-muted">
+            <div className="rounded-card border border-border bg-surface p-6 text-small text-text-dim">
               No listening recorded in {activeYear} yet. Your recap grows as you play.
             </div>
           </div>
@@ -61,17 +61,17 @@ export function RecapView() {
           <div className="max-w-3xl mx-auto p-4 md:p-6 space-y-6">
             {/* Hero */}
             <div
-              className="rounded-2xl p-8 text-white"
+              className="rounded-card p-8 text-white"
               style={{
                 background:
-                  "linear-gradient(135deg, var(--color-accent) 0%, color-mix(in srgb, var(--color-accent) 40%, #1e1b4b) 100%)",
+                  "linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 40%, #1e1b4b) 100%)",
               }}
             >
-              <div className="text-sm uppercase tracking-widest opacity-80 mb-2">Minutes listened</div>
-              <div className="text-5xl md:text-6xl font-bold tabular-nums">
+              <div className="text-small uppercase tracking-widest opacity-80 mb-2">Minutes listened</div>
+              <div className="text-stat md:text-stat font-bold tabular-nums">
                 {Math.round(recap.listenSeconds / 60).toLocaleString()}
               </div>
-              <div className="mt-4 text-sm opacity-90">
+              <div className="mt-4 text-small opacity-90">
                 {recap.plays.toLocaleString()} plays · {recap.uniqueTracks} tracks · {recap.uniqueArtists} artists ·{" "}
                 {recap.activeDays} days of music
               </div>
@@ -80,19 +80,19 @@ export function RecapView() {
             {/* Spotlights */}
             <div className="grid md:grid-cols-2 gap-4">
               {topArtist && (
-                <div className="rounded-xl border border-line bg-surface p-6">
-                  <div className="text-xs uppercase tracking-wide text-muted mb-2">Top Artist</div>
-                  <div className="text-2xl font-semibold truncate">{topArtist.name}</div>
-                  <div className="text-sm text-muted mt-1">
+                <div className="rounded-control border border-border bg-surface p-6">
+                  <div className="text-caption uppercase tracking-wide text-text-dim mb-2">Top Artist</div>
+                  <div className="text-h2 font-semibold truncate">{topArtist.name}</div>
+                  <div className="text-small text-text-dim mt-1">
                     {formatHours(topArtist.listenSeconds)} · {topArtist.plays} plays
                   </div>
                 </div>
               )}
               {topTrack && (
-                <div className="rounded-xl border border-line bg-surface p-6">
-                  <div className="text-xs uppercase tracking-wide text-muted mb-2">Top Track</div>
-                  <div className="text-2xl font-semibold truncate">{topTrack.title}</div>
-                  <div className="text-sm text-muted mt-1 truncate">
+                <div className="rounded-control border border-border bg-surface p-6">
+                  <div className="text-caption uppercase tracking-wide text-text-dim mb-2">Top Track</div>
+                  <div className="text-h2 font-semibold truncate">{topTrack.title}</div>
+                  <div className="text-small text-text-dim mt-1 truncate">
                     {topTrack.artist} · {formatHours(topTrack.listenSeconds)} · {topTrack.plays} plays
                   </div>
                 </div>
@@ -101,31 +101,31 @@ export function RecapView() {
 
             {/* Fun facts */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="rounded-2xl border border-line bg-surface p-4">
-                <div className="text-lg font-semibold">{recap.longestStreak} days</div>
-                <div className="text-xs text-muted">Longest streak</div>
+              <div className="rounded-card border border-border bg-surface p-4">
+                <div className="text-h2 font-semibold">{recap.longestStreak} days</div>
+                <div className="text-caption text-text-dim">Longest streak</div>
               </div>
-              <div className="rounded-2xl border border-line bg-surface p-4">
-                <div className="text-lg font-semibold">{recap.peakDay ? recap.peakDay.key : "—"}</div>
-                <div className="text-xs text-muted">
+              <div className="rounded-card border border-border bg-surface p-4">
+                <div className="text-h2 font-semibold">{recap.peakDay ? recap.peakDay.key : "—"}</div>
+                <div className="text-caption text-text-dim">
                   Biggest day{recap.peakDay ? ` · ${formatHours(recap.peakDay.listenSeconds)}` : ""}
                 </div>
               </div>
-              <div className="rounded-2xl border border-line bg-surface p-4">
-                <div className="text-lg font-semibold">
+              <div className="rounded-card border border-border bg-surface p-4">
+                <div className="text-h2 font-semibold">
                   {recap.mostActiveHour !== null ? hourLabel(recap.mostActiveHour) : "—"}
                 </div>
-                <div className="text-xs text-muted">Favourite hour</div>
+                <div className="text-caption text-text-dim">Favourite hour</div>
               </div>
-              <div className="rounded-2xl border border-line bg-surface p-4">
-                <div className="text-lg font-semibold truncate">{recap.topGenres[0]?.name ?? "—"}</div>
-                <div className="text-xs text-muted">Top genre</div>
+              <div className="rounded-card border border-border bg-surface p-4">
+                <div className="text-h2 font-semibold truncate">{recap.topGenres[0]?.name ?? "—"}</div>
+                <div className="text-caption text-text-dim">Top genre</div>
               </div>
             </div>
 
             {/* Month-by-month */}
-            <div className="rounded-xl border border-line bg-surface p-6">
-              <div className="text-xs uppercase tracking-wide text-muted mb-4">Your year, month by month</div>
+            <div className="rounded-control border border-border bg-surface p-6">
+              <div className="text-caption uppercase tracking-wide text-text-dim mb-4">Your year, month by month</div>
               <div className="flex items-end gap-2 h-28">
                 {recap.monthlySeconds.map((seconds, i) => (
                   <div
@@ -135,10 +135,10 @@ export function RecapView() {
                   >
                     <div
                       data-tip-anchor
-                      className="w-full rounded-t bg-accent/70 group-hover:bg-accent transition-colors"
+                      className="w-full rounded-t bg-accent-fill/70 group-hover:bg-accent-fill transition-colors"
                       style={{ height: `${Math.max(seconds > 0 ? 4 : 0, (seconds / maxMonth) * 100)}%` }}
                     />
-                    <span className="text-xs text-muted">{MONTHS[i]}</span>
+                    <span className="text-caption text-text-dim">{MONTHS[i]}</span>
                   </div>
                 ))}
               </div>
@@ -147,31 +147,31 @@ export function RecapView() {
 
             {/* Top 5 lists */}
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-line bg-surface p-6">
-                <div className="text-xs uppercase tracking-wide text-muted mb-3">Top Tracks</div>
+              <div className="rounded-control border border-border bg-surface p-6">
+                <div className="text-caption uppercase tracking-wide text-text-dim mb-3">Top Tracks</div>
                 <ol className="space-y-2">
                   {recap.topTracks.map((t, i) => (
-                    <li key={t.trackId} className="flex items-center gap-3 text-sm">
-                      <span className="w-5 text-right text-muted tabular-nums">{i + 1}</span>
+                    <li key={t.trackId} className="flex items-center gap-3 text-small">
+                      <span className="w-5 text-right text-text-dim tabular-nums">{i + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate">{t.title}</div>
-                        <div className="truncate text-xs text-muted">{t.artist}</div>
+                        <div className="truncate text-caption text-text-dim">{t.artist}</div>
                       </div>
-                      <span className="shrink-0 text-xs text-muted tabular-nums">
+                      <span className="shrink-0 text-caption text-text-dim tabular-nums">
                         {formatHours(t.listenSeconds)}
                       </span>
                     </li>
                   ))}
                 </ol>
               </div>
-              <div className="rounded-xl border border-line bg-surface p-6">
-                <div className="text-xs uppercase tracking-wide text-muted mb-3">Top Artists</div>
+              <div className="rounded-control border border-border bg-surface p-6">
+                <div className="text-caption uppercase tracking-wide text-text-dim mb-3">Top Artists</div>
                 <ol className="space-y-2">
                   {recap.topArtists.map((a, i) => (
-                    <li key={a.name} className="flex items-center gap-3 text-sm">
-                      <span className="w-5 text-right text-muted tabular-nums">{i + 1}</span>
+                    <li key={a.name} className="flex items-center gap-3 text-small">
+                      <span className="w-5 text-right text-text-dim tabular-nums">{i + 1}</span>
                       <span className="min-w-0 flex-1 truncate">{a.name}</span>
-                      <span className="shrink-0 text-xs text-muted tabular-nums">
+                      <span className="shrink-0 text-caption text-text-dim tabular-nums">
                         {formatHours(a.listenSeconds)} · {a.plays}×
                       </span>
                     </li>

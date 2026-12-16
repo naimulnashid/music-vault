@@ -88,22 +88,22 @@ const TrackRow = memo(function TrackRow({
       onDoubleClick={() => handlePlay(index)}
       // Double-click plays; without this it would also select a word.
       onMouseDown={(e) => e.detail > 1 && e.preventDefault()}
-      className={`group flex items-center gap-3 mx-2 md:mx-4 px-2 h-14 rounded-lg transition-colors duration-100 ${
-        selected ? "bg-accent-soft" : menuOpen ? "bg-surface-2" : "hover:bg-surface-2"
-      } ${isDragging ? "relative z-10 bg-surface-3 shadow-xl" : ""}`}
+      className={`group flex items-center gap-3 mx-2 md:mx-4 px-2 h-14 rounded-control transition-colors duration-100 ${
+        selected ? "bg-accent-dim" : menuOpen ? "bg-surface-hover" : "hover:bg-surface-hover"
+      } ${isDragging ? "relative z-10 bg-border-strong shadow-xl" : ""}`}
     >
       {draggable && (
         <button
           {...attributes}
           {...listeners}
-          className="touch-none cursor-grab active:cursor-grabbing shrink-0 -ml-1 text-subtle hover:text-fg"
+          className="touch-none cursor-grab active:cursor-grabbing shrink-0 -ml-1 text-text-faint hover:text-text"
           title="Drag to reorder"
         >
           <GripVertical className="w-4 h-4" />
         </button>
       )}
       {numbered && (
-        <span className="w-6 shrink-0 text-right text-sm text-muted tabular-nums">
+        <span className="w-6 shrink-0 text-right text-small text-text-dim tabular-nums">
           {isCurrent ? <NowPlayingBars playing={isPlaying} className="text-accent" /> : index + 1}
         </span>
       )}
@@ -134,20 +134,20 @@ const TrackRow = memo(function TrackRow({
           if (!onSelectClick(index, e)) handlePlay(index);
         }}
       >
-        <div className={`truncate text-sm font-medium ${isCurrent ? "text-accent" : ""}`}>{track.title}</div>
-        <div className="truncate text-xs text-muted">
+        <div className={`truncate text-small font-medium ${isCurrent ? "text-accent" : ""}`}>{track.title}</div>
+        <div className="truncate text-caption text-text-dim">
           <button
             onClick={(e) => {
               e.stopPropagation();
               showArtist(track.artist);
             }}
-            className="hover:text-fg hover:underline"
+            className="hover:text-text hover:underline"
           >
             {track.artist}
           </button>
           {track.album && (
             <span className="lg:hidden">
-              <span className="mx-1.5 text-subtle">•</span>
+              <span className="mx-1.5 text-text-faint">•</span>
               {track.album}
             </span>
           )}
@@ -157,7 +157,7 @@ const TrackRow = memo(function TrackRow({
         {track.album && (
           <button
             onClick={() => showAlbum(albumKey(track))}
-            className="max-w-full truncate text-sm text-muted hover:text-fg hover:underline text-left"
+            className="max-w-full truncate text-small text-text-dim hover:text-text hover:underline text-left"
           >
             {track.album}
           </button>
@@ -167,17 +167,17 @@ const TrackRow = memo(function TrackRow({
       <button
         onClick={() => void toggleFavorite(track.id)}
         title={track.favorite ? "Remove from favorites" : "Add to favorites"}
-        className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-[opacity,color,background-color] hover:bg-surface-3 ${
-          track.favorite ? "text-accent" : "opacity-0 group-hover:opacity-100 text-muted hover:text-fg"
+        className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-[opacity,color,background-color] hover:bg-border-strong ${
+          track.favorite ? "text-accent" : "opacity-0 group-hover:opacity-100 text-text-dim hover:text-text"
         }`}
       >
         <Heart key={String(track.favorite)} className={`w-4 h-4 ${track.favorite ? "fill-current animate-pop" : ""}`} />
       </button>
-      <span className="w-11 text-right text-xs text-muted tabular-nums shrink-0">{formatTime(track.duration)}</span>
+      <span className="w-11 text-right text-caption text-text-dim tabular-nums shrink-0">{formatTime(track.duration)}</span>
       <button
         onClick={(e) => onMenu(anchorFromElement(e.currentTarget), track)}
         title="More"
-        className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-muted hover:text-fg hover:bg-surface-3 transition-opacity ${
+        className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-border-strong transition-opacity ${
           menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         }`}
       >
@@ -263,7 +263,7 @@ export function TrackList({ tracks, draggable, onReorder, onRemoveFromPlaylist, 
   const { listRef, start, end, padTop, padBottom } = useVirtualRows(tracks.length, ROW_HEIGHT);
 
   if (tracks.length === 0) {
-    return <p className="text-sm text-muted px-6 py-8">No songs here yet.</p>;
+    return <p className="text-small text-text-dim px-6 py-8">No songs here yet.</p>;
   }
 
   const rows = tracks.slice(start, end).map((track, i) => (
@@ -294,21 +294,21 @@ export function TrackList({ tracks, draggable, onReorder, onRemoveFromPlaylist, 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="sticky top-2 z-20 mx-4 mb-2 flex items-center gap-2 pl-4 pr-2 h-12 rounded-full bg-surface-3 shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] text-sm"
+            className="sticky top-2 z-20 mx-4 mb-2 flex items-center gap-2 pl-4 pr-2 h-12 rounded-full bg-border-strong shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] text-small"
           >
             <span className="font-semibold">{selectedIds.length} selected</span>
-            <span className="text-xs text-muted hidden md:inline ml-1">Ctrl-click to add · Shift-click for a range</span>
+            <span className="text-caption text-text-dim hidden md:inline ml-1">Ctrl-click to add · Shift-click for a range</span>
             <div className="flex-1" />
             <button
               onClick={() => usePlayerStore.getState().addToQueue(tracks.filter((t) => selection.has(t.id)))}
-              className="h-8 px-3 rounded-full font-semibold hover:bg-surface-2 transition-colors"
+              className="h-8 px-3 rounded-full font-semibold hover:bg-surface-hover transition-colors"
             >
               Add to queue
             </button>
             {signedIn && (
               <button
                 onClick={() => openEditor(selectedIds)}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold hover:bg-surface-2 transition-colors"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold hover:bg-surface-hover transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5" /> Edit
               </button>
@@ -324,7 +324,7 @@ export function TrackList({ tracks, draggable, onReorder, onRemoveFromPlaylist, 
             <button
               onClick={() => setSelection(new Set())}
               title="Clear selection"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-muted hover:text-fg hover:bg-surface-2"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover"
             >
               <X className="w-4 h-4" />
             </button>

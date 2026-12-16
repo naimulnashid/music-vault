@@ -68,7 +68,7 @@ import com.musicvault.ui.components.mosaicArts
 import com.musicvault.ui.components.PillButton
 import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.SectionTitle
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 val SMART_ICONS: Map<SmartKey, ImageVector> = mapOf(
     SmartKey.RECENTLY_ADDED to Icons.Rounded.LibraryAdd,
@@ -108,7 +108,7 @@ fun CollectionsScreen(
     onAlbumClick: (key: String) -> Unit,
     contentPadding: PaddingValues,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val albums = remember(tracks) { Albums.groupAlbums(tracks) }
@@ -196,7 +196,7 @@ fun CollectionsScreen(
         item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Albums") }
         if (albums.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Text("Albums appear here as you upload music.", color = colors.textMuted, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
+                Text("Albums appear here as you upload music.", color = colors.textDim, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
             }
         }
         items(albums, key = { "a-${it.key}" }) { album ->
@@ -222,7 +222,7 @@ fun CollectionsScreen(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.dp),
                 )
-                Text(album.artist, color = colors.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(album.artist, color = colors.textDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -240,7 +240,7 @@ fun CollectionsScreen(
 
 @Composable
 private fun PlaylistCard(playlist: Playlist, tracks: List<Track>, customCover: String?, onClick: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         modifier = Modifier
             .padding(horizontal = 8.dp)
@@ -259,13 +259,13 @@ private fun PlaylistCard(playlist: Playlist, tracks: List<Track>, customCover: S
                     .clip(RoundedCornerShape(12.dp))
                     .background(
                         if (playlist.isSmart) Brush.linearGradient(listOf(Color(0xFF8B5CF6), Color(0xFFC026D3)))
-                        else Brush.linearGradient(listOf(colors.surface3, colors.surface2)),
+                        else Brush.linearGradient(listOf(colors.borderStrong, colors.surfaceHover)),
                     ),
             ) {
                 Icon(
                     if (playlist.isSmart) Icons.Rounded.AutoAwesome else Icons.AutoMirrored.Rounded.QueueMusic,
                     null,
-                    tint = if (playlist.isSmart) Color.White else colors.textMuted,
+                    tint = if (playlist.isSmart) Color.White else colors.textDim,
                     modifier = Modifier.size(40.dp),
                 )
             }
@@ -284,7 +284,7 @@ private fun PlaylistCard(playlist: Playlist, tracks: List<Track>, customCover: S
         Row {
             Text(
                 if (playlist.isSmart) "Smart playlist" else "${playlist.trackIds.size} ${if (playlist.trackIds.size == 1) "song" else "songs"}",
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 12.sp,
             )
         }

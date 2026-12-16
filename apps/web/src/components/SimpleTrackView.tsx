@@ -28,7 +28,7 @@ export function SimpleTrackView({ title, tracks, emptyMessage, action, smartKey 
         artTrack={tracks.find((t) => artKeyOf(t))}
         cover={
           <div
-            className={`w-48 h-48 md:w-56 md:h-56 rounded-xl bg-gradient-to-br ${SMART_GRADIENTS[smartKey]} flex items-center justify-center text-white`}
+            className={`w-48 h-48 md:w-56 md:h-56 rounded-control bg-gradient-to-br ${SMART_GRADIENTS[smartKey]} flex items-center justify-center text-white`}
           >
             <Icon className="w-1/3 h-1/3" strokeWidth={1.6} />
           </div>
@@ -45,7 +45,7 @@ export function SimpleTrackView({ title, tracks, emptyMessage, action, smartKey 
         }
       />
       {tracks.length === 0 ? (
-        <p className="text-sm text-muted px-8 py-10 text-center">{emptyMessage}</p>
+        <p className="text-small text-text-dim px-8 py-10 text-center">{emptyMessage}</p>
       ) : (
         <TrackCollection page={`smart.${smartKey}`} tracks={tracks} />
       )}

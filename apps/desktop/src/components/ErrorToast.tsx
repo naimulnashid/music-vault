@@ -50,15 +50,15 @@ export function ErrorToast() {
       transition={{ type: "spring", stiffness: 420, damping: 32 }}
       className="fixed bottom-28 left-1/2 z-[80]"
     >
-      <div className="flex items-center gap-3 max-w-md bg-surface-3 border border-line rounded-2xl shadow-[0_16px_40px_-12px_rgb(0_0_0/0.6)] pl-4 pr-2 py-3 text-sm">
+      <div className="flex items-center gap-3 max-w-md bg-border-strong border border-border rounded-card shadow-[0_16px_40px_-12px_rgb(0_0_0/0.6)] pl-4 pr-2 py-3 text-small">
         <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
         <div className="min-w-0">
           <p className="truncate font-medium">{toast.message}</p>
-          {toast.detail && <p className="truncate text-xs text-muted">{toast.detail}</p>}
+          {toast.detail && <p className="truncate text-caption text-text-dim">{toast.detail}</p>}
         </div>
         <button
           onClick={() => setToast(null)}
-          className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-muted hover:text-fg hover:bg-surface-2"
+          className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover"
           title="Dismiss"
         >
           <X className="w-4 h-4" />

@@ -97,7 +97,9 @@ import com.musicvault.ui.LibraryViewModel
 import com.musicvault.ui.components.AlbumArt
 import com.musicvault.ui.components.TrackActionsSheet
 import com.musicvault.ui.components.rememberArtworkColor
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.playerGround
+import com.musicvault.ui.theme.isDark
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -114,7 +116,7 @@ fun NowPlayingScreen(
     onCollapse: () -> Unit,
     onOpenPanel: (PanelKey) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()
     val positionMs by playerViewModel.positionMs.collectAsStateWithLifecycle()
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
@@ -144,7 +146,7 @@ fun NowPlayingScreen(
     // Colour wash from the artwork, eased between songs.
     val artColor = rememberArtworkColor(track.artworkPath)
     val wash by animateColorAsState(
-        artColor?.let { lerp(colors.bg, it, if (colors.isDark) 0.55f else 0.35f) } ?: colors.surface2,
+        artColor?.let { lerp(colors.playerGround, it, if (colors.isDark) 0.55f else 0.35f) } ?: colors.surfaceHover,
         animationSpec = tween(600),
         label = "wash",
     )
@@ -162,8 +164,8 @@ fun NowPlayingScreen(
         modifier = Modifier
             .fillMaxSize()
             .offset { IntOffset(0, dragY.value.coerceAtLeast(0f).roundToInt()) }
-            .background(colors.bg)
-            .background(Brush.verticalGradient(0f to wash, 0.65f to colors.bg))
+            .background(colors.playerGround)
+            .background(Brush.verticalGradient(0f to wash, 0.65f to colors.playerGround))
             .pointerInput(Unit) {
                 var total = 0f
                 detectVerticalDragGestures(
@@ -201,7 +203,7 @@ fun NowPlayingScreen(
                     Icon(Icons.Rounded.ExpandMore, "Close player", tint = colors.text, modifier = Modifier.size(30.dp))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                    Text("PLAYING FROM YOUR VAULT", color = colors.textMuted, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                    Text("PLAYING FROM YOUR VAULT", color = colors.textDim, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
                     Text(
                         track.album.ifBlank { track.artist },
                         color = colors.text,
@@ -321,7 +323,7 @@ fun NowPlayingScreen(
                                 )
                                 Text(
                                     track.artist,
-                                    color = colors.textMuted,
+                                    color = colors.textDim,
                                     fontSize = 15.sp,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -378,7 +380,7 @@ fun NowPlayingScreen(
                         Icon(
                             Icons.Rounded.Shuffle,
                             "Shuffle",
-                            tint = if (playback.shuffle) colors.accent else colors.textMuted,
+                            tint = if (playback.shuffle) colors.accent else colors.textDim,
                             modifier = Modifier.size(24.dp),
                         )
                     }
@@ -393,7 +395,7 @@ fun NowPlayingScreen(
                         Icon(
                             if (playback.repeat == RepeatMode.ONE) Icons.Rounded.RepeatOne else Icons.Rounded.Repeat,
                             "Repeat: ${playback.repeat.name.lowercase()}",
-                            tint = if (playback.repeat != RepeatMode.OFF) colors.accent else colors.textMuted,
+                            tint = if (playback.repeat != RepeatMode.OFF) colors.accent else colors.textDim,
                             modifier = Modifier.size(24.dp),
                         )
                     }
@@ -415,15 +417,15 @@ fun NowPlayingScreen(
                         Icon(
                             Icons.Rounded.GraphicEq,
                             if (vizOn) "Hide visualizer" else "Visualizer",
-                            tint = if (vizOn) colors.accent else colors.textMuted,
+                            tint = if (vizOn) colors.accent else colors.textDim,
                             modifier = Modifier.size(22.dp),
                         )
                     }
                     IconButton(onClick = { onOpenPanel(PanelKey.EQUALIZER) }) {
-                        Icon(Icons.Rounded.Tune, "Sound", tint = colors.textMuted, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Rounded.Tune, "Sound", tint = colors.textDim, modifier = Modifier.size(22.dp))
                     }
                     IconButton(onClick = playerViewModel::clearQueue) {
-                        Icon(Icons.Rounded.CleaningServices, "Clear queue", tint = colors.textMuted, modifier = Modifier.size(22.dp))
+                        Icon(Icons.Rounded.CleaningServices, "Clear queue", tint = colors.textDim, modifier = Modifier.size(22.dp))
                     }
                     VolumeButton(volume = playback.volume, onVolume = playerViewModel::setVolume)
                 }
@@ -451,14 +453,14 @@ fun NowPlayingScreen(
 
 @Composable
 private fun StripTab(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, modifier: Modifier, onClick: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .clickable(onClick = onClick)
             .padding(vertical = 8.dp),
     ) {
-        Icon(Icons.Rounded.KeyboardArrowUp, null, tint = colors.subtle, modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.KeyboardArrowUp, null, tint = colors.textFaint, modifier = Modifier.size(16.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = colors.text, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
@@ -469,7 +471,7 @@ private fun StripTab(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
 
 @Composable
 private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val interaction = remember { MutableInteractionSource() }
     Box(
         contentAlignment = Alignment.Center,
@@ -488,7 +490,7 @@ private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
             Icon(
                 if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 if (isPlaying) "Pause" else "Play",
-                tint = colors.bg,
+                tint = colors.canvas,
                 modifier = Modifier.size(38.dp),
             )
         }
@@ -498,7 +500,7 @@ private fun PlayButton(playing: Boolean, onClick: () -> Unit) {
 /** Thin seek bar: drag or tap; the position freezes under the finger while scrubbing. */
 @Composable
 fun SeekBar(positionMs: Long, durationMs: Long, onSeek: (Long) -> Unit, modifier: Modifier = Modifier) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     var scrub by remember { mutableFloatStateOf(-1f) }
     var widthPx by remember { mutableFloatStateOf(1f) }
     val duration = durationMs.coerceAtLeast(1L)
@@ -542,7 +544,7 @@ fun SeekBar(positionMs: Long, durationMs: Long, onSeek: (Long) -> Unit, modifier
                     .fillMaxWidth(fraction)
                     .height(track.dp)
                     .clip(CircleShape)
-                    .background(colors.accent),
+                    .background(colors.accentFill),
             )
             val thumbOffset = with(LocalDensity.current) { (fraction * widthPx).toDp() - (thumb / 2).dp }
             Box(
@@ -557,11 +559,11 @@ fun SeekBar(positionMs: Long, durationMs: Long, onSeek: (Long) -> Unit, modifier
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(
                 Format.formatTime(if (scrub >= 0f) (scrub * duration).toLong() else positionMs),
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 12.sp,
                 modifier = Modifier.weight(1f),
             )
-            Text(Format.formatTime(durationMs), color = colors.textMuted, fontSize = 12.sp)
+            Text(Format.formatTime(durationMs), color = colors.textDim, fontSize = 12.sp)
         }
     }
 }

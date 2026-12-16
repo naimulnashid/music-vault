@@ -38,7 +38,7 @@ import com.musicvault.domain.RuleGroup
 import com.musicvault.domain.RuleNode
 import com.musicvault.domain.SmartRules
 import com.musicvault.domain.SmartRulesMeta
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import java.time.Instant
@@ -57,7 +57,7 @@ fun SmartRulesEditorDialog(
     onDismiss: () -> Unit,
 ) {
     var rules by remember { mutableStateOf(initial) }
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -81,7 +81,7 @@ fun SmartRulesEditorDialog(
 
                 // Sort + limit
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Sort by", color = colors.textMuted, fontSize = 12.sp)
+                    Text("Sort by", color = colors.textDim, fontSize = 12.sp)
                     Spacer(Modifier.size(8.dp))
                     RuleDropdown(
                         label = rules.sortBy?.let { SmartRulesMeta.FIELDS_BY_KEY[it]?.label } ?: "Manual",
@@ -100,7 +100,7 @@ fun SmartRulesEditorDialog(
                 }
                 Spacer(Modifier.size(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Limit", color = colors.textMuted, fontSize = 12.sp)
+                    Text("Limit", color = colors.textDim, fontSize = 12.sp)
                     Spacer(Modifier.size(8.dp))
                     var limitText by remember(rules.limit) {
                         mutableStateOf(rules.limit?.toString() ?: "")
@@ -138,12 +138,12 @@ private fun GroupEditor(
     onChange: (RuleGroup) -> Unit,
     onRemove: (() -> Unit)?,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         modifier = if (depth > 0) Modifier.padding(start = 12.dp) else Modifier,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Match", color = colors.textMuted, fontSize = 12.sp)
+            Text("Match", color = colors.textDim, fontSize = 12.sp)
             Spacer(Modifier.size(6.dp))
             RuleDropdown(
                 label = if (group.combinator == "or") "any" else "all",
@@ -151,10 +151,10 @@ private fun GroupEditor(
                 onSelect = { onChange(group.copy(combinator = it)) },
             )
             Spacer(Modifier.size(6.dp))
-            Text("of the following", color = colors.textMuted, fontSize = 12.sp)
+            Text("of the following", color = colors.textDim, fontSize = 12.sp)
             if (onRemove != null) {
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Rounded.Close, "Remove group", tint = colors.textMuted, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Close, "Remove group", tint = colors.textDim, modifier = Modifier.size(16.dp))
                 }
             }
         }
@@ -200,7 +200,7 @@ private fun ConditionRow(
     onChange: (RuleCondition) -> Unit,
     onRemove: () -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val meta = SmartRulesMeta.FIELDS_BY_KEY[cond.field] ?: SmartRulesMeta.FIELDS.first()
     val ops = SmartRulesMeta.opsForType(meta.type)
     val needsValue = cond.op !in SmartRulesMeta.NO_VALUE_OPS
@@ -221,7 +221,7 @@ private fun ConditionRow(
             )
             Spacer(Modifier.weight(1f))
             IconButton(onClick = onRemove) {
-                Icon(Icons.Rounded.Close, "Remove rule", tint = colors.textMuted, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Close, "Remove rule", tint = colors.textDim, modifier = Modifier.size(16.dp))
             }
         }
         if (needsValue) {
@@ -238,7 +238,7 @@ private fun ConditionValueInput(
     type: SmartRulesMeta.FieldType,
     onChange: (RuleCondition) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp)
 
     when {
@@ -316,7 +316,7 @@ private fun ConditionValueInput(
             )
             if (cond.op == "between") {
                 Spacer(Modifier.size(6.dp))
-                Text("and", color = colors.textMuted, fontSize = 12.sp)
+                Text("and", color = colors.textDim, fontSize = 12.sp)
                 Spacer(Modifier.size(6.dp))
                 var text2 by remember(cond.field, cond.op) {
                     mutableStateOf(cond.value2?.let { formatNumber(it) } ?: "")
@@ -346,12 +346,12 @@ private fun <T> RuleDropdown(
     options: List<Pair<T, String>>,
     onSelect: (T) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }) {
             Text(label, fontSize = 12.sp, color = colors.text)
-            Icon(Icons.Rounded.ArrowDropDown, null, tint = colors.textMuted, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.ArrowDropDown, null, tint = colors.textDim, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             options.forEach { (value, text) ->

@@ -23,8 +23,8 @@ export function ViewHeader({
     <div className={`px-6 md:px-8 pt-5 pb-4 flex flex-wrap items-end gap-x-4 gap-y-3 ${className}`}>
       {title !== undefined && (
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-extrabold tracking-tight truncate">{title}</h1>
-          {subtitle && <p className="text-sm text-muted mt-1 truncate">{subtitle}</p>}
+          <h1 className="text-h1 font-extrabold tracking-tight truncate">{title}</h1>
+          {subtitle && <p className="text-small text-text-dim mt-1 truncate">{subtitle}</p>}
         </div>
       )}
       {children}
@@ -64,13 +64,13 @@ export function Hero({
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="relative flex flex-col sm:flex-row gap-6 sm:gap-8 items-center sm:items-end"
       >
-        <div className="shrink-0 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.6)] rounded-xl">{cover}</div>
+        <div className="shrink-0 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.6)] rounded-control">{cover}</div>
         <div className="min-w-0 flex-1 text-center sm:text-left">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">{kind}</p>
-          <h1 className="mt-2 text-3xl md:text-4xl xl:text-5xl font-extrabold tracking-tight leading-[1.08] line-clamp-2 break-words">
+          <p className="text-caption font-bold uppercase tracking-[0.14em] text-text-dim">{kind}</p>
+          <h1 className="mt-2 text-h1 md:text-h1 xl:text-stat font-extrabold tracking-tight leading-[1.08] line-clamp-2 break-words">
             {title}
           </h1>
-          {meta && <div className="mt-3 text-sm text-muted">{meta}</div>}
+          {meta && <div className="mt-3 text-small text-text-dim">{meta}</div>}
           {actions && <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-2">{actions}</div>}
         </div>
       </motion.div>

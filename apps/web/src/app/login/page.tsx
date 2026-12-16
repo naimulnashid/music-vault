@@ -22,7 +22,7 @@ export default function LoginPage() {
   if (!getSupabaseBrowser()) {
     return (
       <main className="min-h-screen flex items-center justify-center p-4">
-        <p className="text-sm text-muted max-w-sm text-center">
+        <p className="text-small text-text-dim max-w-sm text-center">
           This deployment is not configured. Set NEXT_PUBLIC_SUPABASE_URL and
           NEXT_PUBLIC_SUPABASE_ANON_KEY, then rebuild.
         </p>
@@ -53,12 +53,12 @@ export default function LoginPage() {
   return (
     <main className="relative min-h-screen flex items-center justify-center p-4 overflow-hidden">
       {/* Soft violet glow behind the card */}
-      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[600px] rounded-full bg-accent/25 blur-[140px]" />
-      <div className="relative w-full max-w-sm rounded-3xl bg-surface/80 backdrop-blur-xl border border-line p-8 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] animate-slide-up">
+      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[900px] h-[600px] rounded-full bg-accent-fill/25 blur-[140px]" />
+      <div className="relative w-full max-w-sm rounded-card bg-surface/80 backdrop-blur-xl border border-border p-8 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.6)] animate-slide-up">
         <div className="flex flex-col items-center gap-3 mb-7">
           <LogoMark className="w-14 h-14 drop-shadow-[0_10px_25px_rgb(139_92_246/0.45)]" />
-          <h1 className="text-2xl font-extrabold tracking-tight">Music Vault</h1>
-          <p className="text-sm text-muted">
+          <h1 className="text-h2 font-extrabold tracking-tight">Music Vault</h1>
+          <p className="text-small text-text-dim">
             {mode === "signIn" ? "Sign in to your library" : "Create your account"}
           </p>
         </div>
@@ -83,13 +83,13 @@ export default function LoginPage() {
             className={inputClass}
           />
 
-          {error && <p className="text-xs text-danger">{error}</p>}
-          {notice && <p className="text-xs text-accent">{notice}</p>}
+          {error && <p className="text-caption text-danger">{error}</p>}
+          {notice && <p className="text-caption text-accent">{notice}</p>}
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full h-11 rounded-full text-sm font-semibold bg-accent text-accent-fg hover:bg-accent-hover active:scale-[0.98] transition-[background-color,transform] disabled:opacity-50"
+            className="w-full h-11 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:bg-accent-fill active:scale-[0.98] transition-[background-color,transform] disabled:opacity-50"
           >
             {busy ? "Please wait…" : mode === "signIn" ? "Sign in" : "Sign up"}
           </button>
@@ -101,14 +101,14 @@ export default function LoginPage() {
             setNotice(null);
             setMode(mode === "signIn" ? "signUp" : "signIn");
           }}
-          className="mt-5 w-full text-sm text-muted hover:text-fg"
+          className="mt-5 w-full text-small text-text-dim hover:text-text"
         >
           {mode === "signIn" ? "No account? Create one" : "Already have an account? Sign in"}
         </button>
 
         <a
           href="/help"
-          className="mt-2 block w-full text-center text-xs text-subtle hover:text-fg"
+          className="mt-2 block w-full text-center text-caption text-text-faint hover:text-text"
         >
           What is Music Vault? — Help
         </a>

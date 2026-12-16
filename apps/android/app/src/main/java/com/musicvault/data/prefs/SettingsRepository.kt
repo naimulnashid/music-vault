@@ -41,7 +41,6 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     private object Keys {
         val THEME = stringPreferencesKey("theme")
         val ACCENT = stringPreferencesKey("accent")
-        val AMOLED = booleanPreferencesKey("amoled")
         val FOLLOW_SYSTEM = booleanPreferencesKey("followSystemTheme")
         val EQ_PRESET = stringPreferencesKey("eqPreset")
         val EQ_BANDS = stringPreferencesKey("eqBands")
@@ -73,7 +72,6 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         return Settings(
             theme = this[Keys.THEME]?.toEnumOrNull<ThemeMode>() ?: defaults.theme,
             accent = this[Keys.ACCENT]?.toEnumOrNull<AccentColor>() ?: defaults.accent,
-            amoled = this[Keys.AMOLED] ?: defaults.amoled,
             followSystemTheme = this[Keys.FOLLOW_SYSTEM] ?: defaults.followSystemTheme,
             eqPreset = this[Keys.EQ_PRESET] ?: defaults.eqPreset,
             eqBands = bands ?: defaults.eqBands,
@@ -96,8 +94,7 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     }
 
     // Device-look preferences: local only, never synced (each device picks its
-    // own AMOLED / follow-system choice; the synced theme stays dark/light).
-    suspend fun setAmoled(amoled: Boolean) = edit { it[Keys.AMOLED] = amoled }
+    // own follow-system choice; the synced theme stays dark/light).
     suspend fun setFollowSystemTheme(follow: Boolean) = edit { it[Keys.FOLLOW_SYSTEM] = follow }
 
     suspend fun setVolume(volume: Float) {

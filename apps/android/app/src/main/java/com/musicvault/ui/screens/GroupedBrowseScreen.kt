@@ -58,7 +58,7 @@ import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.components.mosaicArts
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Collection key for one group of a grouped smart playlist (core collectionKey). */
 private fun groupCollection(smartKey: SmartKey, name: String) = CollectionCovers.key(smartKey.name.lowercase(), name)
@@ -77,7 +77,7 @@ fun GroupedBrowseScreen(
     onArtistClick: (String) -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val photos by libraryViewModel.artistPhotoPaths.collectAsStateWithLifecycle()
     val covers by libraryViewModel.collectionCoverPaths.collectAsStateWithLifecycle()
@@ -138,7 +138,7 @@ fun GroupedBrowseScreen(
                 )
                 Text(
                     "${group.tracks.size} ${if (group.tracks.size == 1) "song" else "songs"}",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 12.sp,
                 )
             }
@@ -149,13 +149,13 @@ fun GroupedBrowseScreen(
 /** The picked cover, else the songs' mosaic, else a plain tile. */
 @Composable
 private fun GroupCover(custom: String?, tracks: List<Track>, modifier: Modifier, shape: Shape) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val arts = mosaicArts(tracks)
     when {
         custom != null -> AlbumArt(custom, modifier = modifier, shape = shape)
         arts.isNotEmpty() -> ArtMosaic(arts, modifier = modifier, shape = shape)
-        else -> Box(contentAlignment = Alignment.Center, modifier = modifier.clip(shape).background(colors.surface2)) {
-            Icon(Icons.AutoMirrored.Rounded.QueueMusic, null, tint = colors.textMuted, modifier = Modifier.size(40.dp))
+        else -> Box(contentAlignment = Alignment.Center, modifier = modifier.clip(shape).background(colors.surfaceHover)) {
+            Icon(Icons.AutoMirrored.Rounded.QueueMusic, null, tint = colors.textDim, modifier = Modifier.size(40.dp))
         }
     }
 }
@@ -204,7 +204,7 @@ fun GroupScreen(
     onArtistClick: (String) -> Unit,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
     val covers by libraryViewModel.collectionCoverPaths.collectAsStateWithLifecycle()

@@ -1,3 +1,4 @@
+import { isSaveKey } from "./ui/saveKey";
 import { useMemo, useState } from "react";
 import { defaultConditionFor, emptySmartRules, type SmartRules } from "@musicvault/core";
 import type { Playlist } from "../types";
@@ -80,10 +81,18 @@ function SmartPlaylistForm({ playlist, onClose }: { playlist?: Playlist; onClose
   };
 
   return (
-    <>
+    <div
+      className="contents"
+      onKeyDown={(e) => {
+        if (isSaveKey(e)) {
+          e.preventDefault();
+          void save();
+        }
+      }}
+    >
       <div className="flex-1 min-h-0 overflow-y-auto px-5 pb-4 space-y-4">
         <label className="block">
-          <span className="text-xs font-semibold text-muted">Name</span>
+          <span className="text-caption font-semibold text-text-dim">Name</span>
           <input
             autoFocus={!playlist}
             value={name}
@@ -96,14 +105,14 @@ function SmartPlaylistForm({ playlist, onClose }: { playlist?: Playlist; onClose
           />
         </label>
         <div>
-          <span className="text-xs font-semibold text-muted">Rules</span>
-          <div className="mt-1 p-4 rounded-xl bg-surface-2/50 border border-line">
+          <span className="text-caption font-semibold text-text-dim">Rules</span>
+          <div className="mt-1 p-4 rounded-control bg-surface-hover/50 border border-border">
             <SmartRulesEditor rules={rules} onChange={setRules} />
           </div>
         </div>
       </div>
-      <div className="flex items-center gap-2 px-5 py-3 border-t border-line">
-        <p className="flex-1 min-w-0 text-xs text-muted truncate">
+      <div className="flex items-center gap-2 px-5 py-3 border-t border-border">
+        <p className="flex-1 min-w-0 text-caption text-text-dim truncate">
           {hasRules ? `${matches} song${matches === 1 ? "" : "s"} match` : "Add at least one rule"}
         </p>
         <Button variant="ghost" onClick={onClose} disabled={saving}>
@@ -113,6 +122,6 @@ function SmartPlaylistForm({ playlist, onClose }: { playlist?: Playlist; onClose
           Save
         </Button>
       </div>
-    </>
+    </div>
   );
 }

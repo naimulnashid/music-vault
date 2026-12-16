@@ -46,12 +46,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.data.cloud.AuthState
 import com.musicvault.domain.model.ThemeMode
 import com.musicvault.ui.components.Hairline
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Initial on a violet disc when signed in, a person glyph otherwise. */
 @Composable
 fun Avatar(email: String?, size: Int = 34) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -59,13 +59,13 @@ fun Avatar(email: String?, size: Int = 34) {
             .clip(CircleShape)
             .background(
                 if (email != null) Brush.linearGradient(listOf(Color(0xFFA78BFA), Color(0xFF6D28D9)))
-                else Brush.linearGradient(listOf(colors.surface2, colors.surface2)),
+                else Brush.linearGradient(listOf(colors.surfaceHover, colors.surfaceHover)),
             ),
     ) {
         if (email != null) {
             Text(email.take(1).uppercase(), color = Color.White, fontSize = (size * 0.42f).sp, fontWeight = FontWeight.Bold)
         } else {
-            Icon(Icons.Rounded.Person, null, tint = colors.textMuted, modifier = Modifier.size((size * 0.55f).dp))
+            Icon(Icons.Rounded.Person, null, tint = colors.textDim, modifier = Modifier.size((size * 0.55f).dp))
         }
     }
 }
@@ -83,7 +83,7 @@ fun AccountMenu(
     onSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val settings by mainViewModel.settings.collectAsStateWithLifecycle()
     val authViewModel: AuthViewModel = hiltViewModel()
     val authState by authViewModel.authState.collectAsStateWithLifecycle()
@@ -110,7 +110,7 @@ fun AccountMenu(
         Hairline()
         Text(
             "APPEARANCE",
-            color = colors.subtle,
+            color = colors.textFaint,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 1.sp,
@@ -127,7 +127,7 @@ fun AccountMenu(
                 .padding(horizontal = 16.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(colors.surface2)
+                .background(colors.surfaceHover)
                 .padding(4.dp),
         ) {
             ModeOption("Light", Icons.Rounded.LightMode, mode == "light", Modifier.weight(1f)) {
@@ -141,23 +141,6 @@ fun AccountMenu(
             ModeOption("System", Icons.Rounded.PhoneAndroid, mode == "system", Modifier.weight(1f)) {
                 mainViewModel.setFollowSystemTheme(true)
             }
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { mainViewModel.setAmoled(!settings.amoled) }
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Pure black (AMOLED)", color = colors.text, fontSize = 14.sp)
-                Text("Dark theme only", color = colors.subtle, fontSize = 12.sp)
-            }
-            Switch(
-                checked = settings.amoled,
-                onCheckedChange = { mainViewModel.setAmoled(it) },
-                colors = SwitchDefaults.colors(checkedTrackColor = colors.accent, checkedThumbColor = Color.White),
-            )
         }
         Hairline()
         MenuRow(Icons.Rounded.Settings, "Settings") {
@@ -176,7 +159,7 @@ fun AccountMenu(
 
 @Composable
 private fun MenuRow(icon: ImageVector, label: String, tint: Color? = null, onClick: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -185,14 +168,14 @@ private fun MenuRow(icon: ImageVector, label: String, tint: Color? = null, onCli
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 13.dp),
     ) {
-        Icon(icon, null, tint = tint ?: colors.textMuted, modifier = Modifier.size(20.dp))
+        Icon(icon, null, tint = tint ?: colors.textDim, modifier = Modifier.size(20.dp))
         Text(label, color = colors.text, fontSize = 14.sp)
     }
 }
 
 @Composable
 private fun ModeOption(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val bg by animateColorAsState(if (selected) colors.surface else Color.Transparent, label = "modeBg")
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -203,8 +186,8 @@ private fun ModeOption(label: String, icon: ImageVector, selected: Boolean, modi
             .background(bg)
             .clickable(onClick = onClick),
     ) {
-        Icon(icon, null, tint = if (selected) colors.text else colors.textMuted, modifier = Modifier.size(16.dp))
+        Icon(icon, null, tint = if (selected) colors.text else colors.textDim, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(label, color = if (selected) colors.text else colors.textMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (selected) colors.text else colors.textDim, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }

@@ -138,7 +138,7 @@ export default function MusicVaultApp() {
   return (
     <MotionConfig reducedMotion="user">
       <div
-        className="h-[100dvh] flex flex-col bg-bg text-fg overflow-hidden"
+        className="h-[100dvh] flex flex-col bg-canvas text-text overflow-hidden"
         onDragEnter={(e) => {
           if (!signedIn || !hasFiles(e)) return;
           dragDepth.current += 1;
@@ -171,10 +171,10 @@ export default function MusicVaultApp() {
               <motion.div
                 initial={{ scale: 0.92 }}
                 animate={{ scale: 1 }}
-                className="flex flex-col items-center gap-4 px-14 py-12 rounded-3xl border-2 border-dashed border-accent bg-surface/80 text-fg"
+                className="flex flex-col items-center gap-4 px-14 py-12 rounded-card border-2 border-dashed border-accent bg-surface/80 text-text"
               >
                 <UploadCloud className="w-12 h-12 text-accent" />
-                <p className="text-lg font-bold">Drop to upload to your vault</p>
+                <p className="text-h2 font-bold">Drop to upload to your vault</p>
               </motion.div>
             </motion.div>
           )}
@@ -258,7 +258,7 @@ export default function MusicVaultApp() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 40 }}
                     transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                    className={`fixed md:absolute z-40 ${nowPlayingExpanded ? "md:z-30" : "md:z-10"} inset-y-0 right-0 md:top-0 md:bottom-3 md:right-3 w-full max-w-sm md:w-[380px] bg-surface md:rounded-2xl border-l md:border border-line shadow-[0_20px_60px_-15px_rgb(0_0_0/0.6)] overflow-hidden`}
+                    className={`fixed md:absolute z-40 ${nowPlayingExpanded ? "md:z-30" : "md:z-10"} inset-y-0 right-0 md:top-0 md:bottom-3 md:right-3 w-full max-w-sm md:w-[380px] bg-surface md:rounded-card border-l md:border border-border shadow-[0_20px_60px_-15px_rgb(0_0_0/0.6)] overflow-hidden`}
                   >
                     <Suspense fallback={null}>
                       {sidePanel === "queue" && <QueuePanel />}

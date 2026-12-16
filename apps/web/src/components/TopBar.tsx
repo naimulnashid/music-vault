@@ -82,7 +82,7 @@ export function TopBar() {
           <ArrowLeft className="w-5 h-5" />
         </IconButton>
         <div className="relative w-full max-w-xl group">
-          <Search className="w-[18px] h-[18px] absolute left-4 top-1/2 -translate-y-1/2 text-subtle group-focus-within:text-fg transition-colors pointer-events-none" />
+          <Search className="w-[18px] h-[18px] absolute left-4 top-1/2 -translate-y-1/2 text-text-faint group-focus-within:text-text transition-colors pointer-events-none" />
           <input
             ref={inputRef}
             value={search}
@@ -93,13 +93,13 @@ export function TopBar() {
             }}
             placeholder="Search songs, albums, artists"
             spellCheck={false}
-            className="w-full h-11 pl-11 pr-10 rounded-full bg-surface-2 border border-transparent text-sm text-fg placeholder:text-subtle transition-[background-color,border-color,box-shadow] duration-200 hover:bg-surface-3 focus:outline-none focus:bg-surface focus:border-line focus:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.5)]"
+            className="w-full h-11 pl-11 pr-10 rounded-full bg-surface-hover border border-transparent text-small text-text placeholder:text-text-faint transition-[background-color,border-color,box-shadow] duration-200 hover:bg-border-strong focus:outline-none focus:bg-surface focus:border-border focus:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.5)]"
           />
           {search && (
             <button
               onClick={clear}
               aria-label="Clear search"
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-muted hover:text-fg hover:bg-surface-3 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-border-strong transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -113,7 +113,7 @@ export function TopBar() {
           <button
             onClick={() => openUpload()}
             title="Upload music to your vault"
-            className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-full text-sm font-semibold text-fg bg-surface-2 hover:bg-surface-3 active:scale-[0.97] transition-[background-color,transform]"
+            className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-full text-small font-semibold text-text bg-surface-hover hover:bg-border-strong active:scale-[0.97] transition-[background-color,transform]"
           >
             <UploadCloud className={`w-4 h-4 ${uploading ? "text-accent animate-pulse" : ""}`} />
             {uploading ? "Uploading…" : "Upload"}

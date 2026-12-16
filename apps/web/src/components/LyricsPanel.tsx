@@ -39,7 +39,7 @@ export function LyricsPanel({ variant = "panel" }: { variant?: "panel" | "stage"
 
   const body = (
     <div ref={bodyRef} className={`flex-1 overflow-y-auto select-text ${stage ? (synced?.length ? "px-5 py-[22vh]" : "px-5 py-6") : "px-5 py-4"}`}>
-      {!currentTrack && <p className="text-sm text-muted">Nothing playing.</p>}
+      {!currentTrack && <p className="text-small text-text-dim">Nothing playing.</p>}
 
       {currentTrack && synced && synced.length > 0 && (
         <div className={stage ? "space-y-5" : "space-y-3"}>
@@ -52,13 +52,13 @@ export function LyricsPanel({ variant = "panel" }: { variant?: "panel" | "stage"
                 ref={active ? activeLineRef : undefined}
                 onClick={() => seekAudio(line.time)}
                 className={`block w-full text-left transition-[color,opacity,transform] duration-300 origin-left ${
-                  stage ? "text-2xl xl:text-3xl font-bold leading-snug" : "text-sm"
+                  stage ? "text-h2 xl:text-h1 font-bold leading-snug" : "text-small"
                 } ${
                   active
-                    ? `text-fg ${stage ? "scale-100" : "font-semibold"}`
+                    ? `text-text ${stage ? "scale-100" : "font-semibold"}`
                     : past
-                      ? `text-muted ${stage ? "opacity-40 scale-[0.98]" : "opacity-70"} hover:opacity-100`
-                      : `text-muted ${stage ? "opacity-60 scale-[0.98]" : ""} hover:opacity-100`
+                      ? `text-text-dim ${stage ? "opacity-40 scale-[0.98]" : "opacity-70"} hover:opacity-100`
+                      : `text-text-dim ${stage ? "opacity-60 scale-[0.98]" : ""} hover:opacity-100`
                 }`}
               >
                 {line.text || "♪"}
@@ -70,16 +70,16 @@ export function LyricsPanel({ variant = "panel" }: { variant?: "panel" | "stage"
 
       {currentTrack && (!synced || synced.length === 0) && currentTrack.lyricsText && (
         <pre
-          className={`whitespace-pre-wrap font-sans text-muted ${stage ? "text-xl leading-relaxed font-semibold" : "text-sm leading-relaxed"}`}
+          className={`whitespace-pre-wrap font-sans text-text-dim ${stage ? "text-h2 leading-relaxed font-semibold" : "text-small leading-relaxed"}`}
         >
           {currentTrack.lyricsText}
         </pre>
       )}
 
       {currentTrack && (!synced || synced.length === 0) && !currentTrack.lyricsText && (
-        <div className={`text-muted ${stage ? "text-center py-10" : ""}`}>
-          <p className={stage ? "text-lg font-semibold text-fg" : "text-sm"}>No lyrics for this song</p>
-          <p className="text-sm mt-1">Add them any time from “Edit details”.</p>
+        <div className={`text-text-dim ${stage ? "text-center py-10" : ""}`}>
+          <p className={stage ? "text-h2 font-semibold text-text" : "text-small"}>No lyrics for this song</p>
+          <p className="text-small mt-1">Add them any time from “Edit details”.</p>
         </div>
       )}
     </div>

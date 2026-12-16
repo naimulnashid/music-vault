@@ -51,7 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import timber.log.Timber
 import kotlin.math.PI
 import kotlin.math.hypot
@@ -108,7 +108,7 @@ fun VisualizerView(
     onModeChange: (VisualizerMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val context = LocalContext.current
     var hasPermission by remember {
         mutableStateOf(
@@ -131,7 +131,7 @@ fun VisualizerView(
             ) {
                 Text(
                     "Android needs the microphone permission to visualize what's playing. Nothing is recorded.",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                 )
@@ -203,7 +203,7 @@ fun VisualizerView(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 12.dp)
                 .clip(CircleShape)
-                .background(colors.surface2.copy(alpha = 0.85f))
+                .background(colors.surfaceHover.copy(alpha = 0.85f))
                 .padding(2.dp),
         ) {
             listOf(
@@ -219,7 +219,7 @@ fun VisualizerView(
                         .clip(CircleShape)
                         .background(if (on) colors.accent else Color.Transparent),
                 ) {
-                    Icon(icon, label, tint = if (on) colors.accentFg else colors.textMuted, modifier = Modifier.size(18.dp))
+                    Icon(icon, label, tint = if (on) colors.onAccent else colors.textDim, modifier = Modifier.size(18.dp))
                 }
             }
         }

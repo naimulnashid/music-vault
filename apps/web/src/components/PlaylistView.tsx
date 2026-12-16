@@ -89,7 +89,7 @@ export function PlaylistView() {
             smart={playlist.isSmart}
             collection={collectionKey("playlist", playlist.id)}
             full
-            className="w-48 h-48 md:w-56 md:h-56 rounded-xl"
+            className="w-48 h-48 md:w-56 md:h-56 rounded-control"
           />
         }
         title={
@@ -158,10 +158,10 @@ export function PlaylistView() {
 
       {playlistTracks.length === 0 ? (
         playlist.isSmart ? (
-          <p className="px-8 py-10 text-center text-sm text-muted">No songs match these rules yet.</p>
+          <p className="px-8 py-10 text-center text-small text-text-dim">No songs match these rules yet.</p>
         ) : (
           <div className="px-8 py-10 flex flex-col items-center gap-4 text-center">
-            <p className="text-sm text-muted">This playlist is empty.</p>
+            <p className="text-small text-text-dim">This playlist is empty.</p>
             <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setAddingSongs(true)}>
               Add songs
             </Button>

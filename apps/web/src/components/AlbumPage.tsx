@@ -26,10 +26,10 @@ export function AlbumPage() {
         kind="Album"
         title={album.album || "Unknown album"}
         artTrack={album.tracks[0]}
-        cover={<AlbumArt track={album.tracks[0]} className="w-48 h-48 md:w-56 md:h-56 rounded-xl object-cover" />}
+        cover={<AlbumArt track={album.tracks[0]} className="w-48 h-48 md:w-56 md:h-56 rounded-control object-cover" />}
         meta={
           <>
-            <button onClick={() => showArtist(album.artist)} className="font-semibold text-fg hover:underline">
+            <button onClick={() => showArtist(album.artist)} className="font-semibold text-text hover:underline">
               {album.artist}
             </button>
             {year ? <span> • {year}</span> : null}

@@ -36,13 +36,13 @@ export function AlbumArt({
         src={url}
         alt=""
         draggable={false}
-        className={`${className} bg-surface-2 animate-fade-in`}
+        className={`${className} bg-surface-hover animate-fade-in`}
         loading="lazy"
       />
     );
   }
   return (
-    <div className={`${className} flex items-center justify-center bg-gradient-to-br from-surface-3 to-surface-2 text-subtle`}>
+    <div className={`${className} flex items-center justify-center bg-gradient-to-br from-border-strong to-surface-hover text-text-faint`}>
       <Music className="w-2/5 h-2/5 max-w-12 max-h-12" strokeWidth={1.5} />
     </div>
   );
@@ -79,7 +79,7 @@ export function Ambient({
           />
         )}
       </AnimatePresence>
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-bg/40 to-bg" />
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-canvas/40 to-canvas" />
     </div>
   );
 }

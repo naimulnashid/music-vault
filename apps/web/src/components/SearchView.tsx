@@ -37,18 +37,18 @@ export function SearchView() {
   return (
     <div className="h-full overflow-y-auto">
       <ViewHeader title={search.trim() ? `Results for “${search.trim()}”` : "Search"} />
-      {!query && <p className="px-8 text-sm text-muted">Type to search your library.</p>}
+      {!query && <p className="px-8 text-small text-text-dim">Type to search your library.</p>}
       {nothing && (
-        <div className="flex flex-col items-center text-center py-16 text-muted">
-          <SearchX className="w-12 h-12 mb-4 text-subtle" strokeWidth={1.5} />
-          <p className="font-semibold text-fg">No results</p>
-          <p className="text-sm mt-1">Try a different spelling, or search by album or genre.</p>
+        <div className="flex flex-col items-center text-center py-16 text-text-dim">
+          <SearchX className="w-12 h-12 mb-4 text-text-faint" strokeWidth={1.5} />
+          <p className="font-semibold text-text">No results</p>
+          <p className="text-small mt-1">Try a different spelling, or search by album or genre.</p>
         </div>
       )}
 
       {artists.length > 0 && (
         <section className="px-6 md:px-8 pb-6">
-          <h2 className="text-xl font-bold mb-4">Artists</h2>
+          <h2 className="text-h2 font-bold mb-4">Artists</h2>
           <CardGrid min={130}>
             {artists.map(([name, art], i) => (
               <motion.button key={name} {...cardMotion(i)} onClick={() => showArtist(name)} className="group text-center min-w-0">
@@ -59,8 +59,8 @@ export function SearchView() {
                     className="w-full aspect-square transition-transform duration-500 group-hover:scale-[1.05]"
                   />
                 </div>
-                <div className="text-sm font-semibold truncate">{name}</div>
-                <div className="text-xs text-muted">Artist</div>
+                <div className="text-small font-semibold truncate">{name}</div>
+                <div className="text-caption text-text-dim">Artist</div>
               </motion.button>
             ))}
           </CardGrid>
@@ -69,7 +69,7 @@ export function SearchView() {
 
       {albums.length > 0 && (
         <section className="px-6 md:px-8 pb-6">
-          <h2 className="text-xl font-bold mb-4">Albums</h2>
+          <h2 className="text-h2 font-bold mb-4">Albums</h2>
           <CardGrid min={150}>
             {albums.map((a, i) => (
               <AlbumCard key={a.key} album={a} index={i} />
@@ -80,7 +80,7 @@ export function SearchView() {
 
       {songs.length > 0 && (
         <section className="pb-6">
-          <h2 className="px-6 md:px-8 text-xl font-bold mb-2">Songs</h2>
+          <h2 className="px-6 md:px-8 text-h2 font-bold mb-2">Songs</h2>
           <TrackList tracks={songs} />
         </section>
       )}

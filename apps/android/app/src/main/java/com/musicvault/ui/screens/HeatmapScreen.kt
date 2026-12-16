@@ -45,7 +45,7 @@ import com.musicvault.domain.dayKeyOf
 import com.musicvault.domain.systemStatsZone
 import com.musicvault.ui.StatsViewModel
 import com.musicvault.ui.components.ViewHeader
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 import java.time.LocalDate
 
 /*
@@ -156,8 +156,8 @@ private val LEVEL_MIX = listOf(0f, 0.3f, 0.5f, 0.75f, 1f)
 
 @Composable
 private fun levelColor(l: Int): Color {
-    val colors = LocalVaultColors.current
-    return lerp(colors.surface2, colors.accent, LEVEL_MIX[l])
+    val colors = LocalOnyx.current
+    return lerp(colors.surfaceHover, colors.accent, LEVEL_MIX[l])
 }
 
 private fun formatShort(seconds: Double): String {
@@ -178,7 +178,7 @@ private fun activeSummary(seconds: Double, days: Int, span: String) =
  */
 @Composable
 private fun HeatmapPlot(block: HeatBlock, max: Double) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val labelWidth = 26.dp
         val gap = 2.dp
@@ -194,7 +194,7 @@ private fun HeatmapPlot(block: HeatBlock, max: Double) {
                 block.months.forEach { (label, column) ->
                     Text(
                         label,
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         style = TextStyle(
                             fontSize = 10.sp,
                             lineHeight = 12.sp,
@@ -216,7 +216,7 @@ private fun HeatmapPlot(block: HeatBlock, max: Double) {
                 ) {
                     Text(
                         if (row % 2 == 0) DAY_LABELS[row] else "",
-                        color = colors.textMuted,
+                        color = colors.textDim,
                         style = TextStyle(
                             fontSize = 9.sp,
                             lineHeight = 9.sp,
@@ -245,9 +245,9 @@ private fun HeatmapPlot(block: HeatBlock, max: Double) {
 
 @Composable
 private fun HeatmapLegend(summary: String, onExpand: (() -> Unit)? = null) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(Modifier.padding(top = 10.dp)) {
-        Text(summary, color = colors.textMuted, fontSize = 12.sp)
+        Text(summary, color = colors.textDim, fontSize = 12.sp)
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -258,7 +258,7 @@ private fun HeatmapLegend(summary: String, onExpand: (() -> Unit)? = null) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(colors.surface2)
+                        .background(colors.surfaceHover)
                         .clickable(onClick = onExpand)
                         .padding(horizontal = 14.dp, vertical = 7.dp),
                 ) {
@@ -267,7 +267,7 @@ private fun HeatmapLegend(summary: String, onExpand: (() -> Unit)? = null) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Text("Less", color = colors.textMuted, fontSize = 11.sp)
+            Text("Less", color = colors.textDim, fontSize = 11.sp)
             LEVEL_MIX.indices.forEach { l ->
                 Box(
                     Modifier
@@ -277,7 +277,7 @@ private fun HeatmapLegend(summary: String, onExpand: (() -> Unit)? = null) {
                         .background(levelColor(l)),
                 )
             }
-            Text("More", color = colors.textMuted, fontSize = 11.sp)
+            Text("More", color = colors.textDim, fontSize = 11.sp)
         }
     }
 }
@@ -303,7 +303,7 @@ private fun blockLabel(block: HeatBlock): String {
 /** All listening history, six months per block, on one shared colour scale. */
 @Composable
 fun HeatmapScreen(statsViewModel: StatsViewModel = hiltViewModel()) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val data by statsViewModel.data.collectAsStateWithLifecycle()
     val blocks = remember(data) {
         val byDay = Stats.bucketize(data.events, systemStatsZone(), Stats.BucketUnit.DAY).associate { it.key to it.listenSeconds }
@@ -322,7 +322,7 @@ fun HeatmapScreen(statsViewModel: StatsViewModel = hiltViewModel()) {
                 Column {
                     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                         Text(blockLabel(block), color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        Text(formatShort(block.total), color = colors.textMuted, fontSize = 12.sp)
+                        Text(formatShort(block.total), color = colors.textDim, fontSize = 12.sp)
                     }
                     HeatmapPlot(block, max)
                 }

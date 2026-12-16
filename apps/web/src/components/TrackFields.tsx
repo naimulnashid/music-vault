@@ -14,7 +14,7 @@ import { Combobox } from "./ui/Combobox";
  */
 
 export const inputClass =
-  "w-full px-3 py-2 text-sm rounded-lg bg-surface-2 border border-transparent hover:bg-surface-3 focus:outline-none focus:border-accent focus:bg-surface-2 placeholder:text-subtle transition-colors";
+  "w-full px-3 py-2 text-small rounded-control bg-surface-hover border border-transparent hover:bg-border-strong focus:outline-none focus:border-accent focus:bg-surface-hover placeholder:text-text-faint transition-colors";
 
 const LABELS = Object.fromEntries(EDITABLE_TRACK_FIELDS.map((f) => [f.key, f.label])) as Record<EditableTrackField, string>;
 const PLACEHOLDERS: Partial<Record<EditableTrackField, string>> = { release_date: "YYYY-MM-DD" };
@@ -39,7 +39,7 @@ export function FieldInput({
   if (field === "lyrics_text" || field === "lyrics_synced") {
     return (
       <label className={`block ${className ?? ""}`}>
-        <span className="text-xs font-semibold text-muted">
+        <span className="text-caption font-semibold text-text-dim">
           {field === "lyrics_synced" ? "Synced lyrics (LRC: [mm:ss.xx] line)" : label}
         </span>
         <textarea
@@ -48,7 +48,7 @@ export function FieldInput({
           placeholder={placeholder}
           rows={5}
           spellCheck={false}
-          className={`${inputClass} font-mono text-xs resize-y mt-1`}
+          className={`${inputClass} font-mono text-caption resize-y mt-1`}
         />
       </label>
     );
@@ -57,7 +57,7 @@ export function FieldInput({
   if (suggested && field !== "title") {
     return (
       <label className={`block ${className ?? ""}`}>
-        <span className="text-xs font-semibold text-muted">{label}</span>
+        <span className="text-caption font-semibold text-text-dim">{label}</span>
         <Combobox
           value={value}
           onChange={(v) => onChange(field, v)}
@@ -73,7 +73,7 @@ export function FieldInput({
   const isDate = field === "release_date";
   return (
     <label className={`block ${className ?? ""}`}>
-      <span className="text-xs font-semibold text-muted">{label}</span>
+      <span className="text-caption font-semibold text-text-dim">{label}</span>
       <input
         value={value}
         onChange={(e) => onChange(field, isDate ? maskReleaseDate(value, e.target.value) : e.target.value)}
@@ -127,7 +127,7 @@ export function CoverControl({
       ) : trackId && hasCover ? (
         <AlbumArt trackId={trackId} className={`${size} rounded-md object-cover`} />
       ) : (
-        <div className={`${size} rounded-md flex items-center justify-center bg-surface-2 text-muted`}>
+        <div className={`${size} rounded-md flex items-center justify-center bg-surface-hover text-text-dim`}>
           <Music className="w-1/3 h-1/3" />
         </div>
       )}
@@ -147,7 +147,7 @@ export function CoverControl({
           disabled={disabled}
           onClick={() => input.current?.click()}
           title="Choose a cover image"
-          className="flex items-center gap-1 h-7 px-2.5 rounded-full text-xs font-semibold bg-surface-2 hover:bg-surface-3 transition-colors disabled:opacity-50"
+          className="flex items-center gap-1 h-7 px-2.5 rounded-full text-caption font-semibold bg-surface-hover hover:bg-border-strong transition-colors disabled:opacity-50"
         >
           <ImagePlus className="w-3.5 h-3.5" /> Cover
         </button>
@@ -157,7 +157,7 @@ export function CoverControl({
             disabled={disabled}
             onClick={onRemove}
             title={removeLabel}
-            className="p-1 rounded-md text-muted hover:text-danger disabled:opacity-50"
+            className="p-1 rounded-md text-text-dim hover:text-danger disabled:opacity-50"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>

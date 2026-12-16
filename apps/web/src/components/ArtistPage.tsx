@@ -48,11 +48,11 @@ export function ArtistPage() {
         }
       />
 
-      <TrackCollection page="artist" tracks={artistTracks} toolbar={<h2 className="pt-2 text-xl font-bold">Songs</h2>} />
+      <TrackCollection page="artist" tracks={artistTracks} toolbar={<h2 className="pt-2 text-h2 font-bold">Songs</h2>} />
 
       {albums.length > 0 && (
         <section className="px-6 md:px-8 pt-6 pb-10">
-          <h2 className="text-xl font-bold mb-4">Albums</h2>
+          <h2 className="text-h2 font-bold mb-4">Albums</h2>
           <CardGrid min={150}>
             {albums.map((a, i) => (
               <AlbumCard key={a.key} album={a} index={i} showArtist={false} />

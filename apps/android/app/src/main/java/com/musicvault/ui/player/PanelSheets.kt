@@ -50,7 +50,7 @@ import com.musicvault.domain.Format
 import com.musicvault.ui.LibraryViewModel
 import com.musicvault.ui.components.AlbumArt
 import com.musicvault.ui.components.HorizontalBorder
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** The visualizer is not a sheet: it takes the cover's place in the full player. */
 enum class PanelKey { QUEUE, EQUALIZER, LYRICS }
@@ -65,7 +65,7 @@ fun PanelSheets(
     libraryViewModel: LibraryViewModel,
 ) {
     if (activePanel == null) return
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     ModalBottomSheet(
@@ -87,7 +87,7 @@ fun PanelSheets(
 
 @Composable
 fun SheetHeader(title: String, trailing: @Composable () -> Unit = {}) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -111,7 +111,7 @@ fun SheetHeader(title: String, trailing: @Composable () -> Unit = {}) {
 /** Port of QueuePanel.tsx: jump, drag-reorder, remove, clear. */
 @Composable
 private fun QueueSheet(playerViewModel: PlayerViewModel) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()
     val rowHeight = 64.dp
     val rowHeightPx = with(LocalDensity.current) { rowHeight.toPx() }
@@ -128,11 +128,11 @@ private fun QueueSheet(playerViewModel: PlayerViewModel) {
                     Icon(
                         Icons.Rounded.CleaningServices,
                         null,
-                        tint = colors.textMuted,
+                        tint = colors.textDim,
                         modifier = Modifier.size(16.dp),
                     )
                     Spacer(Modifier.size(4.dp))
-                    Text("Clear", color = colors.textMuted, fontSize = 12.sp)
+                    Text("Clear", color = colors.textDim, fontSize = 12.sp)
                 }
             }
         }
@@ -140,7 +140,7 @@ private fun QueueSheet(playerViewModel: PlayerViewModel) {
         if (playback.queue.isEmpty()) {
             Text(
                 "Queue is empty. Play a track to fill it up.",
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(16.dp),
             )
@@ -160,7 +160,7 @@ private fun QueueSheet(playerViewModel: PlayerViewModel) {
                         .height(rowHeight)
                         .padding(horizontal = 8.dp)
                         .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
-                        .background(if (isCurrent) colors.accentSoft else Color.Transparent)
+                        .background(if (isCurrent) colors.accentDim else Color.Transparent)
                         .clickable {
                             if (isCurrent) playerViewModel.togglePlay() else playerViewModel.jumpTo(index)
                         }
@@ -169,7 +169,7 @@ private fun QueueSheet(playerViewModel: PlayerViewModel) {
                     Icon(
                         Icons.Rounded.DragHandle,
                         "Reorder",
-                        tint = colors.textMuted,
+                        tint = colors.textDim,
                         modifier = Modifier
                             .size(20.dp)
                             .pointerInput(index, playback.queue.size) {
@@ -231,15 +231,15 @@ private fun QueueSheet(playerViewModel: PlayerViewModel) {
                         )
                         Text(
                             entry.track.artist,
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 12.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Text(Format.formatTime(entry.track.durationMs), color = colors.textMuted, fontSize = 12.sp)
+                    Text(Format.formatTime(entry.track.durationMs), color = colors.textDim, fontSize = 12.sp)
                     IconButton(onClick = { playerViewModel.removeFromQueue(index) }, modifier = Modifier.size(32.dp)) {
-                        Icon(Icons.Rounded.Close, "Remove from queue", tint = colors.textMuted, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Rounded.Close, "Remove from queue", tint = colors.textDim, modifier = Modifier.size(16.dp))
                     }
                 }
             }

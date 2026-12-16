@@ -22,7 +22,6 @@ class MainViewModel @Inject constructor(
 
     fun setTheme(theme: ThemeMode) = viewModelScope.launch { settingsRepository.setTheme(theme) }
 
-    fun setAmoled(amoled: Boolean) = viewModelScope.launch { settingsRepository.setAmoled(amoled) }
 
     fun setFollowSystemTheme(follow: Boolean) = viewModelScope.launch { settingsRepository.setFollowSystemTheme(follow) }
 }

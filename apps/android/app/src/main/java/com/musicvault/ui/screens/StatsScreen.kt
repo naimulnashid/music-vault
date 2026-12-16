@@ -65,7 +65,8 @@ import com.musicvault.domain.dayKeyOf
 import com.musicvault.domain.systemStatsZone
 import com.musicvault.ui.StatsViewModel
 import com.musicvault.ui.components.ViewHeader
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.isDark
 import java.time.LocalDate
 
 /** "2h 5m" style compact duration for chart labels and list rows. */
@@ -137,7 +138,7 @@ fun StatsScreen(
     onHeatmapExpand: () -> Unit,
     statsViewModel: StatsViewModel = hiltViewModel(),
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val data by statsViewModel.data.collectAsStateWithLifecycle()
     val deviceNames by statsViewModel.deviceNames.collectAsStateWithLifecycle()
     var preset by remember { mutableStateOf(Stats.RangePreset.LAST_30_DAYS) }
@@ -197,7 +198,7 @@ fun StatsScreen(
             }
             slices += DeviceSlice(name, name, if (name == thisName) "this device" else "", seconds, palette[i])
         }
-        if (other > 0) slices += DeviceSlice("other", "Other devices", "", other, colors.subtle)
+        if (other > 0) slices += DeviceSlice("other", "Other devices", "", other, colors.textFaint)
         slices
     }
 
@@ -252,11 +253,11 @@ fun StatsScreen(
                             val selected = p == preset
                             Text(
                                 p.label,
-                                color = if (selected) colors.accentFg else colors.textMuted,
+                                color = if (selected) colors.onAccent else colors.textDim,
                                 fontSize = 13.sp,
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(if (selected) colors.accent else colors.surface2)
+                                    .background(if (selected) colors.accent else colors.surfaceHover)
                                     .clickable { preset = p }
                                     .padding(horizontal = 12.dp, vertical = 7.dp),
                             )
@@ -270,7 +271,7 @@ fun StatsScreen(
                             "Statistics are built from play events recorded as you listen " +
                                 "(on every device when signed in). Play some tracks to see " +
                                 "charts, streaks and top lists here.",
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 14.sp,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(10.dp))
@@ -304,7 +305,7 @@ fun StatsScreen(
                         Panel("Last 6 Months") {
                             Text(
                                 "${streaks.activeDays} active days · current streak ${streaks.current}d · longest ${streaks.longest}d",
-                                color = colors.textMuted,
+                                color = colors.textDim,
                                 fontSize = 12.sp,
                                 modifier = Modifier.padding(bottom = 8.dp),
                             )
@@ -334,7 +335,7 @@ fun StatsScreen(
                     item {
                         Panel("Top Tracks") {
                             if (topTracks.isEmpty()) {
-                                Text("Play some tracks to build this list.", color = colors.textMuted, fontSize = 14.sp)
+                                Text("Play some tracks to build this list.", color = colors.textDim, fontSize = 14.sp)
                             } else {
                                 TopTracksList(topTracks)
                             }
@@ -349,7 +350,7 @@ fun StatsScreen(
 /** A titled card, so each chart reads as its own section. */
 @Composable
 private fun Panel(title: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -360,7 +361,7 @@ private fun Panel(title: String, modifier: Modifier = Modifier, content: @Compos
     ) {
         Text(
             title.uppercase(),
-            color = colors.textMuted,
+            color = colors.textDim,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             letterSpacing = 1.sp,
@@ -372,7 +373,7 @@ private fun Panel(title: String, modifier: Modifier = Modifier, content: @Compos
 
 @Composable
 private fun StatCard(icon: ImageVector, label: String, value: String, modifier: Modifier = Modifier) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(10.dp))
@@ -382,17 +383,17 @@ private fun StatCard(icon: ImageVector, label: String, value: String, modifier: 
         Icon(icon, null, tint = colors.accent, modifier = Modifier.size(16.dp))
         Spacer(Modifier.size(8.dp))
         Text(value, color = colors.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label, color = colors.textMuted, fontSize = 12.sp)
+        Text(label, color = colors.textDim, fontSize = 12.sp)
     }
 }
 
 /** Vertical bars of listening time with a y-axis in hours/minutes and dashed gridlines. */
 @Composable
 private fun TimeBars(values: List<Double>, labels: List<String>, height: Dp) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val (top, ticks) = timeScale(values.maxOrNull()?.coerceAtLeast(1.0) ?: 1.0)
     val gridColor = colors.border
-    val labelStyle = TextStyle(color = colors.textMuted, fontSize = 11.sp)
+    val labelStyle = TextStyle(color = colors.textDim, fontSize = 11.sp)
     val measurer = rememberTextMeasurer()
     Column {
         Row {
@@ -435,7 +436,7 @@ private fun TimeBars(values: List<Double>, labels: List<String>, height: Dp) {
                                 .weight(1f)
                                 .fillMaxHeight(if (v > 0) fraction.coerceAtLeast(0.015f) else 0f)
                                 .clip(RoundedCornerShape(topStart = 2.dp, topEnd = 2.dp))
-                                .background(colors.accent.copy(alpha = 0.85f)),
+                                .background(colors.accentFill.copy(alpha = 0.85f)),
                         )
                     }
                 }
@@ -448,7 +449,7 @@ private fun TimeBars(values: List<Double>, labels: List<String>, height: Dp) {
             labels.forEach { label ->
                 Text(
                     label,
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 8.sp,
                     maxLines = 1,
                     // A label is wider than its bar: no wrapping (it broke "09-16" after the hyphen), just overflow.
@@ -464,9 +465,9 @@ private fun TimeBars(values: List<Double>, labels: List<String>, height: Dp) {
 /** Listening time per day or month. */
 @Composable
 private fun ActivityChart(buckets: List<Stats.Bucket>) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     if (buckets.all { it.listenSeconds <= 0 }) {
-        Text("No listening in this range.", color = colors.textMuted, fontSize = 14.sp)
+        Text("No listening in this range.", color = colors.textDim, fontSize = 14.sp)
         return
     }
     // As desktop/web: every month for month buckets ("YYYY-MM"), else every week or two of days.
@@ -497,10 +498,10 @@ private fun ListeningClock(hours: List<Stats.HourSlot>) {
 /** Ring of listening time per device with a legend naming each slice and its share. */
 @Composable
 private fun DeviceDonut(slices: List<DeviceSlice>) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val total = slices.sumOf { it.seconds }
     if (total <= 0) {
-        Text("No listening in this range.", color = colors.textMuted, fontSize = 14.sp)
+        Text("No listening in this range.", color = colors.textDim, fontSize = 14.sp)
         return
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -527,7 +528,7 @@ private fun DeviceDonut(slices: List<DeviceSlice>) {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(formatHours(total), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("total", color = colors.textMuted, fontSize = 12.sp)
+                Text("total", color = colors.textDim, fontSize = 12.sp)
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
@@ -541,7 +542,7 @@ private fun DeviceDonut(slices: List<DeviceSlice>) {
                             listOf(s.detail, "${formatHours(s.seconds)} · ${Math.round(s.seconds / total * 100)}%")
                                 .filter { it.isNotEmpty() }
                                 .joinToString(" · "),
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 12.sp,
                             maxLines = 1,
                         )
@@ -556,9 +557,9 @@ private data class RankedItem(val name: String, val secondary: String?, val valu
 
 @Composable
 private fun RankedBars(items: List<RankedItem>, onSelect: ((String) -> Unit)? = null) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     if (items.isEmpty()) {
-        Text("Nothing played yet.", color = colors.textMuted, fontSize = 14.sp)
+        Text("Nothing played yet.", color = colors.textDim, fontSize = 14.sp)
         return
     }
     val max = items.maxOf { it.value }.coerceAtLeast(1.0)
@@ -576,7 +577,7 @@ private fun RankedBars(items: List<RankedItem>, onSelect: ((String) -> Unit)? = 
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    Text(item.display, color = colors.textMuted, fontSize = 12.sp)
+                    Text(item.display, color = colors.textDim, fontSize = 12.sp)
                 }
                 Spacer(Modifier.size(4.dp))
                 Box(
@@ -584,14 +585,14 @@ private fun RankedBars(items: List<RankedItem>, onSelect: ((String) -> Unit)? = 
                         .fillMaxWidth()
                         .height(6.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(colors.surface2),
+                        .background(colors.surfaceHover),
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth((item.value / max).toFloat())
                             .height(6.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(colors.accent),
+                            .background(colors.accentFill),
                     )
                 }
             }
@@ -601,7 +602,7 @@ private fun RankedBars(items: List<RankedItem>, onSelect: ((String) -> Unit)? = 
 
 @Composable
 private fun TopTracksList(tracks: List<Stats.RankedTrack>) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         modifier = Modifier
             .clip(RoundedCornerShape(10.dp))
@@ -616,17 +617,17 @@ private fun TopTracksList(tracks: List<Stats.RankedTrack>) {
             ) {
                 Text(
                     "${index + 1}",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 13.sp,
                     modifier = Modifier.width(24.dp),
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(t.title, color = colors.text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text("${t.artist} — ${t.album}", color = colors.textMuted, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("${t.artist} — ${t.album}", color = colors.textDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
                     "${formatHours(t.listenSeconds)} · ${t.plays}×",
-                    color = colors.textMuted,
+                    color = colors.textDim,
                     fontSize = 12.sp,
                 )
             }

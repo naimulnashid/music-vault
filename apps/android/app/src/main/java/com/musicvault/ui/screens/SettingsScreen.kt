@@ -39,7 +39,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.musicvault.BuildConfig
 import com.musicvault.ui.components.PillButton
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * Settings, opened from the account menu (the desktop app has the same page).
@@ -47,7 +47,7 @@ import com.musicvault.ui.theme.LocalVaultColors
  */
 @Composable
 fun SettingsScreen(contentPadding: PaddingValues = PaddingValues()) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val context = LocalContext.current
     // Re-read on return from the system screen, where the owner may have changed it.
     var notificationsOn by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
@@ -67,7 +67,7 @@ fun SettingsScreen(contentPadding: PaddingValues = PaddingValues()) {
             Text(
                 if (notificationsOn) "On: playback controls and download progress show in the notification shade and on the lock screen."
                 else "Off: playback controls and download progress won't show outside the app.",
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 14.sp,
             )
             Spacer(Modifier.height(12.dp))
@@ -90,7 +90,7 @@ fun SettingsScreen(contentPadding: PaddingValues = PaddingValues()) {
 
 @Composable
 private fun Section(icon: ImageVector, title: String, content: @Composable () -> Unit) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -99,7 +99,7 @@ private fun Section(icon: ImageVector, title: String, content: @Composable () ->
             .padding(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = colors.textMuted, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = colors.textDim, modifier = Modifier.size(20.dp))
             Spacer(Modifier.size(8.dp))
             Text(title, color = colors.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }

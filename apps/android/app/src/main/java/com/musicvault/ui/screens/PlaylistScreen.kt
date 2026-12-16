@@ -46,7 +46,7 @@ import com.musicvault.ui.components.SmartRulesEditorDialog
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.components.ViewHeader
 import com.musicvault.ui.player.PlayerViewModel
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /** Port of PlaylistView.tsx: rename, delete, download, drag-reorder, remove tracks. */
 @Composable
@@ -57,7 +57,7 @@ fun PlaylistScreen(
     onDeleted: () -> Unit,
     onArtistClick: (String) -> Unit,
 ) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
     val allTracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()
@@ -128,7 +128,7 @@ fun PlaylistScreen(
                         { m ->
                             IconCover(
                                 if (playlist.isSmart) Icons.Rounded.AutoAwesome else Icons.AutoMirrored.Rounded.QueueMusic,
-                                if (playlist.isSmart) listOf(Color(0xFF8B5CF6), Color(0xFFC026D3)) else listOf(colors.surface3, colors.textMuted),
+                                if (playlist.isSmart) listOf(Color(0xFF8B5CF6), Color(0xFFC026D3)) else listOf(colors.borderStrong, colors.textDim),
                                 m,
                             )
                         }
@@ -174,7 +174,7 @@ fun PlaylistScreen(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
                     ) {
-                        Text("This playlist is empty.", color = colors.textMuted, fontSize = 14.sp)
+                        Text("This playlist is empty.", color = colors.textDim, fontSize = 14.sp)
                         Spacer(Modifier.height(14.dp))
                         PillButton("Add songs", onClick = { showAddSongs = true }, icon = Icons.Rounded.Add, primary = true)
                     }

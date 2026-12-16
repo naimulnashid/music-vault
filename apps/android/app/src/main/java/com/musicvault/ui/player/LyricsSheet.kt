@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.domain.Lrc
-import com.musicvault.ui.theme.LocalVaultColors
+import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * Port of LyricsPanel.tsx: synced lyrics auto-scroll with active-line highlight,
@@ -25,7 +25,7 @@ import com.musicvault.ui.theme.LocalVaultColors
  */
 @Composable
 fun LyricsSheet(playerViewModel: PlayerViewModel) {
-    val colors = LocalVaultColors.current
+    val colors = LocalOnyx.current
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()
     val positionMs by playerViewModel.positionMs.collectAsStateWithLifecycle()
 
@@ -38,7 +38,7 @@ fun LyricsSheet(playerViewModel: PlayerViewModel) {
         when {
             track == null -> Text(
                 "Nothing playing.",
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(16.dp),
             )
@@ -59,7 +59,7 @@ fun LyricsSheet(playerViewModel: PlayerViewModel) {
                     itemsIndexed(synced) { index, line ->
                         Text(
                             line.text.ifBlank { " " },
-                            color = if (index == activeIndex) colors.accent else colors.textMuted,
+                            color = if (index == activeIndex) colors.accent else colors.textDim,
                             fontSize = 14.sp,
                             fontWeight = if (index == activeIndex) FontWeight.Medium else FontWeight.Normal,
                             modifier = Modifier.padding(vertical = 6.dp),
@@ -76,7 +76,7 @@ fun LyricsSheet(playerViewModel: PlayerViewModel) {
                     itemsIndexed(track.lyricsText.orEmpty().split('\n')) { _, line ->
                         Text(
                             line.ifBlank { " " },
-                            color = colors.textMuted,
+                            color = colors.textDim,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(vertical = 2.dp),
                         )
@@ -86,7 +86,7 @@ fun LyricsSheet(playerViewModel: PlayerViewModel) {
 
             else -> Text(
                 "No lyrics found. Add a matching .lrc file next to this track and re-import to see synced lyrics.",
-                color = colors.textMuted,
+                color = colors.textDim,
                 fontSize = 14.sp,
                 modifier = Modifier.padding(16.dp),
             )

@@ -59,11 +59,11 @@ export function AccountMenu() {
             exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: "top right" }}
-            className="absolute right-0 top-full mt-2 w-80 z-50 rounded-2xl border border-line bg-surface shadow-[0_20px_60px_-15px_rgb(0_0_0/0.6)] overflow-hidden"
+            className="absolute right-0 top-full mt-2 w-80 z-50 rounded-card border border-border bg-surface shadow-[0_20px_60px_-15px_rgb(0_0_0/0.6)] overflow-hidden"
           >
             {status === "disabled" ? (
               <div
-                className="px-4 py-4 flex items-center gap-3 text-sm text-muted"
+                className="px-4 py-4 flex items-center gap-3 text-small text-text-dim"
                 title="Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in apps/desktop/.env"
               >
                 <CloudOff className="w-5 h-5 shrink-0" /> Music Vault needs an account, and this build has none configured
@@ -72,10 +72,10 @@ export function AccountMenu() {
               <div className="px-4 py-4 flex items-center gap-3">
                 <Avatar email={email} large />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold truncate" title={email ?? undefined}>
+                  <div className="text-small font-semibold truncate" title={email ?? undefined}>
                     {email}
                   </div>
-                  <div className="text-xs text-muted">Signed in</div>
+                  <div className="text-caption text-text-dim">Signed in</div>
                 </div>
               </div>
             ) : (
@@ -95,7 +95,7 @@ export function AccountMenu() {
               </div>
             )}
             {signedIn && <SyncRow />}
-            <div className="border-t border-line py-2">
+            <div className="border-t border-border py-2">
               <SectionLabel>Appearance</SectionLabel>
               <ThemeSwitcher />
             </div>
@@ -104,7 +104,7 @@ export function AccountMenu() {
                 setOpen(false);
                 showSettings();
               }}
-              className="w-full flex items-center gap-3 px-4 h-12 border-t border-line text-sm text-muted hover:text-fg hover:bg-surface-2 transition-colors"
+              className="w-full flex items-center gap-3 px-4 h-12 border-t border-border text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
             >
               <Settings className="w-4 h-4" /> Settings
             </button>
@@ -114,7 +114,7 @@ export function AccountMenu() {
                   setOpen(false);
                   void signOut();
                 }}
-                className="w-full flex items-center gap-3 px-4 h-12 border-t border-line text-sm text-muted hover:text-fg hover:bg-surface-2 transition-colors"
+                className="w-full flex items-center gap-3 px-4 h-12 border-t border-border text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
               >
                 <LogOut className="w-4 h-4" /> Sign out
               </button>
@@ -130,7 +130,7 @@ export function AccountMenu() {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-center gap-1.5 px-4 pt-2 pb-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-subtle">
+    <div className="flex items-center gap-1.5 px-4 pt-2 pb-1.5 text-caption font-bold uppercase tracking-[0.08em] text-text-faint">
       {children}
     </div>
   );
@@ -138,7 +138,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 /** Initial on a violet disc (signed in), a person glyph otherwise. */
 function Avatar({ email, large = false, disabled = false }: { email: string | null; large?: boolean; disabled?: boolean }) {
-  const size = large ? "w-11 h-11 text-lg" : "w-9 h-9 text-sm";
+  const size = large ? "w-11 h-11 text-h2" : "w-9 h-9 text-small";
   if (email) {
     return (
       <span
@@ -149,7 +149,7 @@ function Avatar({ email, large = false, disabled = false }: { email: string | nu
     );
   }
   return (
-    <span className={`${size} rounded-full bg-surface-2 hover:bg-surface-3 text-muted flex items-center justify-center shrink-0 transition-colors`}>
+    <span className={`${size} rounded-full bg-surface-hover hover:bg-border-strong text-text-dim flex items-center justify-center shrink-0 transition-colors`}>
       {disabled ? <CloudOff className="w-4 h-4" /> : <UserRound className="w-4 h-4" />}
     </span>
   );
@@ -164,15 +164,15 @@ function SyncDot() {
     status.phase === "error"
       ? "bg-amber-400"
       : status.phase === "offline"
-        ? "bg-subtle"
+        ? "bg-text-faint"
         : status.phase === "syncing"
-          ? "bg-accent animate-pulse"
+          ? "bg-accent-fill animate-pulse"
           : status.pendingOps > 0
-            ? "bg-accent"
+            ? "bg-accent-fill"
             : null;
   if (!color) return null;
 
-  return <span className={`absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full border-2 border-bg ${color}`} />;
+  return <span className={`absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full border-2 border-canvas ${color}`} />;
 }
 
 /** Sync engine status: phase, queued op count, manual sync trigger. */
@@ -185,20 +185,20 @@ function SyncRow() {
 
   const icon =
     status.phase === "offline" ? (
-      <WifiOff className="w-4 h-4 shrink-0 text-muted" />
+      <WifiOff className="w-4 h-4 shrink-0 text-text-dim" />
     ) : status.phase === "error" ? (
       <AlertTriangle className="w-4 h-4 shrink-0 text-amber-400" />
     ) : (
-      <RefreshCw className={`w-4 h-4 shrink-0 ${status.phase === "syncing" ? "animate-spin text-accent" : "text-muted"}`} />
+      <RefreshCw className={`w-4 h-4 shrink-0 ${status.phase === "syncing" ? "animate-spin text-accent" : "text-text-dim"}`} />
     );
 
   return (
-    <div className="px-4 min-h-12 py-2 flex items-center gap-3 border-t border-line">
+    <div className="px-4 min-h-12 py-2 flex items-center gap-3 border-t border-border">
       {icon}
       <div className="flex-1 min-w-0">
-        <div className="truncate text-sm text-muted">{label}</div>
+        <div className="truncate text-small text-text-dim">{label}</div>
         {details.map((line) => (
-          <div key={line} className="truncate text-xs text-muted">
+          <div key={line} className="truncate text-caption text-text-dim">
             {line}
           </div>
         ))}
@@ -267,8 +267,8 @@ function AuthDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
             className="mv-field"
           />
 
-          {error && <p className="text-xs text-danger">{error}</p>}
-          {notice && <p className="text-xs text-accent">{notice}</p>}
+          {error && <p className="text-caption text-danger">{error}</p>}
+          {notice && <p className="text-caption text-accent">{notice}</p>}
 
           <Button type="submit" variant="primary" className="w-full" disabled={busy}>
             {busy ? "Please wait…" : mode === "signIn" ? "Sign in" : "Sign up"}
@@ -281,7 +281,7 @@ function AuthDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
             setNotice(null);
             setMode(mode === "signIn" ? "signUp" : "signIn");
           }}
-          className="mt-4 w-full text-xs text-muted hover:text-fg"
+          className="mt-4 w-full text-caption text-text-dim hover:text-text"
         >
           {mode === "signIn" ? "No account? Create one" : "Already have an account? Sign in"}
         </button>

@@ -131,7 +131,7 @@ export function Combobox({
             input.current?.focus();
             setOpen((o) => !o);
           }}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded text-muted hover:text-fg"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 rounded text-text-dim hover:text-text"
         >
           <ChevronDown className="w-4 h-4" />
         </button>
@@ -148,7 +148,7 @@ export function Combobox({
               maxHeight,
               ...(flip ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
             }}
-            className="z-[100] overflow-y-auto rounded-xl border border-line bg-surface shadow-xl py-1"
+            className="z-[100] overflow-y-auto rounded-control border border-border bg-surface shadow-xl py-1"
           >
             {shown.map((option, i) => (
               <div
@@ -161,8 +161,8 @@ export function Combobox({
                   pick(option);
                 }}
                 onMouseEnter={() => setActive(i)}
-                className={`px-3 py-1.5 text-sm cursor-pointer truncate ${
-                  i === active ? "bg-surface-2 text-fg" : "text-fg/90"
+                className={`px-3 py-1.5 text-small cursor-pointer truncate ${
+                  i === active ? "bg-surface-hover text-text" : "text-text/90"
                 }`}
               >
                 {option}
