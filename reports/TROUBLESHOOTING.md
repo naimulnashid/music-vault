@@ -35,6 +35,8 @@ The `vault` function answers errors as `{ error: <code>, message }` with an HTTP
 | `too_large` | 413 | Audio over 2 GiB or a cover over 5 MiB |
 | `not_uploaded` | 409 | `commit` found no object — the PUT never finished; upload again |
 | `size_mismatch` | 409 | The object's size differs from the row's `file_size`; it was deleted — upload again |
+| `same_file`, `hash_in_use`, `not_in_vault` | 409 | "Replace audio file" got the song's own file, a file another song already has, or a song no longer in the vault |
+| `changed` | 409 | The song's file changed while the replacement uploaded (another device replaced it); try again |
 | `bad_request`, `unknown_action`, `method_not_allowed` | 400/405 | A client/function version mismatch — update the app |
 | `internal` | 500 | "Vault request failed" — usually missing or wrong R2 secrets; check the function logs and [docs/vault-setup.md](../docs/vault-setup.md) § 8 |
 

@@ -101,6 +101,20 @@ class VaultMergeTest {
         assertThat(gone).containsExactly(h1)
     }
 
+    @Test
+    fun `a replaced song's old hash is stale, unless another live song has it`() {
+        val before = listOf(row(id = "a", hash = h1, storageKey = audio(h1, "opus")), row(id = "b", hash = h2, storageKey = audio(h2, "mp3")))
+        val h3 = "f".repeat(64)
+        assertThat(
+            DownloadRepository.replacedHashes(before, listOf(row(id = "a", hash = h3, storageKey = audio(h3, "flac")), before[1])),
+        ).containsExactly(h1)
+        assertThat(DownloadRepository.replacedHashes(before, before)).isEmpty()
+        assertThat(DownloadRepository.replacedHashes(emptyList(), before)).isEmpty()
+        assertThat(
+            DownloadRepository.replacedHashes(before, listOf(row(id = "a", hash = h2, storageKey = audio(h2, "mp3")), row(id = "b", hash = h1, storageKey = audio(h1, "opus")))),
+        ).isEmpty()
+    }
+
     // ---- TrackForm ----------------------------------------------------------------
 
     @Test

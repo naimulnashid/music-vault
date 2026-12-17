@@ -4,7 +4,9 @@ import type { MusicVaultClient } from "../src/supabase/client";
 import {
   createVaultApi,
   deletedVaultHashes,
+  hashesById,
   MAX_KEYS_PER_SIGN_GET,
+  replacedVaultHashes,
   SignedUrlCache,
   supabaseVaultInvoker,
   thumbKeyOf,
@@ -141,5 +143,27 @@ describe("deletedVaultHashes", () => {
       { content_hash: null, deleted_at: "2026-10-11T00:00:00Z" },
     ]);
     expect(gone).toEqual(["h1"]);
+  });
+});
+
+describe("replacedVaultHashes", () => {
+  const A = "a".repeat(64);
+  const B = "b".repeat(64);
+  const C = "c".repeat(64);
+  const row = (id: string, content_hash: string | null, deleted_at: string | null = null) => ({ id, content_hash, deleted_at });
+
+  it("returns the hash a song had before its audio was replaced", () => {
+    const before = hashesById([row("1", A), row("2", B)]);
+    expect(replacedVaultHashes(before, [row("1", C), row("2", B)])).toEqual([A]);
+  });
+
+  it("ignores new songs, unchanged songs, and a hash another live song now has", () => {
+    const before = hashesById([row("1", A), row("2", B)]);
+    expect(replacedVaultHashes(before, [row("1", A), row("2", B), row("3", C)])).toEqual([]);
+    expect(replacedVaultHashes(before, [row("1", B), row("2", A)])).toEqual([]);
+  });
+
+  it("knows nothing on the first load", () => {
+    expect(replacedVaultHashes(new Map(), [row("1", A)])).toEqual([]);
   });
 });

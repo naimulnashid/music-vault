@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useModalFocus } from "./ui/useModalFocus";
-import { AlertCircle, CheckCircle2, ClipboardPaste, FilePlus2, Link2, Loader2, UploadCloud, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, ClipboardPaste, FilePlus2, Link2, Loader2, Replace, UploadCloud, X } from "lucide-react";
 import { formatTime } from "@musicvault/core";
 import { useUploadStore, type UploadItem } from "../store/uploadStore";
 import { SHARED_FIELDS, UPLOAD_FORM_FIELDS } from "../lib/trackForm";
@@ -59,7 +59,9 @@ function StatusLine({ item }: { item: UploadItem }) {
       return (
         <span className="flex items-center gap-1 text-caption text-accent">
           <CheckCircle2 className="w-3 h-3" />
-          {item.outcome?.status === "already-in-vault"
+          {item.replaced
+            ? "Audio replaced — history kept"
+            : item.outcome?.status === "already-in-vault"
             ? "Already in your vault"
             : item.outcome?.status === "linked"
               ? "Uploaded — history kept"
@@ -67,6 +69,17 @@ function StatusLine({ item }: { item: UploadItem }) {
         </span>
       );
     default:
+      if (item.replaces) {
+        return (
+          <span className="flex items-center gap-1 text-caption text-text-dim min-w-0">
+            <Replace className="w-3 h-3 shrink-0" />
+            <span className="truncate" title={`Replaces the audio of “${item.replaces.title}”. Its details, cover, plays and playlists stay, and the old file is deleted from your vault.`}>
+              Replaces the audio of “{item.replaces.title}”: {item.replaces.from}
+              {item.replaces.to ? ` → ${item.replaces.to}` : ""}
+            </span>
+          </span>
+        );
+      }
       return item.existing ? (
         <span className="flex items-center gap-1 text-caption text-text-dim">
           <Link2 className="w-3 h-3" /> Matches “{item.existing.title}” — its plays and playlists are kept
@@ -88,7 +101,7 @@ function ItemRow({ item, sharedCoverPath }: { item: UploadItem; sharedCoverPath?
   return (
     <div className="rounded-control bg-surface-hover/40 border border-border p-3">
       <div className="flex gap-3">
-        {item.source ? (
+        {item.source && !item.replaces ? (
           <CoverControl
             artworkPath={coverPath}
             size="w-16 h-16"
@@ -106,7 +119,7 @@ function ItemRow({ item, sharedCoverPath }: { item: UploadItem; sharedCoverPath?
             </span>
             {item.source && <span className="shrink-0">· {formatTime(item.source.technical.duration)}</span>}
             <div className="flex-1" />
-            {item.source && editable && !running && (
+            {item.source && !item.replaces && editable && !running && (
               <button onClick={() => setPasting(true)} title="Paste this song's details as JSON" className="hover:text-text">
                 <ClipboardPaste className="w-3.5 h-3.5" />
               </button>
@@ -117,7 +130,8 @@ function ItemRow({ item, sharedCoverPath }: { item: UploadItem; sharedCoverPath?
               </button>
             )}
           </div>
-          {item.source && (
+          {item.replaces && <div className="text-small font-semibold truncate">{item.replaces.title}</div>}
+          {item.source && !item.replaces && (
             <div className="grid grid-cols-2 gap-2">
               <FieldInput field="title" values={item.values} onChange={(f, v) => setValue(item.id, f, v)} />
               <FieldInput field="artist" values={item.values} onChange={(f, v) => setValue(item.id, f, v)} />
@@ -131,7 +145,7 @@ function ItemRow({ item, sharedCoverPath }: { item: UploadItem; sharedCoverPath?
           )}
         </div>
       </div>
-      {item.source && (
+      {item.source && !item.replaces && (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
           {UPLOAD_FORM_FIELDS.filter((f) => f !== "title" && f !== "artist").map((field) => (
             <FieldInput key={field} field={field} values={item.values} onChange={(f, v) => setValue(item.id, f, v)} />
@@ -139,7 +153,7 @@ function ItemRow({ item, sharedCoverPath }: { item: UploadItem; sharedCoverPath?
         </div>
       )}
       {/* Lyrics show once pasted: they replace the file's own, and can still be edited or cleared. */}
-      {item.source && (item.values.lyrics_text !== undefined || item.values.lyrics_synced !== undefined) && (
+      {item.source && !item.replaces && (item.values.lyrics_text !== undefined || item.values.lyrics_synced !== undefined) && (
         <div className="grid sm:grid-cols-2 gap-2 mt-2">
           {(["lyrics_text", "lyrics_synced"] as const)
             .filter((f) => item.values[f] !== undefined)

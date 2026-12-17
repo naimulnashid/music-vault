@@ -71,6 +71,13 @@ uses the row id directly. Uploading a file whose hash is already known
 attaches to the existing row — its history is kept, and a track deleted from
 the vault is revived rather than duplicated.
 
+History hangs off the row id, never the hash: favorites, playlist entries,
+ratings and play events all reference `tracks.id`. So "Replace audio file"
+(a FLAC for an Opus) moves the row to the new file's hash and keeps the song
+whole; desktop and Android then see it under a new `vault:<hash>` id and drop
+their copy of the old file (`replacedVaultHashes`). Never swap a file by
+uploading the new one and deleting the old: deleting takes the history with it.
+
 ## The vault (audio and covers)
 
 - **Storage**: one private R2 bucket. Audio at `users/<uid>/audio/<blake3>.<ext>`,

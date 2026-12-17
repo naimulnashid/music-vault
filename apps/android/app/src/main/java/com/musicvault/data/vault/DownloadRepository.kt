@@ -107,9 +107,9 @@ class DownloadRepository @Inject constructor(
      * device). Only rows the shadow knows as tombstones count — a row missing
      * from the shadow (not pulled yet) never costs a download.
      */
-    suspend fun forgetDeleted(rows: List<TrackRow>): Int = withContext(Dispatchers.IO) {
+    suspend fun forgetDeleted(rows: List<TrackRow>, replaced: Set<String> = emptySet()): Int = withContext(Dispatchers.IO) {
         var removed = 0
-        for (hash in deletedHashes(rows)) {
+        for (hash in deletedHashes(rows) + replaced) {
             val key = AudioCache.vaultKey(hash)
             if (downloadDao.get(key) == null && cache.pinnedVaultFile(hash) == null) continue
             cache.removeDownload(key)
@@ -174,6 +174,18 @@ class DownloadRepository @Inject constructor(
         private const val KEY_WIFI_ONLY = "wifiOnly"
         private const val KEY_CHARGING_ONLY = "chargingOnly"
         private const val KEY_DISMISSED_FAILURES = "dismissedFailures"
+
+        /**
+         * Hashes songs no longer have because their audio was replaced (same row,
+         * new file), comparing with the rows as last loaded. The phone only ever
+         * cached a hash it had seen, so the last load is enough. Mirrors core's
+         * replacedVaultHashes.
+         */
+        fun replacedHashes(before: List<TrackRow>, rows: List<TrackRow>): Set<String> {
+            val old = before.associate { it.id to it.contentHash }
+            val live = rows.filter { it.deletedAt == null }.mapNotNullTo(HashSet()) { it.contentHash }
+            return rows.mapNotNullTo(HashSet()) { r -> old[r.id]?.takeIf { it != r.contentHash && it !in live } }
+        }
 
         /** Content hashes of tombstoned rows with no live row sharing the hash. */
         fun deletedHashes(rows: List<TrackRow>): Set<String> {

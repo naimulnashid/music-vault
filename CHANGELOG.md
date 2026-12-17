@@ -18,6 +18,18 @@
 
 ## [Unreleased]
 
+### Added
+- Windows and web: **Replace audio file…** in the song menu swaps a song's file for a better one
+  (a FLAC for an Opus, say) and keeps the song itself: the same id, details, cover, favorites,
+  playlist entries and play history. The new file shows in the Upload window with both formats
+  and its progress; the old file is deleted from the vault. The vault function's new `replace`
+  action does the swap; no database migration. Android doesn't offer it yet, but every app now
+  drops its downloaded copy of a song's old file once the swap reaches it.
+
+### Fixed
+- Windows: Backup Music Vault left a song's old file in `Music` when its audio changed to another
+  format; it now moves to `Removed from vault`, as a deleted song's file does.
+
 ## [1.6.0] - 2026-12-16
 
 Every app moves onto the Onyx design system: true black in dark, the `#e6e6ea` page in light,

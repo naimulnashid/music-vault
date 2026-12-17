@@ -219,7 +219,7 @@ client's library is a projection of these rows.
 | `duration` | real | NOT NULL DEFAULT 0 |
 | `lyrics_text` | text | nullable |
 | `lyrics_synced` | jsonb | Parsed LRC lines |
-| `storage_key` | text | **0004** — the R2 audio object; set only by the `vault` function's `commit` |
+| `storage_key` | text | **0004** — the R2 audio object; set only by the `vault` function's `commit` and `replace` (which also moves `content_hash` to the new file) |
 | `uploaded_at` | timestamptz | **0004** — when the audio was committed |
 | `artwork_key` | text | **0004** — the full-size cover object, or null |
 | `field_edited_at` | jsonb | **0004** — `{ field: timestamp }` edit clock for field-level LWW |

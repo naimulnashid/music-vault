@@ -77,6 +77,32 @@ export function supabaseVaultInvoker(client: MusicVaultClient): VaultInvoker {
   };
 }
 
+/** The new file of a song whose audio is replaced; `technical` as read from that file. */
+export interface ReplaceRequest {
+  trackId: string;
+  contentHash: string;
+  ext: string;
+  fileName: string;
+  fileSize: number;
+  technical: {
+    duration: number;
+    codec: string | null;
+    sample_rate: number | null;
+    bit_depth: number | null;
+    channels: number | null;
+    replaygain_track_db: number | null;
+    replaygain_album_db: number | null;
+  };
+}
+
+export interface ReplaceResult {
+  trackId: string;
+  storageKey: string;
+  size: number;
+  /** The hash the song had: local copies under it are stale now. */
+  previousHash: string;
+}
+
 export interface VaultApi {
   signGet(keys: string[]): Promise<SignedGet>;
   signPutAudio(trackId: string, ext: string): Promise<SignedPut>;
@@ -85,6 +111,10 @@ export interface VaultApi {
   commit(trackId: string, ext: string): Promise<CommitResult>;
   /** "Delete from vault": tombstones the track and removes its objects. */
   remove(trackId: string): Promise<void>;
+  /** A PUT URL for a new file of a song in the vault, named by the new file's hash. */
+  signPutReplacement(trackId: string, contentHash: string, ext: string, size: number): Promise<SignedPut>;
+  /** After that PUT: points the song at the new file (same id) and deletes the old one. */
+  replace(request: ReplaceRequest): Promise<ReplaceResult>;
   /**
    * The existing row an upload of this file should attach to (same content
    * hash, including a deleted track it revives), or null for a new song.
@@ -116,6 +146,12 @@ export function createVaultApi(invoke: VaultInvoker, rpc: VaultRpc): VaultApi {
     },
     async remove(trackId) {
       await invoke({ action: "delete", trackId });
+    },
+    async signPutReplacement(trackId, contentHash, ext, size) {
+      return (await invoke({ action: "sign-put", kind: "audio", trackId, ext, replacementHash: contentHash, size })) as SignedPut;
+    },
+    async replace(request) {
+      return (await invoke({ action: "replace", ...request })) as ReplaceResult;
     },
     resolveUploadTarget: (contentHash) => rpc.resolveUploadTarget(contentHash),
   };
@@ -204,6 +240,30 @@ export class SignedUrlCache {
  * anyway). Clients drop their local copies of these. Rows a client hasn't
  * pulled are simply absent, so they never count.
  */
+/**
+ * Content hashes a song no longer has because its audio was replaced (same
+ * row, new file): `before` is each row's hash as this device last saw it.
+ * The device's copies under these hashes are stale and can go. A device only
+ * ever cached the hash it had seen, so comparing with the last load is enough.
+ */
+export function replacedVaultHashes(
+  before: ReadonlyMap<string, string | null>,
+  rows: Array<{ id: string; content_hash: string | null; deleted_at: string | null }>,
+): string[] {
+  const live = new Set(rows.filter((r) => !r.deleted_at && r.content_hash).map((r) => r.content_hash!));
+  const stale = new Set<string>();
+  for (const r of rows) {
+    const old = before.get(r.id);
+    if (old && old !== r.content_hash && !live.has(old)) stale.add(old);
+  }
+  return [...stale];
+}
+
+/** Each row's content hash by id, to pass to {@link replacedVaultHashes} after the next pull. */
+export function hashesById(rows: Array<{ id: string; content_hash: string | null }>): Map<string, string | null> {
+  return new Map(rows.map((r) => [r.id, r.content_hash]));
+}
+
 export function deletedVaultHashes(rows: Array<{ content_hash: string | null; deleted_at: string | null }>): string[] {
   const live = new Set(rows.filter((r) => !r.deleted_at && r.content_hash).map((r) => r.content_hash!));
   const gone = new Set<string>();

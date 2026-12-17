@@ -228,12 +228,15 @@ class SyncManager @Inject constructor(
                 null
             }
         }
+        // Songs whose audio was replaced since the last load (same row, new
+        // file): this phone's copy of the old file is stale.
+        val replaced = DownloadRepository.replacedHashes(remoteTrackIndex.tracks.value, rows)
         remoteTrackIndex.set(rows)
         refreshShadowState()
         scope.launch { vaultArtwork.sync() }
         // Tracks deleted from the vault (anywhere): their pinned copies go too.
         scope.launch {
-            runCatching { downloadRepository.get().forgetDeleted(rows) }.onFailure { Timber.w(it, "pruning deleted downloads failed") }
+            runCatching { downloadRepository.get().forgetDeleted(rows, replaced) }.onFailure { Timber.w(it, "pruning deleted downloads failed") }
         }
     }
 

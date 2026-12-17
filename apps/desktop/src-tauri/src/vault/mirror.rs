@@ -504,6 +504,16 @@ pub async fn apply(app: &AppHandle, track: MirrorTrack, rel_path: String, audio_
                     let (written, ok) = tagged_copy(&source, &ext, &values)?;
                     tagged = ok;
                     std::fs::rename(&written, &target)?;
+                    // A song whose audio was replaced (a FLAC for an Opus): its old
+                    // file goes where removed songs go, unless the new one took its place.
+                    if let Some(e) = entry.as_ref().filter(|e| e.content_hash != track.content_hash) {
+                        let previous = resolve(&dir, &e.rel_path)?;
+                        if previous != target && previous.exists() {
+                            if let Err(err) = retire(&dir, &previous, &e.rel_path, Some(&lrc_of(&target))) {
+                                tracing::warn!(file = %previous.display(), error = %err, "couldn't move a replaced file out of the mirror");
+                            }
+                        }
+                    }
                 }
             }
             let lrc = lrc_of(&target);
@@ -549,6 +559,22 @@ fn free_path(path: &Path) -> PathBuf {
         .expect("some number is free")
 }
 
+/// Moves a mirror file (and its lyrics, unless they are `keep_lrc`, which a
+/// new file of the same song uses) into `Removed from vault` under the same path.
+fn retire(dir: &Path, from: &Path, rel_path: &str, keep_lrc: Option<&Path>) -> std::io::Result<()> {
+    let to = free_path(&dir.join(REMOVED_DIR).join(rel_path));
+    if let Some(parent) = to.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::rename(from, &to)?;
+    let lrc = lrc_of(from);
+    if lrc.exists() && Some(lrc.as_path()) != keep_lrc {
+        let _ = std::fs::rename(&lrc, lrc_of(&to));
+    }
+    prune_empty(dir, from);
+    Ok(())
+}
+
 /// Moves the files of tracks deleted from the vault into `Removed from vault`,
 /// keeping their paths. A file in use stays and is tried again next run.
 /// Returns how many moved.
@@ -560,17 +586,10 @@ pub fn remove(db: &Db, track_ids: &[String]) -> Result<usize> {
         let Some(entry) = queries::get_mirror_entry(&conn, id)? else { continue };
         let from = resolve(&dir, &entry.rel_path)?;
         if from.exists() {
-            let to = free_path(&dir.join(REMOVED_DIR).join(&entry.rel_path));
-            let moved_file = to.parent().map(std::fs::create_dir_all).transpose().and_then(|_| std::fs::rename(&from, &to));
-            if let Err(e) = moved_file {
+            if let Err(e) = retire(&dir, &from, &entry.rel_path, None) {
                 tracing::warn!(file = %from.display(), error = %e, "couldn't move a removed song out of the mirror");
                 continue;
             }
-            let lrc = lrc_of(&from);
-            if lrc.exists() {
-                let _ = std::fs::rename(&lrc, lrc_of(&to));
-            }
-            prune_empty(&dir, &from);
             moved += 1;
         }
         queries::delete_mirror_entry(&conn, id)?;
@@ -704,5 +723,20 @@ mod tests {
         assert!(queries::get_mirror_entry(&db.0.lock().unwrap(), "a").unwrap().is_none());
         drop(db);
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_replaced_file_retires_but_leaves_the_lyrics_its_successor_uses() {
+        let dir = std::env::temp_dir().join(format!("mv-mirror-retire-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("A/B")).unwrap();
+        std::fs::write(dir.join("A/B/C.opus"), b"old").unwrap();
+        std::fs::write(dir.join("A/B/C.flac"), b"new").unwrap();
+        std::fs::write(dir.join("A/B/C.lrc"), b"[00:01.00]hi").unwrap();
+        retire(&dir, &dir.join("A/B/C.opus"), "A/B/C.opus", Some(&dir.join("A/B/C.lrc"))).unwrap();
+        assert_eq!(std::fs::read(dir.join(REMOVED_DIR).join("A/B/C.opus")).unwrap(), b"old");
+        assert!(dir.join("A/B/C.flac").exists());
+        assert!(dir.join("A/B/C.lrc").exists(), "the new file keeps its lyrics");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

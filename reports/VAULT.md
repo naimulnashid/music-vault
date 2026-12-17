@@ -53,6 +53,7 @@ reads four secrets: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
 | `sign-get` | GET URLs (1 h) for up to 200 keys. Only the caller's own keys that a live track row references, or (for covers) an artist photo, are signed (`referenced_artwork_keys`, migration 0008); the rest come back as `denied`. Thumbnails resolve through their full cover. |
 | `sign-put` | PUT URL (15 min) for an audio file of one of the caller's track rows (`kind: audio`), or for a cover by its SHA-256 and variant (`kind: art`). Size limits are checked here. |
 | `commit` | After an audio upload: checks the object exists and matches the row's file size (a mismatch deletes it), then records `storage_key` and `uploaded_at` and clears `deleted_at` (a re-uploaded deleted track is revived). |
+| `replace` | "Replace audio file": after `sign-put` (`kind: audio` with `replacementHash` and `size`) signed the new file under its own hash and it was PUT, checks the object's size, then points the live track at it with the service role (`content_hash`, `storage_key`, `file_name`, `file_size`, the technical facts, `uploaded_at`) while it still has its old hash, and deletes the old object. Refuses the same file, a file another live song has, and a song not in the vault; a deleted song holding the new hash gives it up. The row keeps its id, so nothing hung on it moves. |
 | `delete` | "Delete from vault": calls `delete_track`, then removes the audio and the cover if no other track of the user and no artist photo uses it. A stored key outside the caller's own prefix, or of the wrong kind, is logged and never deleted. A failed object delete is logged; the key is unreachable anyway. |
 
 Clients: `createSupabaseVaultApi` + `SignedUrlCache` in
@@ -145,6 +146,24 @@ cover key or JSON null for the default cover again
 ([core/collectionCovers.ts](../packages/core/src/collectionCovers.ts)).
 [0009_collection_covers.sql](../supabase/migrations/0009_collection_covers.sql) extends the trigger,
 `referenced_artwork_keys` and `delete_track` to that scope (applied 2026-10-27).
+
+## Replacing a song's audio
+
+"Replace audio file…" in the song menu (Windows and web; not Android yet) picks one file, which
+appears in the Upload window as replacing that song, with both formats ("Opus · 48 kHz →
+FLAC · 16-bit · 44.1 kHz") and the upload's progress. Core's `replaceTrackAudio` runs
+`sign-put` → PUT → `replace`. The song keeps its row and so its id, details, cover, favorites,
+playlist entries and play history; its file, hash and technical facts change, and the old file
+is deleted from the vault.
+
+Other devices learn of it from the pulled row: desktop and Android compare each row's hash with
+the last load (`replacedVaultHashes`, Kotlin `DownloadRepository.replacedHashes`) and drop
+their copy of the old file; the web's cache is keyed by row id and checks the hash on play. On
+Windows the device that replaced the file keeps the new one as its local copy, and Backup Music
+Vault writes the new file and moves the old one to `Removed from vault`.
+
+Don't swap a file by uploading the new one and deleting the old: deleting takes the song's
+favorites, playlist entries and play history with it.
 
 ## Deleting
 

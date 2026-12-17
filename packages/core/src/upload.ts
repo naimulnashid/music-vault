@@ -1,6 +1,6 @@
 import type { Database, TrackRow } from "./supabase/database.types";
 import { diffTrackFields, normalizeTrackPatch, TrackEditError, type TrackEditPatch } from "./trackFields";
-import type { VaultApi } from "./vault";
+import type { ReplaceResult, VaultApi } from "./vault";
 
 /**
  * Upload preparation and orchestration shared by every client
@@ -256,4 +256,57 @@ export async function uploadTrack(deps: UploadDeps, draft: UploadDraft): Promise
 
   deps.onStage?.("done");
   return { status: existing ? "linked" : "uploaded", trackId, storageKey: committed.storageKey };
+}
+
+// ---------------------------------------------------------------- replace audio
+
+/** Why a picked file can't replace this song's audio, or null when it can. */
+export function replacementProblem(
+  track: { content_hash: string | null; storage_key: string | null; deleted_at: string | null },
+  source: UploadSource,
+): string | null {
+  if (track.deleted_at || !track.storage_key) return "Only a song in your vault can have its audio replaced.";
+  if (!AUDIO_EXTS.includes(source.ext)) return `.${source.ext} files aren't supported.`;
+  if (!/^[0-9a-f]{64}$/.test(source.contentHash)) return "The file hasn't been hashed.";
+  if (source.contentHash === track.content_hash) return "This is the file the song already has.";
+  return null;
+}
+
+export interface ReplaceDeps {
+  vault: VaultApi;
+  /** Sends the new file's bytes to a pre-signed PUT URL. */
+  putAudio(url: string, source: UploadSource): Promise<void>;
+  onStage?(stage: "uploading" | "committing" | "done"): void;
+}
+
+/**
+ * "Replace audio": uploads a better file of a song (a FLAC for an Opus, say)
+ * and points the song at it. The song keeps its id, so its details, cover,
+ * favorites, playlist entries and play history all stay; only the file, its
+ * hash and its technical facts change. Safe to retry: the PUT overwrites and
+ * the swap applies only while the song still has its old file.
+ */
+export async function replaceTrackAudio(deps: ReplaceDeps, trackId: string, source: UploadSource): Promise<ReplaceResult> {
+  deps.onStage?.("uploading");
+  const put = await deps.vault.signPutReplacement(trackId, source.contentHash, source.ext, source.fileSize);
+  await deps.putAudio(put.url, source);
+  deps.onStage?.("committing");
+  const result = await deps.vault.replace({
+    trackId,
+    contentHash: source.contentHash,
+    ext: source.ext,
+    fileName: source.fileName,
+    fileSize: source.fileSize,
+    technical: source.technical,
+  });
+  deps.onStage?.("done");
+  return result;
+}
+
+/** "FLAC · 16-bit · 44.1 kHz" or "Opus · 48 kHz": a file's format in a few words. */
+export function describeAudioFormat(t: { codec?: string | null; bit_depth?: number | null; sample_rate?: number | null }, ext?: string): string {
+  const parts = [t.codec || (ext ? ext.toUpperCase() : "Audio")];
+  if (t.bit_depth) parts.push(`${t.bit_depth}-bit`);
+  if (t.sample_rate) parts.push(`${Number((t.sample_rate / 1000).toFixed(1))} kHz`);
+  return parts.join(" · ");
 }

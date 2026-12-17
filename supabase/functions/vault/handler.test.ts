@@ -8,12 +8,16 @@ const TRACK = "10000000-0000-4000-8000-000000000001";
 const HASH = "a".repeat(64);
 const ART_SHA = "c".repeat(64);
 
-interface Row extends TrackRow {
+interface Row extends Omit<TrackRow, "deleted_at"> {
   user_id: string;
-  storage_key: string | null;
   artwork_key: string | null;
   deleted: boolean;
+  file_name?: string;
+  codec?: string | null;
 }
+
+const asTrack = (r: Row | undefined): TrackRow | null =>
+  r ? { id: r.id, content_hash: r.content_hash, file_size: r.file_size, storage_key: r.storage_key, deleted_at: r.deleted ? "2026-01-01" : null } : null;
 
 /** A tiny in-memory stand-in for the tracks table, R2 and the SQL functions. */
 class World {
@@ -38,7 +42,8 @@ class World {
     return {
       userId,
       db: {
-        getTrack: async (id) => own().find((r) => r.id === id) ?? null,
+        getTrack: async (id) => asTrack(own().find((r) => r.id === id)),
+        trackByHash: async (hash) => asTrack(own().find((r) => r.content_hash === hash)),
         referencedStorageKeys: async (keys) =>
           new Set(own().filter((r) => !r.deleted && r.storage_key && keys.includes(r.storage_key)).map((r) => r.storage_key!)),
         referencedArtworkKeys: async (keys) =>
@@ -65,6 +70,15 @@ class World {
         markStored: async (trackId, storageKey) => {
           this.marked.push({ trackId, storageKey });
           Object.assign(this.rows.get(trackId)!, { storage_key: storageKey, deleted: false });
+        },
+        replaceAudio: async (uid, trackId, previousHash, audio) => {
+          for (const r of this.rows.values()) {
+            if (r.user_id === uid && r.deleted && r.content_hash === audio.content_hash) r.content_hash = null;
+          }
+          const row = this.rows.get(trackId);
+          if (!row || row.user_id !== uid || row.deleted || row.content_hash !== previousHash) return false;
+          Object.assign(row, audio);
+          return true;
         },
       },
       store: {
@@ -328,5 +342,89 @@ describe("delete", () => {
     );
     expect(res.status).toBe(200);
     expect(world.logged.length).toBe(3);
+  });
+});
+
+describe("replace", () => {
+  const OLD_KEY = audioKey(ALICE, HASH, "opus");
+  const NEW_HASH = "e".repeat(64);
+  const NEW_KEY = audioKey(ALICE, NEW_HASH, "flac");
+  const technical = { duration: 245.2, codec: "FLAC", sample_rate: 44100, bit_depth: 16, channels: 2 };
+  const body = (extra: Record<string, unknown> = {}) => ({
+    action: "replace",
+    trackId: TRACK,
+    contentHash: NEW_HASH,
+    ext: "flac",
+    fileName: "Song.flac",
+    fileSize: 3000,
+    technical,
+    ...extra,
+  });
+
+  beforeEach(() => {
+    world.addTrack({ id: TRACK, user_id: ALICE, storage_key: OLD_KEY, file_size: 900 });
+    world.objects.set(OLD_KEY, 900);
+  });
+
+  it("signs the new file under its own hash", async () => {
+    const res = await call(ALICE, { action: "sign-put", kind: "audio", trackId: TRACK, ext: "flac", replacementHash: NEW_HASH, size: 3000 });
+    expect(res.status).toBe(200);
+    expect(res.body.key).toBe(NEW_KEY);
+  });
+
+  it("keeps the track's id and moves it to the new file, deleting the old one", async () => {
+    world.objects.set(NEW_KEY, 3000);
+    const res = await call(ALICE, body());
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ trackId: TRACK, storageKey: NEW_KEY, size: 3000, previousHash: HASH });
+    const row = world.rows.get(TRACK)!;
+    expect(row).toMatchObject({ id: TRACK, content_hash: NEW_HASH, storage_key: NEW_KEY, file_size: 3000, file_name: "Song.flac", codec: "FLAC" });
+    expect(world.objects.has(OLD_KEY)).toBe(false);
+    expect(world.objects.has(NEW_KEY)).toBe(true);
+  });
+
+  it("refuses before anything was uploaded, and drops a wrong-sized upload", async () => {
+    expect((await call(ALICE, body())).body.error).toBe("not_uploaded");
+    world.objects.set(NEW_KEY, 10);
+    expect((await call(ALICE, body())).body.error).toBe("size_mismatch");
+    expect(world.objects.has(NEW_KEY)).toBe(false);
+    expect(world.rows.get(TRACK)!.content_hash).toBe(HASH);
+  });
+
+  it("refuses the same file, a file another live song has, and a song not in the vault", async () => {
+    world.objects.set(NEW_KEY, 3000);
+    expect((await call(ALICE, body({ contentHash: HASH }))).body.error).toBe("same_file");
+    world.addTrack({ id: "10000000-0000-4000-8000-000000000002", user_id: ALICE, content_hash: NEW_HASH, storage_key: NEW_KEY });
+    expect((await call(ALICE, body())).body.error).toBe("hash_in_use");
+    world.rows.delete("10000000-0000-4000-8000-000000000002");
+    world.rows.get(TRACK)!.deleted = true;
+    expect((await call(ALICE, body())).body.error).toBe("not_in_vault");
+  });
+
+  it("takes a hash from a deleted song", async () => {
+    world.addTrack({ id: "10000000-0000-4000-8000-000000000002", user_id: ALICE, content_hash: NEW_HASH, deleted: true });
+    world.objects.set(NEW_KEY, 3000);
+    expect((await call(ALICE, body())).status).toBe(200);
+    expect(world.rows.get("10000000-0000-4000-8000-000000000002")!.content_hash).toBeNull();
+    expect(world.rows.get(TRACK)!.content_hash).toBe(NEW_HASH);
+  });
+
+  it("refuses another user's track and bad input", async () => {
+    world.objects.set(NEW_KEY, 3000);
+    expect((await call(BOB, body())).status).toBe(404);
+    expect((await call(ALICE, body({ contentHash: "xyz" }))).status).toBe(400);
+    expect((await call(ALICE, body({ technical: { duration: "long" } }))).status).toBe(400);
+    expect((await call(ALICE, body({ fileName: "" }))).status).toBe(400);
+    expect((await call(ALICE, body({ ext: "exe" }))).status).toBe(400);
+    expect(world.rows.get(TRACK)!.content_hash).toBe(HASH);
+  });
+
+  it("never deletes a stored key outside the caller's audio prefix", async () => {
+    world.rows.get(TRACK)!.storage_key = audioKey(BOB, HASH, "opus");
+    world.objects.set(audioKey(BOB, HASH, "opus"), 900);
+    world.objects.set(NEW_KEY, 3000);
+    expect((await call(ALICE, body())).status).toBe(200);
+    expect(world.objects.has(audioKey(BOB, HASH, "opus"))).toBe(true);
+    expect(world.logged.some((m) => m.includes("refusing"))).toBe(true);
   });
 });

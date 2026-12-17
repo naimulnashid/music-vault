@@ -10,6 +10,7 @@ import {
   ListStart,
   MinusCircle,
   Pencil,
+  Replace,
   UserRound,
 } from "lucide-react";
 import { albumKey, sortPlaylists } from "@musicvault/core";
@@ -20,6 +21,7 @@ import { canDeleteFromVault, downloadTracks, removeDownload, useIsPinned } from 
 import { useUiStore } from "../store/uiStore";
 import { useAuthStore } from "../store/authStore";
 import { confirmDeleteFromVault } from "../lib/vaultActions";
+import { useUploadStore } from "../store/uploadStore";
 import { AlbumArt } from "./AlbumArt";
 import { Menu, type MenuAnchor, type MenuEntry } from "./ui/Menu";
 
@@ -120,6 +122,14 @@ function TrackMenu({ open, onClose }: { open: OpenMenu | null; onClose: () => vo
         label: ids.length > 1 ? `Edit ${ids.length} songs` : "Edit details",
         icon: <Pencil />,
         onSelect: () => ui.openEditor(ids),
+      });
+    }
+    if (signedIn && canDeleteFromVault(track) && track.contentHash) {
+      // A better file (a FLAC for an Opus) for the same song: its history stays.
+      items.push({
+        label: "Replace audio file…",
+        icon: <Replace />,
+        onSelect: () => void useUploadStore.getState().replaceAudio(track),
       });
     }
     if (opts.onRemoveFromPlaylist) {

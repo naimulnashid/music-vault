@@ -1,10 +1,14 @@
 import { create } from "zustand";
 import {
   applyBatchFields,
+  AUDIO_EXTS,
+  describeAudioFormat,
   matchPastedSongs,
   parseUploadJson,
   draftFromSource,
   normalizeTrackPatch,
+  replacementProblem,
+  replaceTrackAudio,
   uploadTrack,
   validateDraft,
   type PreparedCover,
@@ -18,6 +22,8 @@ import { getSupabaseBrowser } from "../lib/supabase/browser";
 import { audioMime, putBlob, vaultApi } from "../lib/vault";
 import { prepareFile, type WebCoverHandle, type WebSource } from "../lib/uploadPrepare";
 import { adoptVaultCover } from "../lib/artwork";
+import { removeAudio } from "../lib/audioCache";
+import type { Track } from "../types";
 import { nowIso, syncEnqueue } from "../lib/syncBus";
 import {
   patchInput,
@@ -48,6 +54,13 @@ export interface UploadItem {
   values: FormValues;
   cover: PreparedCover | null;
   existing?: { id: string; title: string };
+  /**
+   * "Replace audio file": this file becomes the audio of a song already in the
+   * vault, which keeps its id, details and history. `from`/`to` describe the formats.
+   */
+  replaces?: { id: string; title: string; oldHash: string; from: string; to?: string };
+  /** The replacement went through. */
+  replaced?: boolean;
   stage?: UploadStage;
   sent?: number;
   total?: number;
@@ -63,6 +76,8 @@ interface UploadState {
   /** Songs the last run uploaded, for the empty screen it leaves behind. */
   lastUploaded: number;
   openWith: (files?: File[]) => void;
+  /** Opens the dialog with a file (picked now when not given) that will replace this song's audio. */
+  replaceAudio: (track: Track, file?: File) => Promise<void>;
   addFiles: (files: File[]) => Promise<void>;
   setValue: (id: string, field: keyof FormValues, value: string) => void;
   /**
@@ -153,7 +168,44 @@ function deps(userId: string, item: UploadItem): UploadDeps {
   };
 }
 
+/** Swaps a song's audio for the item's file; the song keeps its id and history. */
+async function runReplace(item: UploadItem) {
+  const source = item.source!;
+  const target = item.replaces!;
+  patchItem(item.id, { status: "uploading", error: undefined, sent: 0, total: source.fileSize });
+  try {
+    await replaceTrackAudio(
+      {
+        vault: vaultApi()!,
+        putAudio: (url) =>
+          putBlob(url, source.file, audioMime(source.ext), (sent, total) => patchItem(item.id, { sent, total })),
+        onStage: (stage) => patchItem(item.id, { stage }),
+      },
+      target.id,
+      source,
+    );
+    patchItem(item.id, { status: "done", replaced: true, stage: "done" });
+    // This browser's copy is the old file: drop it, the next play fetches the new one.
+    await removeAudio(target.id).catch(() => {});
+  } catch (err) {
+    patchItem(item.id, { status: "failed", error: err instanceof Error ? err.message : String(err) });
+  }
+}
+
+/** One audio file from the browser's picker, or null when cancelled. */
+function pickAudioFile(): Promise<File | null> {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = [...AUDIO_EXTS.map((e) => `.${e}`), "audio/*"].join(",");
+    input.onchange = () => resolve(input.files?.[0] ?? null);
+    input.oncancel = () => resolve(null);
+    input.click();
+  });
+}
+
 async function runOne(item: UploadItem, userId: string) {
+  if (item.replaces) return runReplace(item);
   const { shared, sharedCover } = useUploadStore.getState();
   patchItem(item.id, { status: "uploading", error: undefined, sent: 0, total: item.source?.fileSize });
   try {
@@ -178,6 +230,39 @@ export const useUploadStore = create<UploadState>((set, get) => ({
   sharedCover: undefined,
   running: false,
   lastUploaded: 0,
+
+  replaceAudio: async (track, given) => {
+    if (!track.storageKey || !track.contentHash) return;
+    const file = given ?? (await pickAudioFile());
+    if (!file) return;
+    get().openWith();
+    const replaces = {
+      id: track.id,
+      title: track.title,
+      oldHash: track.contentHash,
+      from: describeAudioFormat({ codec: track.codec, bit_depth: track.bitDepth, sample_rate: track.sampleRate }),
+    };
+    const id = crypto.randomUUID();
+    const placeholder: UploadItem = { id, name: file.name, status: "preparing", values: {}, cover: null, replaces };
+    set((s) => ({ items: [...s.items, placeholder], lastUploaded: 0 }));
+    try {
+      const source = await prepareFile(file);
+      const problem =
+        replacementProblem({ content_hash: track.contentHash, storage_key: track.storageKey, deleted_at: null }, source) ??
+        ((await findExisting([source]).catch(() => new Map())).get(source.contentHash)?.deleted_at === null
+          ? "This file is already another song in your vault."
+          : null);
+      patchItem(id, {
+        source,
+        status: problem ? "invalid" : "ready",
+        error: problem ?? undefined,
+        values: { title: track.title },
+        replaces: { ...replaces, to: describeAudioFormat(source.technical, source.ext) },
+      });
+    } catch (err) {
+      patchItem(id, { status: "invalid", error: err instanceof Error ? err.message : String(err) });
+    }
+  },
 
   openWith: (files) => {
     set({ open: true });
@@ -254,7 +339,7 @@ export const useUploadStore = create<UploadState>((set, get) => ({
   pasteDetails: (text, rowId) => {
     const { songs, ignored } = parseUploadJson(text);
     const rows = get()
-      .items.filter((i) => i.source && (i.status === "ready" || i.status === "failed") && (!rowId || i.id === rowId))
+      .items.filter((i) => i.source && !i.replaces && (i.status === "ready" || i.status === "failed") && (!rowId || i.id === rowId))
       .map((i) => ({ id: i.id, title: i.values.title, fileName: i.name }));
     if (rows.length === 0) throw new Error("Add the files first, then paste their details.");
     // A row's own paste takes the song matching its title, else the first one.

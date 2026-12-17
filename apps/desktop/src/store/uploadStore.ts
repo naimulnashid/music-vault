@@ -2,12 +2,15 @@ import { create } from "zustand";
 import { open } from "@tauri-apps/plugin-dialog";
 import {
   applyBatchFields,
+  describeAudioFormat,
   matchPastedSongs,
   parseUploadJson,
   AUDIO_EXTS,
   draftFromSource,
   normalizeTrackPatch,
   parseLrc,
+  replacementProblem,
+  replaceTrackAudio,
   uploadTrack,
   validateDraft,
   type PreparedCover,
@@ -24,6 +27,7 @@ import {
   onVaultUploadProgress,
   vaultAdoptArt,
   vaultAdoptUpload,
+  vaultForgetDeleted,
   vaultPrepareFiles,
   vaultPutFile,
   type PreparedCoverDto,
@@ -45,6 +49,7 @@ import { useAuthStore } from "./authStore";
 import { useDownloadStore } from "./downloadStore";
 import { useLibraryStore } from "./libraryStore";
 import { useSyncStore } from "./syncStore";
+import type { Track } from "../types";
 
 /**
  * Manual uploads to the vault (docs/drive-to-r2-migration.md §2.4). Nothing
@@ -71,6 +76,13 @@ export interface UploadItem {
   cover: PreparedCover | null;
   /** The online track this file matches (a re-upload keeps its history). */
   existing?: { id: string; title: string };
+  /**
+   * "Replace audio file": this file becomes the audio of a song already in the
+   * vault, which keeps its id, details and history. `from`/`to` describe the formats.
+   */
+  replaces?: { id: string; title: string; oldHash: string; from: string; to?: string };
+  /** The replacement went through. */
+  replaced?: boolean;
   stage?: UploadStage;
   sent?: number;
   total?: number;
@@ -88,6 +100,8 @@ interface UploadState {
   /** Songs the last run uploaded, for the empty screen it leaves behind. */
   lastUploaded: number;
   openWith: (paths?: string[]) => void;
+  /** Opens the dialog with a file (picked now when not given) that will replace this song's audio. */
+  replaceAudio: (track: Track, path?: string) => Promise<void>;
   pickFiles: () => Promise<void>;
   addPaths: (paths: string[]) => Promise<void>;
   setValue: (id: string, field: keyof FormValues, value: string) => void;
@@ -205,7 +219,36 @@ function attachProgress() {
   });
 }
 
+/** Swaps a song's audio for the item's file; the song keeps its id and history. */
+async function runReplace(item: UploadItem) {
+  const source = item.source!;
+  const target = item.replaces!;
+  patchItem(item.id, { status: "uploading", error: undefined, sent: 0, total: source.fileSize });
+  try {
+    await replaceTrackAudio(
+      {
+        vault: vaultApi()!,
+        putAudio: (url) => vaultPutFile(url, source.path, item.id, audioMime(source.ext), source.contentHash),
+        onStage: (stage) => patchItem(item.id, { stage }),
+      },
+      target.id,
+      source,
+    );
+    patchItem(item.id, { status: "done", replaced: true, stage: "done" });
+    // This PC's copy of the old file is stale; the new file is kept instead.
+    await vaultForgetDeleted([target.oldHash]).catch((err) => console.warn("[replace] couldn't drop the old copy:", err));
+    const pin = useDownloadStore.getState().autoDownload;
+    await vaultAdoptUpload(source.path, source.contentHash, source.ext, pin).catch((err) =>
+      console.warn("[replace] couldn't keep a local copy:", err),
+    );
+    await useDownloadStore.getState().refreshDownloads();
+  } catch (err) {
+    patchItem(item.id, { status: "failed", error: err instanceof Error ? err.message : String(err) });
+  }
+}
+
 async function runOne(item: UploadItem, userId: string) {
+  if (item.replaces) return runReplace(item);
   const { shared, sharedCover } = useUploadStore.getState();
   patchItem(item.id, { status: "uploading", error: undefined, sent: 0, total: item.source?.fileSize });
   try {
@@ -246,6 +289,49 @@ export const useUploadStore = create<UploadState>((set, get) => ({
     set({ open: true });
     attachProgress();
     if (paths && paths.length > 0) void get().addPaths(paths);
+  },
+
+  replaceAudio: async (track, path) => {
+    if (!track.remoteId || !track.storageKey || !track.contentHash) return;
+    let file = path;
+    if (!file) {
+      const picked = await open({
+        multiple: false,
+        title: `Choose the new file for “${track.title}”`,
+        filters: [{ name: "Audio", extensions: [...AUDIO_EXTS] }],
+      });
+      if (!picked || Array.isArray(picked)) return;
+      file = picked;
+    }
+    get().openWith();
+    const replaces = {
+      id: track.remoteId,
+      title: track.title,
+      oldHash: track.contentHash,
+      from: describeAudioFormat({ codec: track.codec, bit_depth: track.bitDepth, sample_rate: track.sampleRate }),
+    };
+    const id = crypto.randomUUID();
+    const placeholder: UploadItem = { id, path: file, status: "preparing", values: {}, cover: null, replaces };
+    set((s) => ({ items: [...s.items, placeholder], lastUploaded: 0 }));
+    try {
+      const [result] = await vaultPrepareFiles([file]);
+      if (!result?.file) throw new Error(result?.error ?? "Couldn't read this file");
+      const source = sourceFromDto(result.file);
+      const problem =
+        replacementProblem({ content_hash: track.contentHash, storage_key: track.storageKey, deleted_at: null }, source) ??
+        (useLibraryStore.getState().tracks.some((t) => t.contentHash === source.contentHash)
+          ? "This file is already another song in your vault."
+          : null);
+      patchItem(id, {
+        source,
+        status: problem ? "invalid" : "ready",
+        error: problem ?? undefined,
+        values: { title: track.title },
+        replaces: { ...replaces, to: describeAudioFormat(source.technical, source.ext) },
+      });
+    } catch (err) {
+      patchItem(id, { status: "invalid", error: err instanceof Error ? err.message : String(err) });
+    }
   },
 
   pickFiles: async () => {
@@ -333,7 +419,7 @@ export const useUploadStore = create<UploadState>((set, get) => ({
   pasteDetails: (text, rowId) => {
     const { songs, ignored } = parseUploadJson(text);
     const rows = get()
-      .items.filter((i) => i.source && (i.status === "ready" || i.status === "failed") && (!rowId || i.id === rowId))
+      .items.filter((i) => i.source && !i.replaces && (i.status === "ready" || i.status === "failed") && (!rowId || i.id === rowId))
       .map((i) => ({ id: i.id, title: i.values.title, fileName: i.path.split(/[\\/]/).pop() }));
     if (rows.length === 0) throw new Error("Add the files first, then paste their details.");
     // A row's own paste takes the song matching its title, else the first one.

@@ -56,6 +56,7 @@ graph TB
 | Content hashing (BLAKE3) | ✅ | ✅ | ✅ | The track's identity everywhere: Rust [scan/hash.rs](../apps/desktop/src-tauri/src/scan/hash.rs), `hash-wasm` on the web, `Blake3` on Android. Re-uploading a known song attaches to its row. |
 | Edit details and covers online | ✅ | ✅ | ✅ | `track.edit` op, field-level last-writer-wins, pinned in SQL, TypeScript and Kotlin by [track-edit.golden.json](../docs/fixtures/track-edit.golden.json). True parity. |
 | Delete from vault | ✅ | ✅ | ✅ | Track menu and multi-select, behind a confirmation; every device drops its copy when the tombstone arrives. |
+| Replace audio file | ✅ | ⬜ | ✅ | Song menu; keeps the row id and history. Android drops its copy of the old file but can't start a swap yet. |
 | Library projection | ✅ | ✅ | ✅ | Desktop [vaultMerge.ts](../apps/desktop/src/lib/vaultMerge.ts) · web [trackMap.ts](../apps/web/src/lib/trackMap.ts) · Android [VaultMerge.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/VaultMerge.kt). Three small implementations of one rule (rows with audio, queued edits laid over); not fixture-pinned. |
 | Browse (albums/artists/genre/year/language) | ✅ | ✅ | ✅ | Shared: [core/albums.ts](../packages/core/src/albums.ts), [core/smartPlaylists.ts:85-104](../packages/core/src/smartPlaylists.ts) + Kotlin ports. True parity. |
 | Search & sort | ✅ | ✅ | ✅ | Per-client store logic (`search`, `sortKey`: title/artist/album). |

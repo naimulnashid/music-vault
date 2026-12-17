@@ -67,14 +67,18 @@ async function referenced(client: SupabaseClient, column: "storage_key", keys: s
   return found;
 }
 
+const TRACK_COLUMNS = "id, content_hash, file_size, storage_key, deleted_at";
+
 function userDb(client: SupabaseClient): UserDb {
   return {
     async getTrack(id) {
-      const { data, error } = await client
-        .from("tracks")
-        .select("id, content_hash, file_size")
-        .eq("id", id)
-        .maybeSingle();
+      const { data, error } = await client.from("tracks").select(TRACK_COLUMNS).eq("id", id).maybeSingle();
+      if (error) throw error;
+      return data as TrackRow | null;
+    },
+    async trackByHash(contentHash) {
+      // RLS keeps this to the caller's rows; the unique index allows one per hash.
+      const { data, error } = await client.from("tracks").select(TRACK_COLUMNS).eq("content_hash", contentHash).maybeSingle();
       if (error) throw error;
       return data as TrackRow | null;
     },
@@ -124,6 +128,27 @@ Deno.serve(
           .update({ storage_key: storageKey, uploaded_at: new Date().toISOString(), deleted_at: null })
           .eq("id", trackId);
         if (error) throw error;
+      },
+      async replaceAudio(userId, trackId, previousHash, audio) {
+        // A deleted track holding the new file gives up its hash: one row per
+        // hash, and the live song is the one the file now belongs to.
+        const freed = await admin
+          .from("tracks")
+          .update({ content_hash: null })
+          .eq("user_id", userId)
+          .eq("content_hash", audio.content_hash)
+          .not("deleted_at", "is", null);
+        if (freed.error) throw freed.error;
+        const { data, error } = await admin
+          .from("tracks")
+          .update({ ...audio, uploaded_at: new Date().toISOString() })
+          .eq("id", trackId)
+          .eq("user_id", userId)
+          .eq("content_hash", previousHash)
+          .is("deleted_at", null)
+          .select("id");
+        if (error) throw error;
+        return (data ?? []).length === 1;
       },
     },
   }),

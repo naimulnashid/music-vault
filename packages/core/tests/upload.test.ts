@@ -10,8 +10,11 @@ import {
   COVER_ASPECT,
   coverEdge,
   coverOutputSize,
+  describeAudioFormat,
   draftFromSource,
   newTrackRow,
+  replacementProblem,
+  replaceTrackAudio,
   type PreparedCover,
   squareCrop,
   type UploadDeps,
@@ -182,6 +185,12 @@ function harness(opts: { target?: string | null; existing?: TrackRow | null } = 
       return { trackId, storageKey: `users/${USER}/audio/${HASH}.${ext}`, size: 1234 };
     },
     remove: async () => {},
+    signPutReplacement: async () => {
+      throw new Error("not used");
+    },
+    replace: async () => {
+      throw new Error("not used");
+    },
     resolveUploadTarget: async (hash) => {
       log.push(`resolve ${hash === HASH}`);
       return opts.target ?? null;
@@ -292,5 +301,52 @@ describe("uploadTrack", () => {
     const result = await uploadTrack(retry.deps, draftFromSource(source()));
     expect(result).toMatchObject({ status: "linked", trackId: "new-track" });
     expect(retry.inserted).toEqual([]);
+  });
+});
+
+describe("replace audio", () => {
+  const stored = { content_hash: "a".repeat(64), storage_key: "users/x/audio/a.opus", deleted_at: null };
+
+  it("says why a file can't replace a song's audio", () => {
+    expect(replacementProblem(stored, source())).toBeNull();
+    expect(replacementProblem({ ...stored, content_hash: HASH }, source())).toMatch(/already has/);
+    expect(replacementProblem({ ...stored, deleted_at: "2026-01-01" }, source())).toMatch(/in your vault/);
+    expect(replacementProblem({ ...stored, storage_key: null }, source())).toMatch(/in your vault/);
+    expect(replacementProblem(stored, source({ ext: "exe" }))).toMatch(/aren't supported/);
+  });
+
+  it("signs under the new hash, sends the bytes, then swaps the file on the same song", async () => {
+    const log: string[] = [];
+    const vault = {
+      signPutReplacement: async (id: string, hash: string, ext: string, size: number) => {
+        log.push(`sign ${id} ${hash === HASH} ${ext} ${size}`);
+        return { key: "k", url: "put-url", expiresIn: 900 };
+      },
+      replace: async (req: Parameters<VaultApi["replace"]>[0]) => {
+        log.push(`replace ${req.trackId} ${req.fileName} ${req.technical.codec}`);
+        return { trackId: req.trackId, storageKey: "k", size: req.fileSize, previousHash: "a".repeat(64) };
+      },
+    } as unknown as VaultApi;
+    const result = await replaceTrackAudio(
+      { vault, putAudio: async (url) => void log.push(`put ${url}`), onStage: (s) => log.push(s) },
+      "track-1",
+      source(),
+    );
+    expect(log).toEqual([
+      "uploading",
+      "sign track-1 true flac 1234",
+      "put put-url",
+      "committing",
+      "replace track-1 01 - Some Song.flac FLAC",
+      "done",
+    ]);
+    expect(result.trackId).toBe("track-1");
+    expect(result.previousHash).toBe("a".repeat(64));
+  });
+
+  it("describes a file's format briefly", () => {
+    expect(describeAudioFormat({ codec: "FLAC", bit_depth: 24, sample_rate: 96000 })).toBe("FLAC · 24-bit · 96 kHz");
+    expect(describeAudioFormat({ codec: "Opus", sample_rate: 48000 })).toBe("Opus · 48 kHz");
+    expect(describeAudioFormat({ codec: null, sample_rate: 44100 }, "mp3")).toBe("MP3 · 44.1 kHz");
   });
 });
