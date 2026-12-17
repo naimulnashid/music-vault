@@ -83,11 +83,38 @@ data class UploadItem(
     val cover: PreparedCover? = null,
     /** The online track this file matches (a re-upload keeps its history). */
     val existingTitle: String? = null,
+    /** "Replace audio file": this file becomes the audio of a song already in the vault. */
+    val replaces: Replaces? = null,
     val stage: String? = null,
     val sent: Long = 0,
     val total: Long = 0,
     val outcome: String? = null,
 )
+
+/**
+ * The song a file replaces the audio of. It keeps its id, details and history;
+ * [from] and [to] describe the formats ("Opus · 48 kHz").
+ */
+data class Replaces(val trackId: String, val title: String, val oldHash: String, val from: String, val to: String? = null)
+
+/** "FLAC · 16-bit · 44.1 kHz" or "Opus · 48 kHz": a file's format in a few words (core describeAudioFormat). */
+internal fun describeAudioFormat(codec: String?, bitDepth: Int?, sampleRate: Int?, ext: String? = null): String {
+    val parts = mutableListOf(codec?.takeIf { it.isNotBlank() } ?: ext?.uppercase() ?: "Audio")
+    if (bitDepth != null && bitDepth > 0) parts += "$bitDepth-bit"
+    if (sampleRate != null && sampleRate > 0) {
+        val khz = Math.round(sampleRate / 100.0) / 10.0
+        parts += (if (khz % 1.0 == 0.0) khz.toLong().toString() else khz.toString()) + " kHz"
+    }
+    return parts.joinToString(" · ")
+}
+
+/** Why a picked file can't replace the song's audio, or null when it can (core replacementProblem). */
+internal fun replacementProblem(oldHash: String, storageKey: String?, newHash: String, takenByLiveSong: Boolean): String? = when {
+    storageKey == null -> "Only a song in your vault can have its audio replaced."
+    newHash == oldHash -> "This is the file the song already has."
+    takenByLiveSong -> "This file is already another song in your vault."
+    else -> null
+}
 
 /** Batch cover choice: keep each file's own, one cover for all, or none. */
 sealed interface SharedCover {
@@ -141,7 +168,7 @@ class UploadManager @Inject constructor(
     fun pasteDetails(text: String, rowId: String? = null): String {
         val (songs, ignored) = UploadJson.parse(text)
         val rows = _items.value
-            .filter { it.source != null && (it.status == UploadStatus.READY || it.status == UploadStatus.FAILED) && (rowId == null || it.id == rowId) }
+            .filter { it.source != null && it.replaces == null && (it.status == UploadStatus.READY || it.status == UploadStatus.FAILED) && (rowId == null || it.id == rowId) }
             .map { UploadJson.Row(it.id, it.values["title"], it.name) }
         if (rows.isEmpty()) throw UploadJson.Invalid("Add the files first, then paste their details.")
         // A row's own paste takes the song matching its title, else the first one.
@@ -214,6 +241,44 @@ class UploadManager @Inject constructor(
                 }
             }
         }
+    }
+
+    /**
+     * "Replace audio file": adds [uri] as the new file of the song [trackId]
+     * (its Supabase id). Upload then swaps the song's audio and keeps the song.
+     */
+    fun addReplacement(trackId: String, title: String, oldHash: String, storageKey: String?, uri: Uri) {
+        val id = UUID.randomUUID().toString()
+        val replaces = Replaces(trackId, title, oldHash, from = "")
+        _items.update { it + UploadItem(id, displayName(uri), UploadStatus.PREPARING, replaces = replaces) }
+        _lastUploaded.value = 0
+        scope.launch {
+            try {
+                val source = withContext(Dispatchers.IO) { prepare(uri, displayName(uri)) }
+                val rows = runCatching { findExisting(listOf(source)) }.getOrDefault(emptyMap())
+                val holder = rows[source.contentHash]
+                val old = runCatching { fetchRow(trackId) }.getOrNull()
+                val problem = replacementProblem(oldHash, storageKey, source.contentHash, holder != null && holder.deletedAt == null && holder.id != trackId)
+                patch(id) {
+                    it.copy(
+                        status = if (problem == null) UploadStatus.READY else UploadStatus.INVALID,
+                        error = problem,
+                        source = source,
+                        values = mapOf("title" to title),
+                        replaces = replaces.copy(
+                            from = describeAudioFormat(old?.codec, old?.bitDepth, old?.sampleRate),
+                            to = describeAudioFormat(source.technical.codec, source.technical.bitDepth, source.technical.sampleRate, source.ext),
+                        ),
+                    )
+                }
+            } catch (e: Exception) {
+                patch(id) { it.copy(status = UploadStatus.INVALID, error = e.message ?: "Couldn't read this file") }
+            }
+        }
+    }
+
+    private suspend fun fetchRow(trackId: String): TrackRow? = withContext(Dispatchers.IO) {
+        CloudClient.client?.from("tracks")?.select { filter { eq("id", trackId) } }?.decodeSingleOrNull<TrackRow>()
     }
 
     private fun displayName(uri: Uri): String = runCatching {
@@ -396,12 +461,29 @@ class UploadManager @Inject constructor(
         val source = item.source ?: return
         patch(id) { it.copy(status = UploadStatus.UPLOADING, error = null, sent = 0, total = source.fileSize) }
         try {
-            val outcome = upload(item, source, userId)
+            val outcome = item.replaces?.let { replace(item, source, it) } ?: upload(item, source, userId)
             patch(id) { it.copy(status = UploadStatus.DONE, stage = null, outcome = outcome) }
         } catch (e: Exception) {
             Timber.w(e, "upload failed: %s", item.name)
             patch(id) { it.copy(status = UploadStatus.FAILED, stage = null, error = e.message ?: "Upload failed") }
         }
+    }
+
+    /**
+     * "Replace audio file": sign the new file under its own hash, PUT it, then
+     * swap. The song keeps its id; the next pull drops this phone's copy of the
+     * old file (SyncManager compares hashes). Safe to retry.
+     */
+    private suspend fun replace(item: UploadItem, source: PreparedSource, target: Replaces): String {
+        patch(item.id) { it.copy(stage = "Uploading…") }
+        val put = vaultApi.signPutReplacement(target.trackId, source.contentHash, source.ext, source.fileSize)
+        vaultApi.putFile(put.url, source.file, VaultApi.audioMime(source.ext)) { sent, total ->
+            patch(item.id) { it.copy(sent = sent, total = total) }
+        }
+        patch(item.id) { it.copy(stage = "Finishing…") }
+        vaultApi.replace(target.trackId, source)
+        runCatching { source.file.delete() }
+        return "Audio replaced — history kept"
     }
 
     /** resolve → cover → row → PUT → commit; safe to retry after any failure. Returns the outcome text. */

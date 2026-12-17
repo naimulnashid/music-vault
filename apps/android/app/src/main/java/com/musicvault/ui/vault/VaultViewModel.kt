@@ -52,6 +52,13 @@ class VaultViewModel @Inject constructor(
     val lastUploaded: StateFlow<Int> = uploads.lastUploaded
 
     fun addUris(uris: List<Uri>) = uploads.addUris(uris)
+
+    /** "Replace audio file": [uri] becomes the new file of [track], which keeps its id and history. */
+    fun replaceAudio(track: com.musicvault.domain.model.Track, uri: Uri) {
+        val remoteId = track.remoteId ?: return
+        val hash = track.contentHash ?: return
+        uploads.addReplacement(remoteId, track.title, hash, track.storageKey, uri)
+    }
     fun setValue(id: String, field: String, value: String) = uploads.setValue(id, field, value)
     fun setItemCover(id: String, cover: PreparedCover?) = uploads.setItemCover(id, cover)
     fun setShared(field: String, value: String) = uploads.setShared(field, value)

@@ -229,6 +229,17 @@ fun AppRoot() {
         navController.navigate(route) { launchSingleTop = true }
     }
 
+    // "Replace audio file": the picked file opens on the upload screen as that song's new audio.
+    var replacing by remember { mutableStateOf<com.musicvault.domain.model.Track?>(null) }
+    val replacePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val track = replacing
+        replacing = null
+        if (uri != null && track != null) {
+            vaultViewModel.replaceAudio(track, uri)
+            open(Routes.UPLOAD)
+        }
+    }
+
     val trackActions = TrackActions(
         playNext = { playerViewModel.playNext(listOf(it)) },
         addToQueue = { playerViewModel.addToQueue(listOf(it)) },
@@ -242,6 +253,7 @@ fun AppRoot() {
         openArtist = { open(Routes.artist(it)) },
         edit = if (signedIn) vaultViewModel::openEditor else null,
         deleteFromVault = if (signedIn) { ids -> deleteIds = ids } else null,
+        replaceAudio = if (signedIn) { track -> replacing = track; replacePicker.launch(arrayOf("audio/*")) } else null,
         pinnedIds = pinnedIds,
         downloads = downloadProgress,
     )

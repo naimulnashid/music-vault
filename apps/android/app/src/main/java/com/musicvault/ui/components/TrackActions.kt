@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -76,6 +77,8 @@ class TrackActions(
     val openArtist: (artist: String) -> Unit,
     val edit: ((trackIds: List<String>) -> Unit)?,
     val deleteFromVault: ((trackIds: List<String>) -> Unit)?,
+    /** "Replace audio file": pick a better file for a song in the vault; it keeps its history. */
+    val replaceAudio: ((Track) -> Unit)?,
     val pinnedIds: Set<String>,
     /** In-flight downloads: track id → progress (null = size unknown yet). */
     val downloads: Map<String, Float?>,
@@ -198,6 +201,9 @@ fun TrackActionsSheet(
             actions.edit?.let { edit ->
                 val ids = editIds?.takeIf { it.isNotEmpty() } ?: listOf(track.id)
                 SheetItem(Icons.Rounded.Edit, if (ids.size > 1) "Edit ${ids.size} songs" else "Edit details") { close { edit(ids) } }
+            }
+            actions.replaceAudio?.takeIf { track.storageKey != null && track.remoteId != null && track.contentHash != null }?.let { replace ->
+                SheetItem(Icons.Rounded.SwapHoriz, "Replace audio file…") { close { replace(track) } }
             }
             if (onRemoveFromPlaylist != null) {
                 SheetItem(Icons.Rounded.RemoveCircleOutline, "Remove from playlist") { close(onRemoveFromPlaylist) }

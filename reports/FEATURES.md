@@ -51,7 +51,7 @@ favorites, playlist entries and play history; the row becomes a tombstone that e
 pulls, and each device drops its downloaded copy.
 
 ### Replace audio file
-**Status** ✅ Windows and web; ⬜ Android. Song menu → "Replace audio file…".
+**Status** ✅ All three platforms. Song menu → "Replace audio file…".
 **What** — swaps the song's file for another (a lossless copy for a lossy one) and keeps the song:
 same row id, details, cover, favorites, playlist entries and play history. Every app drops its
 copy of the old file once the swap reaches it. See [VAULT.md](VAULT.md#replacing-a-songs-audio).
@@ -219,7 +219,7 @@ Full treatment in [VAULT.md](VAULT.md); summary only here.
 | Upload (manual, reviewed) | ✅ | [UploadDialog.tsx](../apps/desktop/src/components/UploadDialog.tsx), [vault/prepare.rs](../apps/desktop/src-tauri/src/vault/prepare.rs) | [UploadManager.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/UploadManager.kt), share intake | [uploadPrepare.ts](../apps/web/src/lib/uploadPrepare.ts) |
 | Edit details / covers | ✅ | `TrackEditor.tsx` | `TrackEditor.kt` | `TrackEditor.tsx` |
 | Delete from vault | ✅ | [vaultActions.ts](../apps/desktop/src/lib/vaultActions.ts) | `LibraryRepository.deleteFromVault` | [vaultActions.ts](../apps/web/src/lib/vaultActions.ts) |
-| Replace audio file | Windows, web | [uploadStore.ts](../apps/desktop/src/store/uploadStore.ts) `replaceAudio` | ⬜ (drops the old file's copy) | [uploadStore.ts](../apps/web/src/store/uploadStore.ts) `replaceAudio` |
+| Replace audio file | ✅ | [uploadStore.ts](../apps/desktop/src/store/uploadStore.ts) `replaceAudio` | [UploadManager.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/UploadManager.kt) `addReplacement` | [uploadStore.ts](../apps/web/src/store/uploadStore.ts) `replaceAudio` |
 | Signed URLs | ✅ | [lib/vault.ts](../apps/desktop/src/lib/vault.ts) (core client) | [VaultApi.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/VaultApi.kt) | [lib/vault.ts](../apps/web/src/lib/vault.ts) (core client) |
 | Verified download | ✅ | [vault/transfer.rs](../apps/desktop/src-tauri/src/vault/transfer.rs) | pinned: [DownloadRepository.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/DownloadRepository.kt) | [audioCache.ts](../apps/web/src/lib/audioCache.ts) |
 | Covers by key | ✅ | `fetchVaultArt` | [VaultArtwork.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/VaultArtwork.kt) | [artwork.ts](../apps/web/src/lib/artwork.ts) |

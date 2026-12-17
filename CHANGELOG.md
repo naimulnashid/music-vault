@@ -19,12 +19,12 @@
 ## [Unreleased]
 
 ### Added
-- Windows and web: **Replace audio file…** in the song menu swaps a song's file for a better one
+- Every app: **Replace audio file…** in the song menu swaps a song's file for a better one
   (a FLAC for an Opus, say) and keeps the song itself: the same id, details, cover, favorites,
   playlist entries and play history. The new file shows in the Upload window with both formats
-  and its progress; the old file is deleted from the vault. The vault function's new `replace`
-  action does the swap; no database migration. Android doesn't offer it yet, but every app now
-  drops its downloaded copy of a song's old file once the swap reaches it.
+  and its progress (on Android, the upload screen); the old file is deleted from the vault. The
+  vault function's new `replace` action does the swap; no database migration. Every app drops
+  its downloaded copy of a song's old file once the swap reaches it.
 
 ### Fixed
 - Windows: Backup Music Vault left a song's old file in `Music` when its audio changed to another

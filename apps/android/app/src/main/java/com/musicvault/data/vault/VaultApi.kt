@@ -158,6 +158,43 @@ class VaultApi @Inject constructor() {
         },
     ).getValue("storageKey").jsonPrimitive.content
 
+    /** A PUT URL for a new file of a song in the vault, named by the new file's hash ("Replace audio file"). */
+    suspend fun signPutReplacement(trackId: String, contentHash: String, ext: String, size: Long): SignedPut = invoke(
+        buildJsonObject {
+            put("action", "sign-put")
+            put("kind", "audio")
+            put("trackId", trackId)
+            put("ext", ext)
+            put("replacementHash", contentHash)
+            put("size", size)
+        },
+    ).let { SignedPut(it.getValue("key").jsonPrimitive.content, it.getValue("url").jsonPrimitive.content) }
+
+    /**
+     * After that PUT: points the song at the new file and deletes the old one.
+     * The song keeps its id, so its details and history stay. Returns the old hash.
+     */
+    suspend fun replace(trackId: String, source: PreparedSource): String = invoke(
+        buildJsonObject {
+            put("action", "replace")
+            put("trackId", trackId)
+            put("contentHash", source.contentHash)
+            put("ext", source.ext)
+            put("fileName", source.fileName)
+            put("fileSize", source.fileSize)
+            put(
+                "technical",
+                buildJsonObject {
+                    put("duration", source.technical.durationSec)
+                    put("codec", source.technical.codec)
+                    put("sample_rate", source.technical.sampleRate)
+                    put("bit_depth", source.technical.bitDepth)
+                    put("channels", source.technical.channels)
+                },
+            )
+        },
+    ).getValue("previousHash").jsonPrimitive.content
+
     /** "Delete from vault": tombstones the track and removes its objects. */
     suspend fun remove(trackId: String) {
         invoke(

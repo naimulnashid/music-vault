@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -78,7 +79,8 @@ fun UploadScreen(viewModel: VaultViewModel) {
     }
     val uploadable = items.count { it.status == UploadStatus.READY || it.status == UploadStatus.FAILED }
     val done = items.count { it.status == UploadStatus.DONE }
-    val withSource = items.count { it.source != null }
+    // A replacement row has no details to fill: it isn't counted for batch fields or Paste details.
+    val withSource = items.count { it.source != null && it.replaces == null }
 
     // imePadding: edge-to-edge leaves the keyboard over the content, so the list
     // shrinks above it and a focused field scrolls into view.
@@ -237,7 +239,7 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
             .padding(10.dp),
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CoverControl(
+            if (item.replaces == null) CoverControl(
                 picked = coverForRow,
                 existingPath = null,
                 size = 56.dp,
@@ -255,7 +257,7 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    if (item.source != null && editable && !running) {
+                    if (item.source != null && item.replaces == null && editable && !running) {
                         IconButton(onClick = onPaste, modifier = Modifier.size(28.dp)) {
                             Icon(Icons.Rounded.ContentPaste, "Paste this song's details", tint = colors.textDim, modifier = Modifier.size(16.dp))
                         }
@@ -266,7 +268,10 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
                         }
                     }
                 }
-                if (item.source != null) {
+                item.replaces?.let {
+                    Text(it.title, color = colors.text, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (item.source != null && item.replaces == null) {
                     FieldInput("title", item.values, { f, v -> viewModel.setValue(item.id, f, v) })
                     FieldInput("artist", item.values, { f, v -> viewModel.setValue(item.id, f, v) })
                 }
@@ -281,7 +286,7 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
                 }
             }
         }
-        if (item.source != null) {
+        if (item.source != null && item.replaces == null) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
                 TrackForm.UPLOAD_FIELDS.filter { it != "title" && it != "artist" }.forEach { field ->
                     FieldInput(field, item.values, { f, v -> viewModel.setValue(item.id, f, v) })
@@ -377,7 +382,15 @@ private fun StatusLine(item: UploadItem) {
                 Icon(Icons.Rounded.CheckCircle, null, tint = colors.accent, modifier = Modifier.size(14.dp))
                 Text(item.outcome ?: "Uploaded", color = colors.accent, fontSize = 12.sp)
             }
-            UploadStatus.READY -> item.existingTitle?.let {
+            UploadStatus.READY -> if (item.replaces != null) {
+                Icon(Icons.Rounded.SwapHoriz, null, tint = colors.textDim, modifier = Modifier.size(14.dp))
+                Text(
+                    "Replaces the audio: ${item.replaces.from}" + (item.replaces.to?.let { " → $it" } ?: "") +
+                        ". Its details, cover, plays and playlists stay; the old file is deleted from your vault.",
+                    color = colors.textDim,
+                    fontSize = 12.sp,
+                )
+            } else item.existingTitle?.let {
                 Icon(Icons.Rounded.Link, null, tint = colors.textDim, modifier = Modifier.size(14.dp))
                 Text("Matches “$it” — its plays and playlists are kept", color = colors.textDim, fontSize = 12.sp)
             }

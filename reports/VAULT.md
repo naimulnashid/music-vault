@@ -149,10 +149,10 @@ cover key or JSON null for the default cover again
 
 ## Replacing a song's audio
 
-"Replace audio file…" in the song menu (Windows and web; not Android yet) picks one file, which
-appears in the Upload window as replacing that song, with both formats ("Opus · 48 kHz →
-FLAC · 16-bit · 44.1 kHz") and the upload's progress. Core's `replaceTrackAudio` runs
-`sign-put` → PUT → `replace`. The song keeps its row and so its id, details, cover, favorites,
+"Replace audio file…" in the song menu (every app) picks one file, which appears in the Upload
+window (Android: the upload screen) as replacing that song, with both formats ("Opus · 48 kHz →
+FLAC · 16-bit · 44.1 kHz") and the upload's progress. Core's `replaceTrackAudio` (Android:
+`UploadManager.addReplacement` and `replace`) runs `sign-put` → PUT → `replace`. The song keeps its row and so its id, details, cover, favorites,
 playlist entries and play history; its file, hash and technical facts change, and the old file
 is deleted from the vault.
 

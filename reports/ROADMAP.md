@@ -89,7 +89,6 @@ The largest coherent body of work. Every item is a gap in
 | **ReplayGain application** | Android, web | Medium | Values are stored on the track row; only application is missing |
 | **ReplayGain on Android uploads** | Android | Small | JAudioTagger has no ReplayGain FieldKey, so a phone upload carries none |
 | **Verify Android's streaming cache** | Android | Medium | Pinned downloads are BLAKE3-checked; Media3's streaming cache isn't |
-| **Replace a track's audio on Android** | Android | Small | Windows and web have "Replace audio file…" (2026-12-17); Android needs the menu entry and an `UploadManager` path to the vault's `replace` action |
 | **Playlist folders** | All | Medium | ⚠️ **Schema-ready, UI-less on every client**: Supabase has `is_folder`/`parent_id` and the sync snapshot carries them, but desktop's `playlists` table has no such columns. Half-built since Phase 1 |
 
 **Dependencies**: none — all build on shipped foundations.
