@@ -426,6 +426,8 @@ a.donut-legend-entry:focus-visible { outline: 2px solid var(--focus-ring); outli
 }
 .icon-btn:hover, .icon-btn[aria-expanded='true'] { background: var(--surface-hover); color: var(--text); }
 .icon-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The theme toggle: bordered, at a .btn's height, so it reads as a button beside "Sync now" (owner, 2026-12-17). */
+.icon-btn--bordered { width: 2.5rem; height: 2.5rem; border: 1px solid var(--border-strong); }
 
 /* Moon in dark, sun in light. CSS picks, so it is right before any script runs. */
 .theme-icon--sun { display: none; }

@@ -18,6 +18,11 @@
 
 ## [Unreleased]
 
+### Changed
+- Web and desktop: the theme is one bordered button beside the account avatar. A click switches
+  between dark and light, with no menu; the account menu no longer has an Appearance section.
+  On desktop, Light, Dark and System are in Settings, Appearance.
+
 ### Fixed
 - Windows: Opus songs play in the app's own engine. It had no Opus decoder, so an Opus song
   showed "unsupported format" and the queue skipped to the next song; libopus now decodes them.

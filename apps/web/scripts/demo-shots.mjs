@@ -44,17 +44,20 @@ async function capture(browser) {
       window.dispatchEvent(new PopStateEvent("popstate", { state: { mvIndex: 1 } }));
     }, path);
 
-  // The theme is a setting the app re-applies, so switch it the way a user does.
-  const setTheme = async (label) => {
-    await page.click('button[title="you@example.com"]');
-    await page.click(`button:has-text("${label}")`);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(400);
+  // The theme is a setting the app re-applies, so switch it the way a user does:
+  // the top bar button flips dark and light, so click it until the page shows the one wanted.
+  const setTheme = async (theme) => {
+    for (let i = 0; i < 2; i++) {
+      const shown = await page.evaluate(() => document.documentElement.getAttribute("data-theme"));
+      if (shown === theme) break;
+      await page.click('button[aria-label="Switch theme"]');
+      await page.waitForTimeout(400);
+    }
   };
   const title = bar.locator("text=Saltwater Hours").first();
 
   for (const theme of ["dark", "light"]) {
-    await setTheme(theme === "dark" ? "Dark" : "Light");
+    await setTheme(theme);
     for (const shot of SHOTS) {
       await page.setViewportSize({ width: 1440, height: shot.height ?? 900 });
       await go(shot.path);

@@ -5,13 +5,14 @@ import { useUiStore } from "../store/uiStore";
 import { useUploadStore } from "../store/uploadStore";
 import { useAuthStore } from "../store/authStore";
 import { AccountMenu } from "./AccountMenu";
+import { ThemeToggle } from "./ThemeToggle";
 import { IconButton } from "./ui/Button";
 import { Logo } from "./Logo";
 import { ZoomIndicator } from "./ZoomIndicator";
 
 /**
  * Full-width bar above everything: menu + wordmark on the left, the one
- * search field in the middle, upload + account on the right.
+ * search field in the middle, upload, theme and account on the right.
  */
 export function TopBar() {
   const search = useLibraryStore((s) => s.search);
@@ -119,6 +120,7 @@ export function TopBar() {
             {uploading ? "Uploading…" : "Upload"}
           </button>
         )}
+        <ThemeToggle />
         <AccountMenu />
       </div>
     </header>

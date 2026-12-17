@@ -10,7 +10,7 @@ const MODES: { key: Mode; label: string; icon: typeof Sun }[] = [
   { key: "system", label: "System", icon: Monitor },
 ];
 
-/** Light / Dark / System segmented control. */
+/** Light / Dark / System, in Settings; the top bar button only flips dark and light. */
 export function ThemeSwitcher() {
   const theme = useSettingsStore((s) => s.theme);
   const followSystemTheme = useSettingsStore((s) => s.followSystemTheme);

@@ -9,11 +9,10 @@ import { installApp, useCanInstall } from "../lib/pwa";
 import { useAuthStore } from "../store/authStore";
 import { describeSyncStatus } from "@musicvault/core";
 import { useSyncStore } from "../store/syncStore";
-import { ThemeSwitcher } from "./ThemeSwitcher";
 import { NotificationToggle } from "./NotificationToggle";
 import { Button } from "./ui/Button";
 
-/** Top-bar avatar: account, sync state and app settings (theme, notifications). */
+/** Top-bar avatar: account, sync state and app settings (notifications). */
 export function AccountMenu() {
   const router = useRouter();
   const status = useAuthStore((s) => s.status);
@@ -99,8 +98,6 @@ export function AccountMenu() {
             )}
             {signedIn && <SyncRow />}
             <div className="border-t border-border py-2">
-              <SectionLabel>Appearance</SectionLabel>
-              <ThemeSwitcher />
               <SectionLabel>
                 <Bell className="w-3.5 h-3.5" /> Notifications
               </SectionLabel>

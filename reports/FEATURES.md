@@ -474,10 +474,12 @@ Android DataStore ([SettingsRepository.kt](../apps/android/app/src/main/java/com
 web IndexedDB `settings` store ([lib/db.ts:23-32](../apps/web/src/lib/db.ts)).
 
 ### Theming
-**Status** ⚠️ **Files** — `useTheme.ts` / `ThemeSwitcher.tsx` (desktop/web),
+**Status** ⚠️ **Files** — `useTheme.ts` / `ThemeToggle.tsx` (desktop/web), `ThemeSwitcher.tsx` (desktop Settings),
 [ui/theme/Theme.kt](../apps/android/app/src/main/java/com/musicvault/ui/theme/Theme.kt).
 `theme` is `dark | light`, with device-local follow-system on all three apps. Since 2026-12-16
-every client is on the Onyx design system: true black in dark (the player keeps a charcoal
+every client is on the Onyx design system. Since 2026-12-17 the web and desktop top bars have one
+bordered button beside the avatar that flips dark and light with no menu; follow-system is in
+desktop Settings, Appearance, and the web app no longer offers it. The design: true black in dark (the player keeps a charcoal
 ground), `#e6e6ea` in light, Onyx violet and the Geist typeface. The AMOLED switch is gone,
 since dark is pure black already. Since the 2026-10-13 redesign every client uses one accent; accent presets, the custom accent picker and Android's Material You colour
 are gone. The synced `accent` field stays in the `Settings` shape so older builds can still

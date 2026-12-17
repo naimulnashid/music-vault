@@ -4,12 +4,11 @@ import { AlertTriangle, CloudOff, LogIn, LogOut, RefreshCw, Settings, UserRound,
 import { useAuthStore } from "../store/authStore";
 import { describeSyncStatus } from "@musicvault/core";
 import { useSyncStore } from "../store/syncStore";
-import { ThemeSwitcher } from "./ThemeSwitcher";
 import { useUiStore } from "../store/uiStore";
 import { Dialog } from "./ui/Dialog";
 import { Button } from "./ui/Button";
 
-/** Top-bar avatar: account, sync state, theme and the way to Settings. */
+/** Top-bar avatar: account, sync state and the way to Settings. */
 export function AccountMenu() {
   const status = useAuthStore((s) => s.status);
   const session = useAuthStore((s) => s.session);
@@ -95,10 +94,6 @@ export function AccountMenu() {
               </div>
             )}
             {signedIn && <SyncRow />}
-            <div className="border-t border-border py-2">
-              <SectionLabel>Appearance</SectionLabel>
-              <ThemeSwitcher />
-            </div>
             <button
               onClick={() => {
                 setOpen(false);
@@ -124,14 +119,6 @@ export function AccountMenu() {
       </AnimatePresence>
 
       <AuthDialog open={dialogOpen} onClose={() => setDialogOpen(false)} />
-    </div>
-  );
-}
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex items-center gap-1.5 px-4 pt-2 pb-1.5 text-caption font-bold uppercase tracking-[0.08em] text-text-faint">
-      {children}
     </div>
   );
 }

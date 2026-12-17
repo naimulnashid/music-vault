@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
-import { Bell, DatabaseBackup, FolderOpen, Minus, Plus, RefreshCw, ZoomIn } from "lucide-react";
+import { Bell, DatabaseBackup, FolderOpen, Minus, Palette, Plus, RefreshCw, ZoomIn } from "lucide-react";
 import { useBackupStore, type BackupPhase } from "../store/backupStore";
 import { useAuthStore } from "../store/authStore";
 import { useZoomStore, zoomPercent, ZOOM_STEPS } from "../store/zoomStore";
 import { ViewHeader } from "./ViewHeader";
 import { NotificationToggle } from "./NotificationToggle";
+import { ThemeSwitcher } from "./ThemeSwitcher";
 import { Button, IconButton } from "./ui/Button";
 
 function Section({ icon: Icon, title, children }: { icon: typeof Bell; title: string; children: ReactNode }) {
@@ -135,6 +136,11 @@ export function SettingsView() {
       <ViewHeader title="Settings" />
       <div className="px-6 md:px-8 pb-10 space-y-6 max-w-4xl">
         <BackupSection />
+        <Section icon={Palette} title="Appearance">
+          <div className="-mx-4 max-w-md">
+            <ThemeSwitcher />
+          </div>
+        </Section>
         <Section icon={Bell} title="Notifications">
           <div className="-mx-4 max-w-md">
             <NotificationToggle />
