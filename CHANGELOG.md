@@ -18,6 +18,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- Windows: Opus songs play in the app's own engine. It had no Opus decoder, so an Opus song
+  showed "unsupported format" and the queue skipped to the next song; libopus now decodes them.
+
 ## [1.7.0] - 2026-12-17
 
 Swap a song for a better copy of itself: Replace audio file keeps the song, its details and its

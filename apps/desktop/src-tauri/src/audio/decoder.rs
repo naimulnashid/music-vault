@@ -1,9 +1,10 @@
 use std::fs::File;
 use std::io::BufReader;
 use std::path::Path;
+use std::sync::LazyLock;
 
 use symphonia::core::audio::SampleBuffer;
-use symphonia::core::codecs::{Decoder, DecoderOptions, CODEC_TYPE_NULL};
+use symphonia::core::codecs::{CodecRegistry, Decoder, DecoderOptions, CODEC_TYPE_NULL};
 use symphonia::core::formats::{FormatOptions, FormatReader, SeekMode, SeekTo};
 use symphonia::core::io::MediaSourceStream;
 use symphonia::core::meta::MetadataOptions;
@@ -128,7 +129,15 @@ fn drain_pending(
     take
 }
 
-// ---- Symphonia (mp3/flac/wav/ogg/m4a/aac/alac/…) -------------------------------
+// ---- Symphonia (mp3/flac/wav/ogg/opus/m4a/aac/alac/…) --------------------------
+
+/// Symphonia's default codecs plus Opus, which it lacks (YouTube downloads are Opus).
+static CODECS: LazyLock<CodecRegistry> = LazyLock::new(|| {
+    let mut registry = CodecRegistry::new();
+    symphonia::default::register_enabled_codecs(&mut registry);
+    registry.register_all::<symphonia_adapter_libopus::OpusDecoder>();
+    registry
+});
 
 /// `enable_gapless` trims mp3/aac encoder delay and padding so back-to-back
 /// tracks splice sample-accurately.
@@ -185,7 +194,7 @@ impl SymphoniaStream {
             _ => 0.0,
         };
 
-        let decoder = symphonia::default::get_codecs()
+        let decoder = CODECS
             .make(params, &DecoderOptions::default())
             .map_err(|e| AppError::UnsupportedFormat(format!("{path}: {e}")))?;
 
@@ -601,6 +610,29 @@ pub mod tests {
         // Seek back to 0.5s and confirm position tracking.
         dec.seek(0.5).expect("seek");
         assert!((dec.position_secs() - 0.5).abs() < 0.05);
+        out.clear();
+        assert!(dec.next_frames(&mut out, 1024).expect("decode after seek") > 0);
+    }
+
+    #[test]
+    fn decodes_opus() {
+        // A one-second 440 Hz stereo Opus made with ffmpeg's libopus.
+        let path = std::env::temp_dir().join("mv-test-sine.opus");
+        std::fs::write(&path, include_bytes!("testdata/sine-1s.opus")).expect("write test opus");
+        let mut dec = DecodedStream::open(path.to_str().unwrap()).expect("open opus");
+        assert_eq!(dec.sample_rate, 48_000);
+        let mut out = Vec::new();
+        let mut total = 0usize;
+        loop {
+            out.clear();
+            let got = dec.next_frames(&mut out, 4096).expect("decode opus");
+            if got == 0 {
+                break;
+            }
+            total += got;
+        }
+        assert!((total as i64 - 48_000).abs() < 2_000, "about 1s at 48 kHz, got {total} frames");
+        dec.seek(0.5).expect("seek opus");
         out.clear();
         assert!(dec.next_frames(&mut out, 1024).expect("decode after seek") > 0);
     }

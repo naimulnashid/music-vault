@@ -33,6 +33,8 @@ symphonia = { version = "0.5", default-features = false, features = [
   "aac",
   "alac",
 ] }
+# Symphonia 0.5 has no Opus decoder; this wraps libopus (built from source, needs CMake).
+symphonia-adapter-libopus = "0.2.9"
 cpal = "0.15"
 rubato = "0.16"
 rustfft = "6"
