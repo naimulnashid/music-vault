@@ -12,11 +12,16 @@
 > Releases since: `v1.0.0` and `v1.1.0`, both 2026-10-15, published as source on the public repo
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
-> published the same way; `v1.6.0`, 2026-12-16, published the same way.
+> published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.7.0] - 2026-12-17
+
+Swap a song for a better copy of itself: Replace audio file keeps the song, its details and its
+history, on every app. Versions: 1.7.0 everywhere; Android `versionCode 9`. No migration.
 
 ### Added
 - Every app: **Replace audio file…** in the song menu swaps a song's file for a better one
