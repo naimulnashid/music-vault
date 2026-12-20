@@ -105,6 +105,8 @@ On Android: an album and Downloads.
   Songs show as a list or as covers on Windows and the web. Give an artist a photo of their own.
 - Playlists with drag-and-drop ordering, favorites, and smart playlists: built-in ones (Recently
   Added, Most Played, Never Played…) and your own, built from rules.
+- Windows and web: export any song list to CSV with the columns you choose (details, plays, file
+  properties).
 
 **Playback**
 - Windows: a Rust audio engine with gapless playback and crossfade, a 10-band equalizer,

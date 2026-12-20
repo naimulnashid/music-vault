@@ -1,9 +1,10 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
-import { LayoutGrid, List, MoreVertical, Pause, Play } from "lucide-react";
+import { FileSpreadsheet, LayoutGrid, List, MoreVertical, Pause, Play } from "lucide-react";
 import type { Track } from "../types";
 import { usePlayerStore } from "../store/playerStore";
 import { useVirtualRows } from "../hooks/useVirtualRows";
 import { AlbumArt } from "./AlbumArt";
+import { ExportCsvDialog } from "./ExportCsvDialog";
 import { NowPlayingBars } from "./NowPlayingBars";
 import { TrackList } from "./TrackList";
 import { useTrackMenu } from "./TrackMenu";
@@ -190,25 +191,42 @@ const SongCard = memo(function SongCard({
 /**
  * A page's songs as a list or as covers, with the toggle in a bar above.
  * `toolbar` sits at the bar's start (sort chips, headings). The list keeps
- * every TrackList feature; covers are for browsing and playing.
+ * every TrackList feature; covers are for browsing and playing. The bar also
+ * exports the list, as shown and in its order, to CSV.
  */
 export function TrackCollection({
   page,
+  name,
   tracks,
   toolbar,
   ...listProps
 }: {
   page: string;
+  /** The list's name as the page shows it; names the exported file. */
+  name: string;
   tracks: Track[];
   toolbar?: ReactNode;
 } & Omit<Parameters<typeof TrackList>[0], "tracks">) {
   const [mode, setMode] = useViewMode(page);
+  const [exporting, setExporting] = useState(false);
   return (
     <>
       <div className="px-6 md:px-8 pb-3 flex items-center gap-3">
         <div className="min-w-0 flex-1">{toolbar}</div>
-        <ViewToggle mode={mode} onChange={setMode} />
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            onClick={() => setExporting(true)}
+            title="Export (CSV)"
+            aria-label="Export (CSV)"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+          </button>
+          <span className="w-px h-4 mx-1 bg-border-strong" />
+          <ViewToggle mode={mode} onChange={setMode} />
+        </div>
       </div>
+      <ExportCsvDialog open={exporting} onClose={() => setExporting(false)} tracks={tracks} listName={name} />
       {mode === "covers" ? <SongGrid tracks={tracks} /> : <TrackList tracks={tracks} {...listProps} />}
     </>
   );

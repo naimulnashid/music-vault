@@ -18,6 +18,13 @@
 
 ## [Unreleased]
 
+### Added
+- Web and Windows: Export (CSV) in the bar above every song list (Library, playlists, smart
+  playlists, albums by artist, genre and other groups, Downloads). It saves the list as shown, in
+  its order, with the columns you tick: song details, genre and other details, plays and last
+  played on this device, date added, and file properties. The columns you chose are remembered
+  on the device. The file opens in Excel with Bangla and other scripts intact.
+
 ### Changed
 - Web and desktop: the theme is one bordered button beside the account avatar. A click switches
   between dark and light, with no menu; the account menu no longer has an Appearance section.

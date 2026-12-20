@@ -4,6 +4,7 @@ export * from "./format";
 export * from "./albums";
 export * from "./artistPhotos";
 export * from "./collectionCovers";
+export * from "./csvExport";
 export * from "./playlists";
 export * from "./smartPlaylists";
 export * from "./smartRules";

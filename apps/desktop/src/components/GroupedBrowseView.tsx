@@ -64,7 +64,7 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
             </>
           }
         />
-        <TrackCollection page={`group.${smartKey}`} tracks={group.tracks} />
+        <TrackCollection page={`group.${smartKey}`} name={group.name} tracks={group.tracks} />
       </div>
     );
   }

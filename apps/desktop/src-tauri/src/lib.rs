@@ -193,6 +193,7 @@ pub fn run() {
             commands::vault::vault_mirror_remove,
             commands::vault::backup_write_text,
             commands::vault::backup_copy_art,
+            commands::vault::export_write_csv,
             commands::smtc_update,
             commands::smtc_playback,
             commands::window::mini_toggle,

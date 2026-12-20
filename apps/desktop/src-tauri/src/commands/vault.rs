@@ -199,6 +199,21 @@ pub async fn vault_mirror_remove(app: AppHandle, track_ids: Vec<String>) -> Resu
         .map_err(|e| e.to_string())?
 }
 
+/// Writes an "Export (CSV)" file where the user chose in the save dialog.
+/// Only absolute .csv paths: the dialog always gives one, and this keeps the
+/// command from writing anything else.
+#[tauri::command]
+pub async fn export_write_csv(path: String, contents: String) -> Result<(), String> {
+    let target = PathBuf::from(&path);
+    let is_csv = target.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("csv"));
+    if !target.is_absolute() || !is_csv {
+        return Err(format!("not a CSV path: {path}"));
+    }
+    tauri::async_runtime::spawn_blocking(move || std::fs::write(&target, contents).map_err(|e| e.to_string()))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
 /// Writes a database export or the backup info file into the backup folder.
 #[tauri::command]
 pub async fn backup_write_text(app: AppHandle, rel_path: String, contents: String) -> Result<(), String> {

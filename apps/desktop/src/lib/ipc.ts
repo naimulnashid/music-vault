@@ -197,6 +197,9 @@ export const backupWriteText = (relPath: string, contents: string) => invoke<voi
 /** Copies a cached cover into the backup folder; true when it copied. */
 export const backupCopyArt = (fileName: string, relPath: string) => invoke<boolean>("backup_copy_art", { fileName, relPath });
 
+/** Writes an exported CSV to the path the save dialog returned. */
+export const exportWriteCsv = (path: string, contents: string) => invoke<void>("export_write_csv", { path, contents });
+
 // ---- Sync engine storage commands -------------------------------------------
 
 export interface SyncOutboxRow {

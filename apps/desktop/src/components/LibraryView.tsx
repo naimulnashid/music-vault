@@ -41,6 +41,7 @@ export function LibraryView() {
       ) : (
         <TrackCollection
           page="library"
+          name="Library"
           tracks={tracks}
           toolbar={<Chips label="Sort by" options={SORTS} value={sortKey} onChange={setSortKey} />}
         />

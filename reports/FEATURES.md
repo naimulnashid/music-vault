@@ -79,6 +79,14 @@ against it.
 search + sort (`title`/`artist`/`album`) in each `libraryStore`
 ([web:14](../apps/web/src/store/libraryStore.ts)).
 
+### Export (CSV)
+**Status** ✅ desktop and web, ❌ Android. The icon in the bar above every song list opens a
+dialog of columns grouped as Song, Details, Listening and File; the file holds the list as shown,
+in its order. Columns, formatting (`h:mm:ss` lengths, `YYYY-MM-DD HH:mm` times, a UTF-8 BOM for
+Excel, formula-like text defused) and the file name live in
+[core/csvExport.ts](../packages/core/src/csvExport.ts). Plays and last played are this device's
+history. The chosen columns are kept in `localStorage` (`mv.export.fields`).
+
 ### Virtualized lists
 **Status** ✅ **Files** — `useVirtualRows` on desktop
 ([hooks/useVirtualRows.ts](../apps/desktop/src/hooks/useVirtualRows.ts)) and web

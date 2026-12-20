@@ -62,6 +62,10 @@ export default function HelpPage() {
             Details live online: edit them any time (one track or several at once) and the change
             reaches every device.
           </Li>
+          <Li>
+            Export (CSV), the sheet icon above any song list on desktop and web, saves that list as
+            a spreadsheet with the columns you tick. Plays and last played are this device&apos;s.
+          </Li>
         </ul>
 
         <H2>Playback</H2>

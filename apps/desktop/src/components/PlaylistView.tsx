@@ -168,10 +168,11 @@ export function PlaylistView() {
           </div>
         )
       ) : playlist.isSmart ? (
-        <TrackCollection page="playlist" tracks={playlistTracks} />
+        <TrackCollection page="playlist" name={playlist.name} tracks={playlistTracks} />
       ) : (
         <TrackCollection
           page="playlist"
+          name={playlist.name}
           tracks={playlistTracks}
           draggable
           onReorder={(reordered) =>
