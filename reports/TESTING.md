@@ -90,6 +90,7 @@ and the fixture. See [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md#changing-shared-log
 | [upload.test.ts](../packages/core/tests/upload.test.ts) | 13 | Upload drafts, batch fields, cover rules, `uploadTrack` (new, known, revived, already stored) |
 | [trackFields.test.ts](../packages/core/tests/trackFields.test.ts) | 14 | Track edits + **golden fixture** (`track-edit.golden.json`) |
 | [vault.test.ts](../packages/core/tests/vault.test.ts) | 10 | Vault client, `SignedUrlCache`, `deletedVaultHashes` |
+| [albums.test.ts](../packages/core/tests/albums.test.ts) | 5 | Album sort orders |
 | [lrc.test.ts](../packages/core/tests/lrc.test.ts) | 7 | LRC parsing |
 | [fractional.test.ts](../packages/core/tests/fractional.test.ts) | 6 | Fractional index keys |
 | [smartPlaylists.test.ts](../packages/core/tests/smartPlaylists.test.ts) | 6 | Built-in smart playlists |
@@ -184,6 +185,7 @@ The DB tests write to `std::env::temp_dir()` keyed by process id
 | [SessionRestoreTest.kt](../apps/android/app/src/test/java/com/musicvault/playback/SessionRestoreTest.kt) | 5 | Restoring the last queue only once the library has loaded |
 | [TabSelectionTest.kt](../apps/android/app/src/test/java/com/musicvault/ui/TabSelectionTest.kt) | 4 | Which bottom-bar tab a back stack belongs to |
 | [SmartPlaylistsTest.kt](../apps/android/app/src/test/java/com/musicvault/domain/SmartPlaylistsTest.kt) | 12 | Built-in smart playlists |
+| [AlbumSortTest.kt](../apps/android/app/src/test/java/com/musicvault/domain/AlbumSortTest.kt) | 1 | Album sort orders, on the same data as `albums.test.ts` |
 | [FractionalTest.kt](../apps/android/app/src/test/java/com/musicvault/data/sync/FractionalTest.kt) | 6 | Fractional keys (mirrors `fractional.test.ts`, same count) |
 | [StatsGoldenTest.kt](../apps/android/app/src/test/java/com/musicvault/domain/StatsGoldenTest.kt) | 5 | **Golden fixture** |
 | [LrcTest.kt](../apps/android/app/src/test/java/com/musicvault/domain/LrcTest.kt) | 5 | LRC parsing |

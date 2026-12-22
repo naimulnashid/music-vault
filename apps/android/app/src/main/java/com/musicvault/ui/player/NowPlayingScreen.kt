@@ -203,7 +203,6 @@ fun NowPlayingScreen(
                     Icon(Icons.Rounded.ExpandMore, "Close player", tint = colors.text, modifier = Modifier.size(30.dp))
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-                    Text("PLAYING FROM YOUR VAULT", color = colors.textDim, fontSize = 10.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
                     Text(
                         track.album.ifBlank { track.artist },
                         color = colors.text,

@@ -55,6 +55,7 @@ const COPIES = [
   ["reference/web/heatmapRules.ts", "heatmapRules.ts"],
   ["reference/web/Donut.tsx", "Donut.tsx"],
   ["reference/web/donutRules.ts", "donutRules.ts"],
+  ["reference/web/RangeMenu.tsx", "RangeMenu.tsx"],
   ["dist/android/OnyxTheme.kt", "../../../../apps/android/app/src/main/java/com/musicvault/ui/theme/OnyxTheme.kt"],
 ];
 const normalise = (s) =>

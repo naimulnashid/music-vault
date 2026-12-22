@@ -13,11 +13,29 @@
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
-> `v1.8.0`, 2026-12-22, published the same way.
+> `v1.8.0` and `v1.9.0`, both 2026-12-22, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.9.0] - 2026-12-22
+
+Sort albums, a shorter sidebar and cleaner page headers. Versions: 1.9.0 everywhere; Android
+`versionCode 11`. No migration.
+
+### Added
+- Every app: Albums has a Sort by dropdown: artist, album, year (newest first) or recently added.
+  The choice is remembered on the device.
+
+### Changed
+- Web and Windows: the sidebar splits By Artist, By Genre and the other groupings out of Smart
+  playlists into a Browse section, folded at first, so your playlists sit higher. Both sections
+  remember whether they are open, and Tab skips the items of a folded one.
+- Every app: a filter icon stands for smart playlists, where a sparkle did.
+- Every app: album, artist, playlist and group pages no longer have a small label above the title;
+  the word opens the line below it ("Album • 2023 • 6 songs").
+- Android: the full player's top line is the album alone, without "Playing from your vault".
 
 ## [1.8.0] - 2026-12-22
 

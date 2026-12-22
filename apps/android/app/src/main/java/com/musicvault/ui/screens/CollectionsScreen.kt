@@ -1,5 +1,6 @@
 package com.musicvault.ui.screens
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -23,7 +25,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Favorite
@@ -35,6 +38,8 @@ import androidx.compose.material.icons.rounded.LibraryAdd
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material.icons.rounded.Sell
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -48,11 +53,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.musicvault.domain.AlbumSort
 import com.musicvault.domain.Albums
 import com.musicvault.domain.SmartKey
 import com.musicvault.domain.SmartPlaylists
@@ -111,7 +118,9 @@ fun CollectionsScreen(
     val colors = LocalOnyx.current
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
     val tracks by libraryViewModel.tracks.collectAsStateWithLifecycle()
-    val albums = remember(tracks) { Albums.groupAlbums(tracks) }
+    val context = LocalContext.current
+    var albumSort by remember { mutableStateOf(loadAlbumSort(context)) }
+    val albums = remember(tracks, albumSort) { Albums.sortAlbums(Albums.groupAlbums(tracks), albumSort) }
     val byId = remember(tracks) { tracks.associateBy { it.id } }
     val history by libraryViewModel.history.collectAsStateWithLifecycle()
     val covers by libraryViewModel.collectionCoverPaths.collectAsStateWithLifecycle()
@@ -193,7 +202,16 @@ fun CollectionsScreen(
             }
         }
 
-        item(span = { GridItemSpan(maxLineSpan) }) { SectionTitle("Albums") }
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            SectionTitle("Albums") {
+                if (albums.size > 1) {
+                    AlbumSortMenu(albumSort) {
+                        albumSort = it
+                        saveAlbumSort(context, it)
+                    }
+                }
+            }
+        }
         if (albums.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Text("Albums appear here as you upload music.", color = colors.textDim, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 16.dp))
@@ -238,6 +256,49 @@ fun CollectionsScreen(
     }
 }
 
+private const val PREFS = "collections_ui"
+private const val SORT_KEY = "albumSort"
+
+private fun loadAlbumSort(context: Context): AlbumSort {
+    val saved = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(SORT_KEY, null)
+    return AlbumSort.entries.find { it.name == saved } ?: AlbumSort.ALBUM
+}
+
+private fun saveAlbumSort(context: Context, sort: AlbumSort) {
+    context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(SORT_KEY, sort.name).apply()
+}
+
+@Composable
+private fun AlbumSortMenu(sort: AlbumSort, onPick: (AlbumSort) -> Unit) {
+    val colors = LocalOnyx.current
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClickLabel = "Sort albums") { open = true }
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 8.dp),
+        ) {
+            Text("Sort by", color = colors.textDim, fontSize = 13.sp)
+            Text(sort.label, color = colors.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 6.dp))
+            Icon(Icons.Rounded.ArrowDropDown, null, tint = colors.textDim)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            AlbumSort.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(option.label) },
+                    onClick = {
+                        open = false
+                        onPick(option)
+                    },
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun PlaylistCard(playlist: Playlist, tracks: List<Track>, customCover: String?, onClick: () -> Unit) {
     val colors = LocalOnyx.current
@@ -263,7 +324,7 @@ private fun PlaylistCard(playlist: Playlist, tracks: List<Track>, customCover: S
                     ),
             ) {
                 Icon(
-                    if (playlist.isSmart) Icons.Rounded.AutoAwesome else Icons.AutoMirrored.Rounded.QueueMusic,
+                    if (playlist.isSmart) Icons.Rounded.FilterList else Icons.AutoMirrored.Rounded.QueueMusic,
                     null,
                     tint = if (playlist.isSmart) Color.White else colors.textDim,
                     modifier = Modifier.size(40.dp),

@@ -1,4 +1,4 @@
-import { ListMusic, Sparkles } from "lucide-react";
+import { ListFilter, ListMusic } from "lucide-react";
 import type { Track } from "../types";
 import { AlbumArt, artKeyOf } from "./AlbumArt";
 import { CustomCover } from "./CustomCover";
@@ -43,7 +43,7 @@ export function Mosaic({
           smart ? "bg-gradient-to-br from-accent to-fuchsia-600 text-white" : "bg-gradient-to-br from-border-strong to-surface-hover text-text-dim"
         }`}
       >
-        {smart ? <Sparkles className="w-1/3 h-1/3" strokeWidth={1.5} /> : <ListMusic className="w-1/3 h-1/3" strokeWidth={1.5} />}
+        {smart ? <ListFilter className="w-1/3 h-1/3" strokeWidth={1.5} /> : <ListMusic className="w-1/3 h-1/3" strokeWidth={1.5} />}
       </div>
     );
   }

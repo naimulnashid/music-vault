@@ -40,6 +40,35 @@ export function groupAlbums<T extends Track>(tracks: T[]): Album<T>[] {
   return [...map.values()].sort((a, b) => a.album.localeCompare(b.album));
 }
 
+export type AlbumSort = "artist" | "album" | "year" | "added";
+
+export const ALBUM_SORTS: { value: AlbumSort; label: string }[] = [
+  { value: "artist", label: "Artist" },
+  { value: "album", label: "Album" },
+  { value: "year", label: "Year" },
+  { value: "added", label: "Recently added" },
+];
+
+/**
+ * Names run A to Z, years and dates newest first. An album with no artist or
+ * year goes last, and ties keep the album order of groupAlbums.
+ */
+export function sortAlbums<T extends Track>(albums: Album<T>[], sort: AlbumSort): Album<T>[] {
+  const yearOf = (a: Album<T>) => a.tracks.find((t) => t.year)?.year ?? 0;
+  const addedOf = (a: Album<T>) => Math.max(...a.tracks.map((t) => t.addedAt));
+  const byName = [...albums].sort((a, b) => a.album.localeCompare(b.album));
+  switch (sort) {
+    case "artist":
+      return byName.sort((a, b) => Number(!a.artist) - Number(!b.artist) || a.artist.localeCompare(b.artist));
+    case "year":
+      return byName.sort((a, b) => yearOf(b) - yearOf(a));
+    case "added":
+      return byName.sort((a, b) => addedOf(b) - addedOf(a));
+    default:
+      return byName;
+  }
+}
+
 function albumArtistOf(tracks: Track[]): string {
   const tagged = tracks.find((t) => t.albumArtist?.trim())?.albumArtist?.trim();
   if (tagged) return tagged;

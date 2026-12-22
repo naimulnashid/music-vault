@@ -571,7 +571,10 @@ bottom navigation since the 2026-10-13 redesign; it replaced `VaultDrawer.kt`) o
 status with Sync now, appearance, sign out (Android adds Upload music; the web adds Help)
 ([AccountMenu.tsx](../apps/desktop/src/components/AccountMenu.tsx),
 [AccountMenu.kt](../apps/android/app/src/main/java/com/musicvault/ui/AccountMenu.kt)).
-**Sidebar** (desktop/web): collapses to an icon rail that also lists the playlists. A playlist
+**Sidebar** (desktop/web): Smart playlists (the five lists) and Browse (By Artist, Genre, Year,
+Language, Country, Vocals) are separate sections that fold; Browse starts folded, and each choice is
+remembered on the device. Android's Collections shows them in one row, which scrolls sideways. The
+sidebar collapses to an icon rail that also lists the playlists. A playlist
 with no cover shows the first letter of its name, plus a bracketed qualifier's initial
 ("Bangla (India)" reads B(I)); playlist pages and Android's Collections use a 2×2 mosaic of
 four song covers ([Mosaic.tsx](../apps/desktop/src/components/Mosaic.tsx),

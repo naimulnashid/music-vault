@@ -5,3 +5,4 @@ export * from './onyx/ActivityHeatmap';
 export * from './onyx/heatmapRules';
 export * from './onyx/Donut';
 export * from './onyx/donutRules';
+export { RangeMenu, type RangeOption } from './onyx/RangeMenu';

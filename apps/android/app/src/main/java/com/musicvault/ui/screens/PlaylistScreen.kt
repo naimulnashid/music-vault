@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
@@ -127,7 +127,7 @@ fun PlaylistScreen(
                     cover = if (playlistTracks.none { it.artworkPath != null }) {
                         { m ->
                             IconCover(
-                                if (playlist.isSmart) Icons.Rounded.AutoAwesome else Icons.AutoMirrored.Rounded.QueueMusic,
+                                if (playlist.isSmart) Icons.Rounded.FilterList else Icons.AutoMirrored.Rounded.QueueMusic,
                                 if (playlist.isSmart) listOf(Color(0xFF8B5CF6), Color(0xFFC026D3)) else listOf(colors.borderStrong, colors.textDim),
                                 m,
                             )
@@ -143,7 +143,7 @@ fun PlaylistScreen(
                             androidx.compose.material3.DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
                                 androidx.compose.material3.DropdownMenuItem(
                                     text = { Text(if (playlist.isSmart) "Edit rules" else "Make it a smart playlist") },
-                                    leadingIcon = { Icon(Icons.Rounded.AutoAwesome, null) },
+                                    leadingIcon = { Icon(Icons.Rounded.FilterList, null) },
                                     onClick = {
                                         moreOpen = false
                                         showRules = true

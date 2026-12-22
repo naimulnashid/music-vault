@@ -46,7 +46,7 @@ import com.musicvault.ui.theme.isDark
 
 /**
  * Header for a collection page (album, artist, playlist, smart list): a
- * colour wash from the artwork, the cover, kind label, title, meta line and
+ * colour wash from the artwork, the cover, title, a meta line that opens with the kind, and
  * Play / Shuffle / Download — the phone version of the desktop/web Hero.
  */
 @Composable
@@ -91,7 +91,6 @@ fun CollectionHeader(
         if (cover != null) cover(coverModifier) else AlbumArt(art, modifier = coverModifier, shape = coverShape)
 
         Spacer(Modifier.height(20.dp))
-        Text(kind.uppercase(), color = colors.textDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
         Text(
             title,
             color = colors.text,
@@ -101,7 +100,6 @@ fun CollectionHeader(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             lineHeight = 30.sp,
-            modifier = Modifier.padding(top = 4.dp),
         )
         if (subtitle != null) {
             Text(
@@ -116,9 +114,12 @@ fun CollectionHeader(
                     .then(if (onSubtitleClick != null) Modifier.clickable(onClick = onSubtitleClick) else Modifier),
             )
         }
-        if (meta != null) {
-            Text(meta, color = colors.textDim, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
-        }
+        Text(
+            listOfNotNull(kind, meta).joinToString(" • "),
+            color = colors.textDim,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(top = 4.dp),
+        )
 
         Spacer(Modifier.height(18.dp))
         Row(

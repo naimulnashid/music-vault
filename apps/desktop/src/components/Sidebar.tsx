@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
-import { BarChart3, ChevronDown, Disc3, Download, Library, Plus, Sparkles, X } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { BarChart3, ChevronDown, Disc3, Download, Library, ListFilterPlus, Plus, X } from "lucide-react";
 import { motion } from "motion/react";
 import { useLibraryStore } from "../store/libraryStore";
 import { useUiStore } from "../store/uiStore";
-import { SMART_PLAYLISTS, collectionKey, sortPlaylists } from "@musicvault/core";
+import { SMART_PLAYLISTS, collectionKey, sortPlaylists, type SmartDef } from "@musicvault/core";
 import { SMART_ICONS, type IconType } from "./smartIcons";
 import { CustomCover } from "./CustomCover";
 import { useCoverContextMenu } from "./CollectionCoverMenu";
@@ -33,7 +33,6 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
   const [creating, setCreating] = useState(false);
   const [smartDialog, setSmartDialog] = useState(false);
   const [name, setName] = useState("");
-  const [smartOpen, setSmartOpen] = useState(true);
 
   const cancelCreate = () => {
     setCreating(false);
@@ -60,6 +59,17 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
     },
     { label: "Downloads", icon: Download, active: mainView === "downloads", onClick: showDownloads },
   ];
+
+  const smartItem = (sp: SmartDef) => (
+    <NavItem
+      key={sp.key}
+      icon={SMART_ICONS[sp.key]}
+      label={sp.label}
+      active={mainView === "smart" && smartKey === sp.key}
+      onClick={() => showSmart(sp.key)}
+      compact
+    />
+  );
 
   if (collapsed) {
     return (
@@ -132,10 +142,11 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
           </button>
           <button
             onClick={() => setSmartDialog(true)}
-            title="New smart playlist (fills itself from rules)"
-            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-surface-hover hover:bg-border-strong text-accent transition-[background-color,transform] active:scale-95"
+            title="New smart playlist"
+            aria-label="New smart playlist"
+            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-surface-hover hover:bg-border-strong transition-[background-color,transform] active:scale-95"
           >
-            <Sparkles className="w-4 h-4" />
+            <ListFilterPlus className="w-4 h-4" />
           </button>
         </div>
 
@@ -183,31 +194,12 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
           </motion.form>
         )}
 
-        <button
-          onClick={() => setSmartOpen(!smartOpen)}
-          aria-expanded={smartOpen}
-          className="w-full mt-5 mb-1 px-3 flex items-center justify-between text-caption font-bold uppercase tracking-[0.08em] text-text-faint hover:text-text-dim transition-colors"
-        >
-          Smart playlists
-          <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${smartOpen ? "" : "-rotate-90"}`} />
-        </button>
-        <motion.nav
-          initial={false}
-          animate={{ height: smartOpen ? "auto" : 0, opacity: smartOpen ? 1 : 0 }}
-          transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          className="overflow-hidden space-y-0.5"
-        >
-          {SMART_PLAYLISTS.map((sp) => (
-            <NavItem
-              key={sp.key}
-              icon={SMART_ICONS[sp.key]}
-              label={sp.label}
-              active={mainView === "smart" && smartKey === sp.key}
-              onClick={() => showSmart(sp.key)}
-              compact
-            />
-          ))}
-        </motion.nav>
+        <Section title="Smart playlists" storageKey="mv.sidebar.smart" defaultOpen>
+          {SMART_PLAYLISTS.filter((sp) => sp.kind === "list").map(smartItem)}
+        </Section>
+        <Section title="Browse" storageKey="mv.sidebar.browse">
+          {SMART_PLAYLISTS.filter((sp) => sp.kind === "group").map(smartItem)}
+        </Section>
 
         {playlists.length > 0 && (
           <>
@@ -229,6 +221,58 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
       </div>
       <SmartPlaylistDialog open={smartDialog} onClose={() => setSmartDialog(false)} />
     </div>
+  );
+}
+
+/** A titled group that folds away; the choice is remembered on this device. */
+function Section({
+  title,
+  storageKey,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  storageKey: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      return saved === null ? defaultOpen : saved === "1";
+    } catch {
+      return defaultOpen;
+    }
+  });
+  const toggle = () => {
+    setOpen(!open);
+    try {
+      localStorage.setItem(storageKey, open ? "0" : "1");
+    } catch {
+      // storage unavailable: the choice just doesn't persist
+    }
+  };
+  return (
+    <>
+      <button
+        onClick={toggle}
+        aria-expanded={open}
+        className="w-full mt-5 mb-1 px-3 flex items-center justify-between text-caption font-bold uppercase tracking-[0.08em] text-text-faint hover:text-text-dim transition-colors"
+      >
+        {title}
+        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} />
+      </button>
+      {/* inert: a folded group's items are out of sight, so Tab must skip them too. */}
+      <motion.nav
+        initial={false}
+        animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+        className="overflow-hidden space-y-0.5"
+        inert={!open}
+      >
+        {children}
+      </motion.nav>
+    </>
   );
 }
 

@@ -11,6 +11,14 @@ data class Album(
     val tracks: List<Track>,
 )
 
+/** Names match ALBUM_SORTS in albums.ts. */
+enum class AlbumSort(val label: String) {
+    ARTIST("Artist"),
+    ALBUM("Album"),
+    YEAR("Year"),
+    ADDED("Recently added"),
+}
+
 object Albums {
     const val VARIOUS_ARTISTS = "Various Artists"
 
@@ -37,6 +45,22 @@ object Albums {
         return map.map { (key, groupTracks) ->
             Album(key = key, album = groupTracks[0].album.trim(), artist = albumArtistOf(groupTracks), tracks = groupTracks)
         }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.album })
+    }
+
+    /**
+     * Names run A to Z, years and dates newest first. An album with no artist
+     * or year goes last, and ties keep the album order of groupAlbums.
+     */
+    fun sortAlbums(albums: List<Album>, sort: AlbumSort): List<Album> {
+        val byName = albums.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.album })
+        return when (sort) {
+            AlbumSort.ALBUM -> byName
+            AlbumSort.ARTIST -> byName.sortedWith(
+                compareBy<Album> { it.artist.isEmpty() }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.artist },
+            )
+            AlbumSort.YEAR -> byName.sortedByDescending { album -> album.tracks.firstNotNullOfOrNull { it.year } ?: 0 }
+            AlbumSort.ADDED -> byName.sortedByDescending { album -> album.tracks.maxOf { it.addedAt } }
+        }
     }
 
     private fun albumArtistOf(tracks: List<Track>): String {

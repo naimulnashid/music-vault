@@ -171,6 +171,7 @@ fun AppRoot() {
                         ?.let { Routes.album(Albums.albumKey(it)) }
                     "statistics" -> Routes.STATS
                     "downloads" -> Routes.DOWNLOADS
+                    "collections" -> Routes.COLLECTIONS
                     else -> Routes.TRACKS
                 } ?: Routes.TRACKS
                 // The album shot shows it under Collections, where albums are browsed from.
