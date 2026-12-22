@@ -37,7 +37,7 @@ export function SimpleTrackView({ title, tracks, emptyMessage, action, smartKey 
         actions={
           tracks.length > 0 ? (
             <>
-              <PlayShuffleButtons tracks={tracks} />
+              <PlayShuffleButtons tracks={tracks} sortId={`smart:${smartKey}`} />
               <DownloadAllButton tracks={tracks} />
               {action}
             </>
@@ -47,7 +47,7 @@ export function SimpleTrackView({ title, tracks, emptyMessage, action, smartKey 
       {tracks.length === 0 ? (
         <p className="text-small text-text-dim px-8 py-10 text-center">{emptyMessage}</p>
       ) : (
-        <TrackCollection page={`smart.${smartKey}`} name={title} tracks={tracks} />
+        <TrackCollection page={`smart.${smartKey}`} name={title} tracks={tracks} sortId={`smart:${smartKey}`} />
       )}
     </div>
   );

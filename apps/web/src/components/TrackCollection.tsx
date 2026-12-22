@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
-import { FileSpreadsheet, LayoutGrid, List, MoreVertical, Pause, Play } from "lucide-react";
+import { FileSpreadsheet, LayoutGrid, List, ListRestart, MoreVertical, Pause, Play } from "lucide-react";
 import type { Track } from "../types";
 import { usePlayerStore } from "../store/playerStore";
 import { useVirtualRows } from "../hooks/useVirtualRows";
@@ -9,6 +9,8 @@ import { NowPlayingBars } from "./NowPlayingBars";
 import { TrackList } from "./TrackList";
 import { useTrackMenu } from "./TrackMenu";
 import { anchorFromElement, type MenuAnchor } from "./ui/Menu";
+import { Button } from "./ui/Button";
+import { LIBRARY_SORT_ID, OWN_ORDER, RangeMenu, TRACK_COLUMNS, useSortedTracks } from "@musicvault/ui";
 
 export type ViewMode = "list" | "covers";
 
@@ -190,7 +192,9 @@ const SongCard = memo(function SongCard({
 
 /**
  * A page's songs as a list or as covers, with the toggle in a bar above.
- * `toolbar` sits at the bar's start (sort chips, headings). The list keeps
+ * `toolbar` sits at the bar's start (a heading). The list sorts by its column
+ * headers and the covers by a menu, which share one sort; a list with an order
+ * of its own gets a button back to it. The list keeps
  * every TrackList feature; covers are for browsing and playing. The bar also
  * exports the list, as shown and in its order, to CSV.
  */
@@ -198,22 +202,52 @@ export function TrackCollection({
   page,
   name,
   tracks,
+  sortId,
+  orderLabel = "Original order",
   toolbar,
+  draggable,
   ...listProps
 }: {
   page: string;
   /** The list's name as the page shows it; names the exported file. */
   name: string;
   tracks: Track[];
+  /** Names this list's sort; the page's Play button uses the same one. */
+  sortId: string;
+  /** What the list's own order is called. */
+  orderLabel?: string;
   toolbar?: ReactNode;
-} & Omit<Parameters<typeof TrackList>[0], "tracks">) {
+} & Omit<Parameters<typeof TrackList>[0], "tracks" | "sort" | "onSort" | "numbers">) {
   const [mode, setMode] = useViewMode(page);
   const [exporting, setExporting] = useState(false);
+  const { sort, sorted, setSort } = useSortedTracks(tracks, sortId);
+  const ownOrder = sortId !== LIBRARY_SORT_ID;
   return (
     <>
       <div className="px-6 md:px-8 pb-3 flex items-center gap-3">
         <div className="min-w-0 flex-1">{toolbar}</div>
         <div className="flex items-center gap-1 shrink-0">
+          {mode === "covers" ? (
+            <label className="flex items-center gap-2 mr-2">
+              <span className="text-caption font-semibold text-text-faint">Sort by</span>
+              <RangeMenu
+                label="Sort songs by"
+                options={ownOrder ? [{ value: "order", label: orderLabel }, ...TRACK_COLUMNS] : TRACK_COLUMNS}
+                value={sort.key}
+                onChange={(value) => {
+                  const column = TRACK_COLUMNS.find((c) => c.value === value);
+                  setSort(column ? { key: column.value, dir: column.start } : OWN_ORDER);
+                }}
+              />
+            </label>
+          ) : (
+            ownOrder &&
+            sort.key !== "order" && (
+              <Button size="sm" variant="ghost" icon={<ListRestart className="w-4 h-4" />} onClick={() => setSort(OWN_ORDER)}>
+                {orderLabel}
+              </Button>
+            )
+          )}
           <button
             onClick={() => setExporting(true)}
             title="Export (CSV)"
@@ -226,8 +260,13 @@ export function TrackCollection({
           <ViewToggle mode={mode} onChange={setMode} />
         </div>
       </div>
-      <ExportCsvDialog open={exporting} onClose={() => setExporting(false)} tracks={tracks} listName={name} />
-      {mode === "covers" ? <SongGrid tracks={tracks} /> : <TrackList tracks={tracks} {...listProps} />}
+      <ExportCsvDialog open={exporting} onClose={() => setExporting(false)} tracks={sorted} listName={name} />
+      {mode === "covers" ? (
+        <SongGrid tracks={sorted} />
+      ) : (
+        // Dragging sets the list's own order, so only that order can be dragged.
+        <TrackList tracks={sorted} sort={sort} onSort={setSort} draggable={draggable && sort.key === "order"} {...listProps} />
+      )}
     </>
   );
 }

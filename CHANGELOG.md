@@ -13,11 +13,28 @@
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
-> `v1.8.0`, `v1.9.0` and `v1.10.0`, all 2026-12-22, published the same way.
+> `v1.8.0`, `v1.9.0`, `v1.10.0` and `v1.11.0`, all 2026-12-22, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.11.0] - 2026-12-22
+
+Song lists sort by their column headers on the web and Windows. Versions: 1.11.0 everywhere; Android
+`versionCode 13`, with no change to that app. No migration.
+
+### Added
+- Web and Windows: every song list has column headers that sort it: title, artist, album and length,
+  and the track number on an album. A second click turns the order around. The headers stay in view
+  while the list scrolls. Play and Export (CSV) follow the order shown.
+- Web and Windows: a sorted playlist or other list with an order of its own shows a button back to
+  it. A playlist can be rearranged by dragging only in its own order, and every list opens in its
+  own order after a restart.
+
+### Changed
+- Web and Windows: the headers replace the Library's sort chips. The cover view, which has no
+  headers, sorts from a dropdown.
 
 ## [1.10.0] - 2026-12-22
 

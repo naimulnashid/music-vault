@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Play, Shuffle } from "lucide-react";
 import { motion } from "motion/react";
+import { OWN_ORDER, sortTracks, useTrackSortStore } from "@musicvault/ui";
 import { usePlayerStore } from "../store/playerStore";
 import { useSettingsStore } from "../store/settingsStore";
 import type { Track } from "../types";
@@ -81,8 +82,8 @@ export function Hero({
   );
 }
 
-/** Play + Shuffle pills for a collection. */
-export function PlayShuffleButtons({ tracks }: { tracks: Track[] }) {
+/** Play + Shuffle pills for a collection. Play follows the list's column sort (`sortId`, as on its list). */
+export function PlayShuffleButtons({ tracks, sortId }: { tracks: Track[]; sortId: string }) {
   const playQueue = usePlayerStore((s) => s.playQueue);
   const setShuffle = useSettingsStore((s) => s.setShuffle);
   const disabled = tracks.length === 0;
@@ -94,7 +95,7 @@ export function PlayShuffleButtons({ tracks }: { tracks: Track[] }) {
         disabled={disabled}
         onClick={() => {
           setShuffle(false);
-          playQueue(tracks, 0);
+          playQueue(sortTracks(tracks, useTrackSortStore.getState().sorts[sortId] ?? OWN_ORDER), 0);
         }}
         icon={<Play className="w-4 h-4 fill-current" />}
       >

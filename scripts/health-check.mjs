@@ -41,7 +41,7 @@ if (behind) add("ACTION", `${behind} commit(s) on origin/${branch} not pulled`);
 if (upstream && !ahead && !behind) add("ok", `${branch} matches origin/${branch}`);
 
 // Onyx drift (rulebook E6). packages/ui/src/onyx holds verbatim copies; the
-// three components differ from Onyx only in their next/link and
+// components with links differ from Onyx only in their next/link and
 // next/navigation import line (see CLAUDE.md, "Onyx").
 const claude = read(path.join(root, "CLAUDE.md"));
 const recorded = /Onyx `([0-9a-f]{7,40})`/.exec(claude)?.[1];
@@ -56,6 +56,8 @@ const COPIES = [
   ["reference/web/Donut.tsx", "Donut.tsx"],
   ["reference/web/donutRules.ts", "donutRules.ts"],
   ["reference/web/RangeMenu.tsx", "RangeMenu.tsx"],
+  ["reference/web/SortHeader.tsx", "SortHeader.tsx"],
+  ["reference/web/tableRules.ts", "tableRules.ts"],
   ["dist/android/OnyxTheme.kt", "../../../../apps/android/app/src/main/java/com/musicvault/ui/theme/OnyxTheme.kt"],
 ];
 const normalise = (s) =>

@@ -4,7 +4,7 @@ import { SearchX } from "lucide-react";
 import { groupAlbums } from "@musicvault/core";
 import { useLibraryStore } from "../store/libraryStore";
 import { useUiStore } from "../store/uiStore";
-import { TrackList } from "./TrackList";
+import { SortedTrackList } from "./TrackList";
 import { ViewHeader } from "./ViewHeader";
 import { AlbumCard, CardGrid, cardMotion } from "./AlbumCard";
 import { ArtistAvatar } from "./ArtistAvatar";
@@ -81,7 +81,7 @@ export function SearchView() {
       {songs.length > 0 && (
         <section className="pb-6">
           <h2 className="px-6 md:px-8 text-h2 font-bold mb-2">Songs</h2>
-          <TrackList tracks={songs} />
+          <SortedTrackList tracks={songs} sortId="search" />
         </section>
       )}
     </div>

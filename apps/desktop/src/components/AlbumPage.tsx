@@ -4,7 +4,7 @@ import { useUiStore } from "../store/uiStore";
 import { DownloadAllButton } from "./DownloadAllButton";
 import { groupAlbums, formatDurationLong } from "@musicvault/core";
 import { AlbumArt } from "./AlbumArt";
-import { TrackList } from "./TrackList";
+import { SortedTrackList } from "./TrackList";
 import { Hero, PlayShuffleButtons } from "./ViewHeader";
 import { NotFound } from "./NotFound";
 
@@ -17,6 +17,7 @@ export function AlbumPage() {
 
   if (!album) return <NotFound what="Album" />;
 
+  const sortId = `album:${album.key}`;
   const totalDuration = album.tracks.reduce((sum, t) => sum + t.duration, 0);
   const year = album.tracks.find((t) => t.year)?.year;
 
@@ -41,12 +42,12 @@ export function AlbumPage() {
         }
         actions={
           <>
-            <PlayShuffleButtons tracks={album.tracks} />
+            <PlayShuffleButtons tracks={album.tracks} sortId={sortId} />
             <DownloadAllButton tracks={album.tracks} />
           </>
         }
       />
-      <TrackList tracks={album.tracks} numbered />
+      <SortedTrackList tracks={album.tracks} sortId={sortId} numbered />
     </div>
   );
 }

@@ -16,8 +16,6 @@ import { fetchVaultArt, vaultApi } from "../lib/vault";
 import { nowIso, refFromTrack, syncEnqueue } from "../lib/syncBus";
 import { useAuthStore } from "./authStore";
 
-export type SortKey = "title" | "artist" | "album";
-
 /**
  * Favorites and ratings, keyed by "hash:<blake3>". Persisted through the sync
  * shadow and hydrated by the sync store; the library overlays them.
@@ -43,7 +41,6 @@ interface LibraryState {
   cloudState: CloudUserState;
   playlists: Playlist[];
   search: string;
-  sortKey: SortKey;
   /** Loads the playlists from SQLite. */
   loadFromDb: () => Promise<void>;
   /** Called by the sync store with the shadowed track rows and queued edits. */
@@ -59,7 +56,6 @@ interface LibraryState {
   deleteFromVault: (trackIds: string[]) => Promise<void>;
   toggleFavorite: (id: string) => Promise<void>;
   setSearch: (search: string) => void;
-  setSortKey: (key: SortKey) => void;
   createPlaylist: (name: string) => Promise<string>;
   createSmartPlaylist: (name: string, rules?: SmartRules) => Promise<string>;
   updateSmartRules: (id: string, rules: SmartRules) => Promise<void>;
@@ -80,13 +76,14 @@ interface LibraryState {
   applyRemotePlaylistItems: (playlistId: string, trackIds: string[]) => Promise<void>;
 }
 
-function sortTracks(tracks: Track[], key: SortKey): Track[] {
-  return [...tracks].sort((a, b) => a[key].localeCompare(b[key]) || a.title.localeCompare(b.title));
+/** By artist, then title: the order every list starts from. Pages sort their own view (@musicvault/ui trackSort). */
+function sortByArtist(tracks: Track[]): Track[] {
+  return [...tracks].sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => {
   /** Recomputes the track list from the vault rows, edits, covers and user state. */
-  const merged = (state: Pick<LibraryState, "sortKey" | "cloudState" | "vaultRows" | "pendingEdits" | "vaultArt">) => {
+  const merged = (state: Pick<LibraryState, "cloudState" | "vaultRows" | "pendingEdits" | "vaultArt">) => {
     const list = projectVault(state.vaultRows, state.pendingEdits, state.vaultArt).map((t) => {
       const keys = hashKeys(t.contentHash);
       const favorite = keys.map((k) => state.cloudState.favorites[k]).find((v) => v !== undefined);
@@ -98,7 +95,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
         rating: rating !== undefined && rating > 0 ? rating : t.rating,
       };
     });
-    return sortTracks(list, state.sortKey);
+    return sortByArtist(list);
   };
 
   /** Updates the favorite/rating overlay and re-merges. */
@@ -124,7 +121,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
   cloudState: { favorites: {}, ratings: {} },
   playlists: [],
   search: "",
-  sortKey: "artist",
 
   loadFromDb: async () => {
     try {
@@ -219,8 +215,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
   },
 
   setSearch: (search: string) => set({ search }),
-
-  setSortKey: (key: SortKey) => set((state) => ({ sortKey: key, tracks: sortTracks(state.tracks, key) })),
 
   createPlaylist: async (name: string) => {
     const playlist: Playlist = {

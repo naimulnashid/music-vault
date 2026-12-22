@@ -116,7 +116,7 @@ export function PlaylistView() {
         }`}
         actions={
           <>
-            <PlayShuffleButtons tracks={playlistTracks} />
+            <PlayShuffleButtons tracks={playlistTracks} sortId={`playlist:${playlist.id}`} />
             {playlist.isSmart && (
               <Button
                 size="lg"
@@ -168,12 +168,14 @@ export function PlaylistView() {
           </div>
         )
       ) : playlist.isSmart ? (
-        <TrackCollection page="playlist" name={playlist.name} tracks={playlistTracks} />
+        <TrackCollection page="playlist" name={playlist.name} tracks={playlistTracks} sortId={`playlist:${playlist.id}`} orderLabel="Playlist order" />
       ) : (
         <TrackCollection
           page="playlist"
           name={playlist.name}
           tracks={playlistTracks}
+          sortId={`playlist:${playlist.id}`}
+          orderLabel="Playlist order"
           draggable
           onReorder={(reordered) =>
             void reorderPlaylist(

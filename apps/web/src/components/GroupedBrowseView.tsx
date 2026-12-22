@@ -58,13 +58,13 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
           meta={`${group.tracks.length} ${group.tracks.length === 1 ? "song" : "songs"} • ${formatDurationLong(total)}`}
           actions={
             <>
-              <PlayShuffleButtons tracks={group.tracks} />
+              <PlayShuffleButtons tracks={group.tracks} sortId={`${smartKey}:${group.name}`} />
               <DownloadAllButton tracks={group.tracks} />
               <CollectionCoverButton collection={collectionKey(smartKey as CollectionKind, group.name)} />
             </>
           }
         />
-        <TrackCollection page={`group.${smartKey}`} name={group.name} tracks={group.tracks} />
+        <TrackCollection page={`group.${smartKey}`} name={group.name} tracks={group.tracks} sortId={`${smartKey}:${group.name}`} />
       </div>
     );
   }

@@ -1,24 +1,16 @@
 import { useMemo } from "react";
 import { Library, UploadCloud } from "lucide-react";
 import { formatDurationLong } from "@musicvault/core";
-import { useLibraryStore, type SortKey } from "../store/libraryStore";
+import { useLibraryStore } from "../store/libraryStore";
 import { useUploadStore } from "../store/uploadStore";
 import { useAuthStore } from "../store/authStore";
 import { TrackCollection } from "./TrackCollection";
 import { PlayShuffleButtons, ViewHeader } from "./ViewHeader";
 import { Button } from "./ui/Button";
-import { Chips } from "./ui/Chips";
-
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: "artist", label: "Artist" },
-  { key: "album", label: "Album" },
-  { key: "title", label: "Title" },
-];
+import { LIBRARY_SORT_ID } from "@musicvault/ui";
 
 export function LibraryView() {
   const tracks = useLibraryStore((s) => s.tracks);
-  const sortKey = useLibraryStore((s) => s.sortKey);
-  const setSortKey = useLibraryStore((s) => s.setSortKey);
   const signedIn = useAuthStore((s) => s.status === "signedIn");
   const openUpload = useUploadStore((s) => s.openWith);
 
@@ -32,19 +24,14 @@ export function LibraryView() {
       >
         {tracks.length > 0 && (
           <div className="flex items-center gap-2">
-            <PlayShuffleButtons tracks={tracks} />
+            <PlayShuffleButtons tracks={tracks} sortId={LIBRARY_SORT_ID} />
           </div>
         )}
       </ViewHeader>
       {tracks.length === 0 ? (
         <EmptyLibrary signedIn={signedIn} onUpload={() => openUpload()} />
       ) : (
-        <TrackCollection
-          page="library"
-          name="Library"
-          tracks={tracks}
-          toolbar={<Chips label="Sort by" options={SORTS} value={sortKey} onChange={setSortKey} />}
-        />
+        <TrackCollection page="library" name="Library" tracks={tracks} sortId={LIBRARY_SORT_ID} />
       )}
     </div>
   );

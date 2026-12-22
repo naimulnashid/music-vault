@@ -14,8 +14,6 @@ import { removeAudio } from "../lib/audioCache";
 import { vaultApi } from "../lib/vault";
 import { useAuthStore } from "./authStore";
 
-export type SortKey = "title" | "artist" | "album";
-
 interface LibraryState {
   /** The library: vault tracks from the synced rows, with user/cache flags. */
   tracks: Track[];
@@ -23,7 +21,6 @@ interface LibraryState {
   cloudTracks: Track[];
   playlists: Playlist[];
   search: string;
-  sortKey: SortKey;
   /** True once the sync store hydrated the library from the local shadow. */
   hydrated: boolean;
   /** Bulk replace from hydration (tracks already carry favorite/rating). */
@@ -34,7 +31,6 @@ interface LibraryState {
   setAudioFlags: (flags: Map<string, { cached: boolean; pinned: boolean }>) => void;
   toggleFavorite: (id: string) => void;
   setSearch: (search: string) => void;
-  setSortKey: (key: SortKey) => void;
   createPlaylist: (name: string) => string;
   createSmartPlaylist: (name: string, rules?: SmartRules) => string;
   updateSmartRules: (id: string, rules: SmartRules) => void;
@@ -59,8 +55,9 @@ interface LibraryState {
   applyRemotePlaylistItems: (playlistId: string, trackIds: string[]) => void;
 }
 
-function sortTracks(tracks: Track[], key: SortKey): Track[] {
-  return [...tracks].sort((a, b) => a[key].localeCompare(b[key]) || a.title.localeCompare(b.title));
+/** By artist, then title: the order every list starts from. Pages sort their own view (@musicvault/ui trackSort). */
+function sortByArtist(tracks: Track[]): Track[] {
+  return [...tracks].sort((a, b) => a.artist.localeCompare(b.artist) || a.title.localeCompare(b.title));
 }
 
 export const useLibraryStore = create<LibraryState>((set, get) => {
@@ -74,7 +71,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
    * Recomputes the track list from the synced rows, carrying user/cache flags
    * over from the previous state.
    */
-  const merged = (state: Pick<LibraryState, "cloudTracks" | "sortKey" | "tracks">): Track[] => {
+  const merged = (state: Pick<LibraryState, "cloudTracks" | "tracks">): Track[] => {
     const prevById = new Map(state.tracks.map((t) => [t.id, t]));
     const list = state.cloudTracks.map((t) => {
       const old = prevById.get(t.id);
@@ -88,7 +85,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
       };
     });
     registerArtworkKeys(list);
-    return sortTracks(list, state.sortKey);
+    return sortByArtist(list);
   };
 
   return {
@@ -96,7 +93,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
     cloudTracks: [],
     playlists: [],
     search: "",
-    sortKey: "artist",
     hydrated: false,
 
     setLibrary: (cloudTracks, playlists) => {
@@ -133,8 +129,6 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
     },
 
     setSearch: (search) => set({ search }),
-
-    setSortKey: (key) => set((state) => ({ sortKey: key, tracks: sortTracks(state.tracks, key) })),
 
     createPlaylist: (name) => {
       const playlist: Playlist = {
@@ -260,7 +254,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
         const cloudTracks = state.cloudTracks.map((t) => (ids.has(t.id) ? applyPatchToTrack(t, patch) : t));
         const tracks = state.tracks.map((t) => (ids.has(t.id) ? applyPatchToTrack(t, patch) : t));
         registerArtworkKeys(tracks);
-        return { cloudTracks, tracks: sortTracks(tracks, state.sortKey) };
+        return { cloudTracks, tracks: sortByArtist(tracks) };
       });
     },
 

@@ -41,14 +41,14 @@ export function ArtistPage() {
         } • ${formatDurationLong(totalDuration)}`}
         actions={
           <>
-            <PlayShuffleButtons tracks={artistTracks} />
+            <PlayShuffleButtons tracks={artistTracks} sortId={`artist:${activeArtist}`} />
             <DownloadAllButton tracks={artistTracks} />
             <ArtistPhotoMenu artist={activeArtist} />
           </>
         }
       />
 
-      <TrackCollection page="artist" name={activeArtist} tracks={artistTracks} toolbar={<h2 className="pt-2 text-h2 font-bold">Songs</h2>} />
+      <TrackCollection page="artist" name={activeArtist} tracks={artistTracks} sortId={`artist:${activeArtist}`} toolbar={<h2 className="pt-2 text-h2 font-bold">Songs</h2>} />
 
       {albums.length > 0 && (
         <section className="px-6 md:px-8 pt-6 pb-10">

@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useMemo, useState } from "react";
 import { CloudOff, GripVertical, Heart, MoreVertical, Pause, Pencil, Play, X } from "lucide-react";
 import {
   DndContext,
@@ -24,12 +24,18 @@ import { useTrackMenu, type TrackMenuOptions } from "./TrackMenu";
 import { anchorFromElement, type MenuAnchor } from "./ui/Menu";
 import { NowPlayingBars } from "./NowPlayingBars";
 import { DownloadRing } from "./DownloadRing";
+import { TrackListHead, useSortedTracks, type TrackSort } from "@musicvault/ui";
 
 /** Every row is exactly this tall (h-14) — the virtual window depends on it. */
 const ROW_HEIGHT = 56;
 
 interface TrackListProps {
+  /** The songs as shown: already in the order of `sort`. */
   tracks: Track[];
+  sort: TrackSort;
+  onSort: (next: TrackSort) => void;
+  /** Each song's own number, which a sort leaves alone (numbered lists). */
+  numbers?: Map<string, number>;
   draggable?: boolean;
   onReorder?: (tracks: Track[]) => void;
   onRemoveFromPlaylist?: (trackId: string) => void;
@@ -40,6 +46,8 @@ interface TrackListProps {
 interface RowProps {
   track: Track;
   index: number;
+  /** Shown in a numbered list. */
+  number: number;
   draggable?: boolean;
   numbered?: boolean;
   isCurrent: boolean;
@@ -58,6 +66,7 @@ interface RowProps {
 const TrackRow = memo(function TrackRow({
   track,
   index,
+  number,
   draggable,
   numbered,
   isCurrent,
@@ -113,7 +122,7 @@ const TrackRow = memo(function TrackRow({
           aria-label={playLabel}
         >
           <span className="group-hover:hidden">
-            {isCurrent ? <NowPlayingBars playing={isPlaying} className="text-accent" /> : index + 1}
+            {isCurrent ? <NowPlayingBars playing={isPlaying} className="text-accent" /> : number}
           </span>
           <span className="hidden group-hover:block text-text">{playIcon}</span>
         </button>
@@ -201,7 +210,23 @@ const TrackRow = memo(function TrackRow({
   );
 });
 
-export function TrackList({ tracks, draggable, onReorder, onRemoveFromPlaylist, numbered }: TrackListProps) {
+/** A song list with its own sort, for pages without TrackCollection's bar. */
+export function SortedTrackList({ tracks, sortId, ...rest }: { sortId: string } & Omit<TrackListProps, "sort" | "onSort" | "numbers">) {
+  const { sort, sorted, setSort } = useSortedTracks(tracks, sortId);
+  const numbers = useMemo(() => new Map(tracks.map((t, i) => [t.id, i + 1])), [tracks]);
+  return <TrackList tracks={sorted} sort={sort} onSort={setSort} numbers={numbers} {...rest} />;
+}
+
+export function TrackList({
+  tracks,
+  sort,
+  onSort,
+  numbers,
+  draggable,
+  onReorder,
+  onRemoveFromPlaylist,
+  numbered,
+}: TrackListProps) {
   const currentId = usePlayerStore((s) => s.currentTrack?.id);
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const playQueue = usePlayerStore((s) => s.playQueue);
@@ -285,6 +310,7 @@ export function TrackList({ tracks, draggable, onReorder, onRemoveFromPlaylist, 
       key={`${track.id}-${start + i}`}
       track={track}
       index={start + i}
+      number={numbers?.get(track.id) ?? start + i + 1}
       draggable={draggable}
       numbered={numbered}
       isCurrent={currentId === track.id}
@@ -346,6 +372,16 @@ export function TrackList({ tracks, draggable, onReorder, onRemoveFromPlaylist, 
         )}
       </AnimatePresence>
       <div className="mv-list mx-2 md:mx-4">
+        <TrackListHead
+          sort={sort}
+          onSort={(next) => {
+            onSort(next);
+            // A Shift-click range counts from a row that has moved.
+            setAnchor(null);
+          }}
+          numbered={numbered}
+          draggable={draggable}
+        />
         {padTop > 0 && <div style={{ height: padTop }} />}
         {rows}
         {padBottom > 0 && <div style={{ height: padBottom }} />}

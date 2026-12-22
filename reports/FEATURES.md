@@ -76,8 +76,9 @@ against it.
 **Status** ✅ Albums/artists/genre/year/language grouping via
 [core/albums.ts](../packages/core/src/albums.ts) and
 [core/smartPlaylists.ts:85-104](../packages/core/src/smartPlaylists.ts) (`computeSmartGroups`);
-search + sort (`title`/`artist`/`album`) in each `libraryStore`
-([web:14](../apps/web/src/store/libraryStore.ts)).
+search in each `libraryStore`. Song lists sort by their column headers on desktop and web
+([ui/trackSort.ts](../packages/ui/src/trackSort.ts)): one sort per page, kept until the app closes
+and shared by the list, the cover view, Play and the CSV export. Android's Library sorts by chips.
 
 ### Export (CSV)
 **Status** ✅ desktop and web, ❌ Android. The icon in the bar above every song list opens a
