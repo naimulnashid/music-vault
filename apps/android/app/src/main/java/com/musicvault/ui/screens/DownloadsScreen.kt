@@ -49,6 +49,7 @@ import com.musicvault.domain.Format
 import com.musicvault.ui.DownloadsViewModel
 import com.musicvault.ui.LibraryViewModel
 import com.musicvault.ui.components.AlbumArt
+import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.ProgressRing
 import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.SectionTitle
@@ -315,22 +316,12 @@ private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear
             }
         }
         Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            CACHE_CHOICES_GB.forEach { gb ->
-                val bytes = gb * 1024 * 1024 * 1024
-                val selected = bytes == max
-                Text(
-                    if (gb == 0L) "Off" else "$gb GB",
-                    color = if (selected) colors.onAccent else colors.textDim,
-                    fontSize = 13.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (selected) colors.accent else colors.surfaceHover)
-                        .clickable { onMax(bytes) }
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
-                )
-            }
-        }
+        ChipRow(
+            options = CACHE_CHOICES_GB.map { gb -> gb * 1024 * 1024 * 1024 to if (gb == 0L) "Off" else "$gb GB" },
+            selected = max,
+            onSelect = onMax,
+            inset = 0.dp,
+        )
         Text(
             "Songs you play are kept here so they don't download twice; the least recently played leave first when it's full.",
             color = colors.textFaint,

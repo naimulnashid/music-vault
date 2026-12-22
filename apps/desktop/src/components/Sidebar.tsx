@@ -168,7 +168,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
               <button
                 type="submit"
                 disabled={!name.trim()}
-                className="flex-1 h-8 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:bg-accent-fill transition-colors disabled:opacity-40"
+                className="flex-1 h-8 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)] transition-shadow disabled:opacity-40"
               >
                 Create
               </button>

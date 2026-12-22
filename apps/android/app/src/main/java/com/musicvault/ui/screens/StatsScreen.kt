@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -64,8 +62,10 @@ import com.musicvault.domain.StatsZone
 import com.musicvault.domain.dayKeyOf
 import com.musicvault.domain.systemStatsZone
 import com.musicvault.ui.StatsViewModel
+import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.ViewHeader
 import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.OnyxColors
 import com.musicvault.ui.theme.isDark
 import java.time.LocalDate
 
@@ -119,12 +119,9 @@ private fun timeScale(maxSeconds: Double): Pair<Double, List<Double>> {
     return top to generateSequence(0.0) { it + step }.takeWhile { it <= top + 0.5 }.toList()
 }
 
-/** Five slots checked with the dataviz palette validator (same hexes as web --color-series-*). */
-private fun deviceColors(dark: Boolean): List<Color> = if (dark) {
-    listOf(Color(0xFF9B78F8), Color(0xFFD95926), Color(0xFF199E70), Color(0xFFC98500), Color(0xFF3987E5))
-} else {
-    listOf(Color(0xFF8B5CF6), Color(0xFFEB6834), Color(0xFF1BAF7A), Color(0xFFEDA100), Color(0xFF2A78D6))
-}
+/** Onyx's first five series colours, in the web's order (StatsView.tsx DEVICE_COLORS). */
+private fun deviceColors(colors: OnyxColors): List<Color> =
+    listOf(colors.series1, colors.series2, colors.series3, colors.series4, colors.series5)
 
 private data class DeviceSlice(val key: String, val name: String, val detail: String, val seconds: Double, val color: Color)
 
@@ -162,7 +159,7 @@ fun StatsScreen(
     // again, and its rows share a name. Colors follow the name, not its rank in
     // the range: slots go to the most-played names over all events, so the main
     // devices get their own slice and changing the range never repaints one.
-    val palette = deviceColors(colors.isDark)
+    val palette = deviceColors(colors)
     val thisDevice = statsViewModel.thisDeviceId
     val deviceSlices = remember(data, ranged, deviceNames, colors.isDark) {
         fun nameOf(id: String?): String {
@@ -198,7 +195,7 @@ fun StatsScreen(
             }
             slices += DeviceSlice(name, name, if (name == thisName) "this device" else "", seconds, palette[i])
         }
-        if (other > 0) slices += DeviceSlice("other", "Other devices", "", other, colors.textFaint)
+        if (other > 0) slices += DeviceSlice("other", "Other devices", "", other, colors.seriesOther)
         slices
     }
 
@@ -245,24 +242,12 @@ fun StatsScreen(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 item {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.horizontalScroll(rememberScrollState()),
-                    ) {
-                        Stats.RangePreset.entries.forEach { p ->
-                            val selected = p == preset
-                            Text(
-                                p.label,
-                                color = if (selected) colors.onAccent else colors.textDim,
-                                fontSize = 13.sp,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (selected) colors.accent else colors.surfaceHover)
-                                    .clickable { preset = p }
-                                    .padding(horizontal = 12.dp, vertical = 7.dp),
-                            )
-                        }
-                    }
+                    ChipRow(
+                        options = Stats.RangePreset.entries.map { it to it.label },
+                        selected = preset,
+                        onSelect = { preset = it },
+                        inset = 0.dp,
+                    )
                 }
 
                 if (data.loaded && data.events.isEmpty()) {

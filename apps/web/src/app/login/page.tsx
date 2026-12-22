@@ -89,7 +89,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full h-11 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:bg-accent-fill active:scale-[0.98] transition-[background-color,transform] disabled:opacity-50"
+            className="w-full h-11 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)] active:scale-[0.98] transition-[box-shadow,transform] disabled:opacity-50"
           >
             {busy ? "Please wait…" : mode === "signIn" ? "Sign in" : "Sign up"}
           </button>

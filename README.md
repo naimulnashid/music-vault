@@ -27,7 +27,7 @@ The Android app: the library, the full player and statistics.
 <p>
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/android-library-light.webp">
-    <img width="32%" alt="Android library: songs with covers, Play and Shuffle, the mini player and the bottom tabs" src="docs/screenshots/android-library.webp">
+    <img width="32%" alt="Android library: songs with covers, sort chips, the mini player and the bottom tabs" src="docs/screenshots/android-library.webp">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/android-now-playing-light.webp">

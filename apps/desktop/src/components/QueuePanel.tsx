@@ -70,11 +70,12 @@ function QueueRow({ track, index, rowRef }: { track: Track; index: number; rowRe
         </span>
       </button>
       <div className="min-w-0 flex-1 cursor-pointer" onClick={handleClick}>
-        <div className={`truncate text-small font-medium ${isCurrent ? "text-accent" : ""}`}>{track.title}</div>
+        <div className={`truncate text-small font-medium ${isCurrent ? "text-accent-bright" : ""}`}>{track.title}</div>
         <div className="truncate text-caption text-text-dim">{track.artist}</div>
       </div>
-      <span className="text-caption text-text-dim tabular-nums shrink-0 group-hover:hidden">{formatTime(track.duration)}</span>
-      <div className="hidden group-hover:flex items-center shrink-0">
+      <span className="text-caption text-text-dim tabular-nums shrink-0 group-hover:hidden group-has-[:focus-visible]:hidden">{formatTime(track.duration)}</span>
+      {/* Out of sight, not display:none, so Tab can reach them; focus in the row shows them. */}
+      <div className="flex items-center shrink-0 absolute opacity-0 pointer-events-none group-hover:static group-hover:opacity-100 group-hover:pointer-events-auto group-has-[:focus-visible]:static group-has-[:focus-visible]:opacity-100 group-has-[:focus-visible]:pointer-events-auto touch:static touch:opacity-100 touch:pointer-events-auto">
         <button
           onClick={() => removeFromQueue(index)}
           title="Remove from queue"

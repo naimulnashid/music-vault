@@ -36,7 +36,7 @@ export function AlbumArt({
         src={url}
         alt=""
         draggable={false}
-        className={`${className} bg-surface-hover animate-fade-in`}
+        className={`mv-art ${className} bg-surface-hover animate-fade-in`}
         loading="lazy"
       />
     );

@@ -226,7 +226,7 @@ export function TrackEditor() {
             onClick={() => void save()}
             title="Save (Alt+S)"
             disabled={busy}
-            className="flex items-center gap-2 h-10 px-5 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:bg-accent-fill active:scale-[0.97] transition-[background-color,transform] disabled:opacity-50"
+            className="flex items-center gap-2 h-10 px-5 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)] active:scale-[0.97] transition-[box-shadow,transform] disabled:opacity-50"
           >
             {busy && <Loader2 className="w-4 h-4 animate-spin" />} Save
           </button>

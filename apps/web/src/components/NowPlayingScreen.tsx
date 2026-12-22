@@ -152,7 +152,7 @@ export function NowPlayingScreen() {
         </div>
 
         {/* Up next / Lyrics / Details */}
-        <div className="lg:w-[400px] xl:w-[440px] shrink-0 min-h-[420px] lg:min-h-0 flex flex-col rounded-card bg-surface/55 backdrop-blur-xl border border-border overflow-hidden">
+        <div className="lg:w-[400px] xl:w-[440px] shrink-0 min-h-[420px] lg:min-h-0 flex flex-col rounded-card bg-player-panel backdrop-blur-xl border border-border overflow-hidden">
           <div className="flex shrink-0 px-2 pt-2 relative">
             {TABS.map((t) => (
               <button

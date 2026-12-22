@@ -38,7 +38,7 @@ export function LyricsPanel({ variant = "panel" }: { variant?: "panel" | "stage"
   }, [activeIndex]);
 
   const body = (
-    <div ref={bodyRef} className={`flex-1 overflow-y-auto select-text ${stage ? (synced?.length ? "px-5 py-[22vh]" : "px-5 py-6") : "px-5 py-4"}`}>
+    <div ref={bodyRef} className={`flex-1 overflow-y-auto select-text ${stage ? (synced?.length ? "px-5 py-[22vh] [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]" : "px-5 py-6") : "px-5 py-4"}`}>
       {!currentTrack && <p className="text-small text-text-dim">Nothing playing.</p>}
 
       {currentTrack && synced && synced.length > 0 && (

@@ -179,7 +179,7 @@ const SongCard = memo(function SongCard({
         <button
           onClick={(e) => onMenu(anchorFromElement(e.currentTarget), track)}
           title="More"
-          className="shrink-0 w-7 h-7 -mr-1 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          className="shrink-0 w-7 h-7 -mr-1 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100 transition-opacity"
         >
           <MoreVertical className="w-4 h-4" />
         </button>

@@ -94,8 +94,7 @@ export function CollectionCoverButton({ collection, className = "" }: { collecti
 }
 
 /**
- * The hover "⋯" on a card, a span like CardPlayButton so it can sit inside
- * the card's own button. Right-click on the card opens the same menu.
+ * The hover "⋯" on a card, above the card's own stretched button. Right-click on the card opens the same menu.
  */
 export function CardCoverButton({ collection }: { collection: string }) {
   const items = useCoverMenuItems(collection);
@@ -104,24 +103,16 @@ export function CardCoverButton({ collection }: { collection: string }) {
   if (items.length === 0) return null;
   return (
     <>
-      <span
-        role="button"
-        tabIndex={-1}
+      <button
         title={busy ? "Uploading cover" : "Cover"}
-        onClick={(e) => {
-          e.stopPropagation();
-          setAnchor(anchorFromElement(e.currentTarget));
-        }}
-        className={`absolute right-2 top-2 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center transition-opacity duration-200 hover:bg-black/75 ${
-          busy || anchor ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+        onClick={(e) => setAnchor(anchorFromElement(e.currentTarget))}
+        className={`absolute z-10 right-2 top-2 w-8 h-8 rounded-full bg-black/55 text-white flex items-center justify-center transition-opacity duration-200 hover:bg-black/75 ${
+          busy || anchor ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
         }`}
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <MoreHorizontal className="w-4 h-4" />}
-      </span>
-      {/* The menu is portalled, but its clicks still bubble through React to the card. */}
-      <span className="contents" onClick={(e) => e.stopPropagation()}>
-        <Menu anchor={anchor} onClose={() => setAnchor(null)} items={items} />
-      </span>
+      </button>
+      <Menu anchor={anchor} onClose={() => setAnchor(null)} items={items} />
     </>
   );
 }

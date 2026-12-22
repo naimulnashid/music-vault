@@ -29,8 +29,23 @@
 - Web and desktop: the theme is one bordered button beside the account avatar. A click switches
   between dark and light, with no menu; the account menu no longer has an Appearance section.
   On desktop, Light, Dark and System are in Settings, Appearance.
+- Web and Windows: an album's song rows show the track number alone, without repeating the cover
+  and album name from the page header. The number turns into play or pause under the pointer.
+- Web and Windows: a song's downloaded tick sits before the artist, as on Android.
+- Web and Windows: covers have a hairline edge, so dark art keeps its shape on black, and synced
+  lyrics fade at the top and bottom of the full player.
+- Web and Windows: main buttons lose their permanent glow and show a ring under the pointer.
+- Android: one chip style, a violet pill, for Library sorting, the Statistics range and the
+  cache limit. The device donut uses Onyx's series colours, as on the web.
 
 ### Fixed
+- Web: the heart, ⋮ and queue buttons, and a card's play and cover buttons, show on touch screens,
+  which have no hover to reveal them. On the web and Windows they also show on keyboard focus.
+- Web and Windows: album and group cards can be opened and played from the keyboard; their play
+  button is no longer a button inside a button.
+- Web and Windows: the full player's side panel is more solid, so its small labels and the playing
+  song's title reach 4.5:1 contrast on the demo library's artwork in both themes.
+- Android: white text on violet buttons and chips uses the darker accent fill (5.7:1, was 4.2:1).
 - Windows: Opus songs play in the app's own engine. It had no Opus decoder, so an Opus song
   showed "unsupported format" and the queue skipped to the next song; libopus now decodes them.
 

@@ -51,7 +51,7 @@ export function Mosaic({
     return <AlbumArt track={arts[0]} className={`${className} object-cover`} />;
   }
   return (
-    <div className={`${className} grid grid-cols-2 grid-rows-2 overflow-hidden`}>
+    <div className={`mv-art ${className} grid grid-cols-2 grid-rows-2 overflow-hidden`}>
       {arts.map((a) => (
         <AlbumArt key={a.id} track={a} thumb className="w-full h-full object-cover" />
       ))}

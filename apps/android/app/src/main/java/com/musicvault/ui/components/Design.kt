@@ -134,7 +134,7 @@ fun PillButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(stiffness = 600f), label = "press")
-    val bg = if (primary) colors.accent else colors.surfaceHover
+    val bg = if (primary) colors.accentFill else colors.surfaceHover
     val fg = if (primary) colors.onAccent else colors.text
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -155,23 +155,30 @@ fun PillButton(
     }
 }
 
-/** Single-choice pill row (sort orders, filters). */
+/** Single-choice pill row (sort orders, ranges, cache sizes): the one chip in the app, Onyx's accent fill when chosen. */
 @Composable
-fun <T> ChipRow(options: List<Pair<T, String>>, selected: T, onSelect: (T) -> Unit, modifier: Modifier = Modifier) {
+fun <T> ChipRow(
+    options: List<Pair<T, String>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Side margin inside the scroll; 0 where the page already has one. */
+    inset: Dp = 16.dp,
+) {
     val colors = LocalOnyx.current
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
+        modifier = modifier.horizontalScroll(rememberScrollState()).padding(horizontal = inset),
     ) {
         options.forEach { (key, label) ->
             val active = key == selected
-            val bg by animateColorAsState(if (active) colors.text else colors.surfaceHover, label = "chipBg")
-            val fg by animateColorAsState(if (active) colors.canvas else colors.text, label = "chipFg")
+            val bg by animateColorAsState(if (active) colors.accentFill else colors.surfaceHover, label = "chipBg")
+            val fg by animateColorAsState(if (active) colors.onAccent else colors.text, label = "chipFg")
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .height(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(CircleShape)
                     .background(bg)
                     .clickable { onSelect(key) }
                     .padding(horizontal = 14.dp),

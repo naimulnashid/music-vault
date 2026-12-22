@@ -4,7 +4,7 @@ import { useIsPinned, useTrackDownload } from "../lib/trackState";
 
 /**
  * Per-song download state: a filling ring while the audio downloads, a small
- * badge once it's kept on this device, nothing otherwise.
+ * badge once it's kept on this device, nothing (and no gap) otherwise.
  */
 export function DownloadRing({ track, size = 18 }: { track: Track; size?: number }) {
   const progress = useTrackDownload(track);
@@ -21,11 +21,11 @@ export function DownloadRing({ track, size = 18 }: { track: Track; size?: number
         className="shrink-0 rounded-full bg-accent-fill text-on-accent flex items-center justify-center"
         style={{ width: size - 2, height: size - 2, margin: 1 }}
       >
-        <Check className="w-3 h-3" strokeWidth={3.5} />
+        <Check className="w-2/3 h-2/3" strokeWidth={3.5} />
       </span>
     );
   }
-  return <span className="shrink-0" style={{ width: size }} />;
+  return null;
 }
 
 export function ProgressRing({ ratio, size = 18, title }: { ratio: number; size?: number; title?: string }) {

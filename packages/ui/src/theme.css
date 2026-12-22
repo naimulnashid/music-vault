@@ -14,11 +14,15 @@
 /* Tailwind scans the shared components for class names too. */
 @source "./";
 
+/* Screens without a pointer to hover with: what hover reveals is shown there. */
+@custom-variant touch (@media (hover: none));
+
 /* Fontsource names the families "Geist Variable" and "Geist Mono Variable". */
 @theme {
   --font-sans: "Geist Variable", Geist, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", "Cascadia Mono", ui-monospace, monospace;
   --color-player: var(--player-ground);
+  --color-player-panel: var(--player-panel);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
@@ -79,9 +83,13 @@
 :root,
 [data-theme="dark"] {
   --player-ground: #0d0d10;
+  /* Mostly solid: faint labels need 4.5:1 over the artwork's colour wash. */
+  --player-panel: color-mix(in srgb, var(--surface) 85%, transparent);
+  --art-edge: rgb(255 255 255 / 0.1);
 }
 [data-theme="light"] {
   --player-ground: var(--canvas);
+  --art-edge: rgb(0 0 0 / 0.1);
 }
 
 /*
@@ -209,6 +217,34 @@ input[type="range"] {
 }
 .mv-field::placeholder {
   color: var(--text-faint);
+}
+
+/* Hairline inside a cover's edge, so dark art keeps its shape on black. An
+   outline because an inset shadow does not paint on an <img>. */
+.mv-art {
+  outline: 1px solid var(--art-edge);
+  outline-offset: -1px;
+}
+/* One edge around a 2x2 mosaic, none between its tiles; none on the disc's label. */
+.mv-art .mv-art,
+.mv-disc .mv-art {
+  outline: none;
+}
+
+/* A card's title button covers the whole card, so the card's other buttons
+   can be its siblings (a button inside a button is invalid HTML). */
+.mv-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+}
+.mv-card-link:focus-visible {
+  outline: none;
+}
+.mv-card-link:focus-visible::after {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
 }
 
 /* "Now playing" bars over the artwork of the current row. */

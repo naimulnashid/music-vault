@@ -3,8 +3,9 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 
+// The primary fill never lightens on hover (its text would lose contrast); it gains a ring.
 const VARIANTS: Record<Variant, string> = {
-  primary: "bg-accent-fill text-on-accent hover:bg-accent-fill shadow-[0_6px_20px_-8px_var(--accent)]",
+  primary: "bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)]",
   secondary: "bg-surface-hover text-text hover:bg-border-strong",
   ghost: "text-text-dim hover:text-text hover:bg-surface-hover",
   danger: "text-danger hover:bg-danger/10",
@@ -31,7 +32,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       {...rest}
-      className={`inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap select-none transition-[background-color,color,transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap select-none transition-[background-color,color,box-shadow,transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
     >
       {icon}
       {children}

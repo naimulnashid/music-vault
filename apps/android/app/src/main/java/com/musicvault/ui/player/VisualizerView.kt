@@ -217,7 +217,7 @@ fun VisualizerView(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(if (on) colors.accent else Color.Transparent),
+                        .background(if (on) colors.accentFill else Color.Transparent),
                 ) {
                     Icon(icon, label, tint = if (on) colors.onAccent else colors.textDim, modifier = Modifier.size(18.dp))
                 }

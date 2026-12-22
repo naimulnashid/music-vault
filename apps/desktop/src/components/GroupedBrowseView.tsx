@@ -137,12 +137,7 @@ function GroupCard({
   const context = useCoverContextMenu(collection);
   return (
     <>
-      <motion.button
-        {...cardMotion(index)}
-        onClick={onOpen}
-        onContextMenu={context.onContextMenu}
-        className="group min-w-0 text-left"
-      >
+      <motion.div {...cardMotion(index)} onContextMenu={context.onContextMenu} className="group relative min-w-0">
         <div className="relative overflow-hidden mb-3 rounded-control">
           <Mosaic
             tracks={group.tracks}
@@ -150,14 +145,16 @@ function GroupCard({
             className={`w-full ${flag ? "aspect-[3/2]" : "aspect-square"} transition-transform duration-500 group-hover:scale-[1.04]`}
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-200" />
-          <CardPlayButton tracks={group.tracks} />
+          <CardPlayButton tracks={group.tracks} name={group.name} />
           <CardCoverButton collection={collection} />
         </div>
-        <div className="text-small font-semibold truncate">{group.name}</div>
+        <button onClick={onOpen} className="mv-card-link block w-full text-left text-small font-semibold truncate">
+          {group.name}
+        </button>
         <div className="text-caption text-text-dim truncate mt-0.5">
           {group.tracks.length} {group.tracks.length === 1 ? "song" : "songs"}
         </div>
-      </motion.button>
+      </motion.div>
       {context.menu}
     </>
   );

@@ -33,7 +33,7 @@ interface TrackListProps {
   draggable?: boolean;
   onReorder?: (tracks: Track[]) => void;
   onRemoveFromPlaylist?: (trackId: string) => void;
-  /** Show the leading position number instead of nothing (album pages). */
+  /** Album pages: a position number in place of the cover, and no album column. */
   numbered?: boolean;
 }
 
@@ -77,6 +77,10 @@ const TrackRow = memo(function TrackRow({
     disabled: !draggable,
   });
 
+  const playing = isCurrent && isPlaying;
+  const playLabel = playing ? "Pause" : "Play";
+  const playIcon = playing ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />;
+
   return (
     <div
       ref={setNodeRef}
@@ -102,32 +106,38 @@ const TrackRow = memo(function TrackRow({
           <GripVertical className="w-4 h-4" />
         </button>
       )}
-      {numbered && (
-        <span className="w-6 shrink-0 text-right text-small text-text-dim tabular-nums">
-          {isCurrent ? <NowPlayingBars playing={isPlaying} className="text-accent" /> : index + 1}
-        </span>
-      )}
-      <button
-        onClick={() => handlePlay(index)}
-        className="relative shrink-0 rounded-md overflow-hidden"
-        aria-label={isCurrent && isPlaying ? "Pause" : "Play"}
-      >
-        <AlbumArt track={track} thumb className="w-10 h-10 rounded-md object-cover" />
-        <span
-          className={`absolute inset-0 flex items-center justify-center bg-black/50 text-white transition-opacity duration-150 ${
-            isCurrent && !numbered ? "opacity-100" : "opacity-0 group-hover:opacity-100"
-          }`}
+      {numbered ? (
+        <button
+          onClick={() => handlePlay(index)}
+          className="w-10 h-10 shrink-0 rounded-md flex items-center justify-center text-small text-text-dim tabular-nums"
+          aria-label={playLabel}
         >
-          {isCurrent && !numbered && (
-            <span className="group-hover:hidden">
-              <NowPlayingBars playing={isPlaying} />
-            </span>
-          )}
-          <span className={isCurrent && !numbered ? "hidden group-hover:block" : ""}>
-            {isCurrent && isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+          <span className="group-hover:hidden">
+            {isCurrent ? <NowPlayingBars playing={isPlaying} className="text-accent" /> : index + 1}
           </span>
-        </span>
-      </button>
+          <span className="hidden group-hover:block text-text">{playIcon}</span>
+        </button>
+      ) : (
+        <button
+          onClick={() => handlePlay(index)}
+          className="relative shrink-0 rounded-md overflow-hidden"
+          aria-label={playLabel}
+        >
+          <AlbumArt track={track} thumb className="w-10 h-10 rounded-md object-cover" />
+          <span
+            className={`absolute inset-0 flex items-center justify-center bg-black/50 text-white transition-opacity duration-150 ${
+              isCurrent ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+            }`}
+          >
+            {isCurrent && (
+              <span className="group-hover:hidden">
+                <NowPlayingBars playing={isPlaying} />
+              </span>
+            )}
+            <span className={isCurrent ? "hidden group-hover:block" : ""}>{playIcon}</span>
+          </span>
+        </button>
+      )}
       <div
         className="min-w-0 flex-1 cursor-default"
         onClick={(e) => {
@@ -135,40 +145,44 @@ const TrackRow = memo(function TrackRow({
         }}
       >
         <div className={`truncate text-small font-medium ${isCurrent ? "text-accent" : ""}`}>{track.title}</div>
-        <div className="truncate text-caption text-text-dim">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              showArtist(track.artist);
-            }}
-            className="hover:text-text hover:underline"
-          >
-            {track.artist}
-          </button>
-          {track.album && (
-            <span className="lg:hidden">
-              <span className="mx-1.5 text-text-faint">•</span>
-              {track.album}
-            </span>
-          )}
+        <div className="flex items-center gap-1.5 text-caption text-text-dim">
+          <DownloadRing track={track} size={16} />
+          <div className="min-w-0 truncate">
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                showArtist(track.artist);
+              }}
+              className="hover:text-text hover:underline"
+            >
+              {track.artist}
+            </button>
+            {track.album && !numbered && (
+              <span className="lg:hidden">
+                <span className="mx-1.5 text-text-faint">•</span>
+                {track.album}
+              </span>
+            )}
+          </div>
         </div>
       </div>
-      <div className="hidden lg:block w-[30%] min-w-0 shrink-0">
-        {track.album && (
-          <button
-            onClick={() => showAlbum(albumKey(track))}
-            className="max-w-full truncate text-small text-text-dim hover:text-text hover:underline text-left"
-          >
-            {track.album}
-          </button>
-        )}
-      </div>
-      <DownloadRing track={track} />
+      {!numbered && (
+        <div className="hidden lg:block w-[30%] min-w-0 shrink-0">
+          {track.album && (
+            <button
+              onClick={() => showAlbum(albumKey(track))}
+              className="max-w-full truncate text-small text-text-dim hover:text-text hover:underline text-left"
+            >
+              {track.album}
+            </button>
+          )}
+        </div>
+      )}
       <button
         onClick={() => void toggleFavorite(track.id)}
         title={track.favorite ? "Remove from favorites" : "Add to favorites"}
         className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center transition-[opacity,color,background-color] hover:bg-border-strong ${
-          track.favorite ? "text-accent" : "opacity-0 group-hover:opacity-100 text-text-dim hover:text-text"
+          track.favorite ? "text-accent" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100 text-text-dim hover:text-text"
         }`}
       >
         <Heart key={String(track.favorite)} className={`w-4 h-4 ${track.favorite ? "fill-current animate-pop" : ""}`} />
@@ -178,7 +192,7 @@ const TrackRow = memo(function TrackRow({
         onClick={(e) => onMenu(anchorFromElement(e.currentTarget), track)}
         title="More"
         className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-border-strong transition-opacity ${
-          menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          menuOpen ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100"
         }`}
       >
         <MoreVertical className="w-4 h-4" />
