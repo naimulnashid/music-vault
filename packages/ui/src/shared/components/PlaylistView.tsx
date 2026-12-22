@@ -8,9 +8,8 @@ import { TrackCollection } from "./TrackCollection";
 import { DownloadAllButton } from "@app/components/DownloadAllButton";
 import { SmartPlaylistDialog } from "./SmartPlaylistDialog";
 import { AddSongsDialog } from "./AddSongsDialog";
-import { evaluateSmartPlaylist } from "../lib/smartEval";
-import { collectionKey, emptySmartRules, formatDurationLong } from "@musicvault/core";
-import type { Track } from "@app/types";
+import { tracksOfPlaylist } from "../lib/smartEval";
+import { collectionKey, formatDurationLong } from "@musicvault/core";
 import { Hero, PlayShuffleButtons } from "./ViewHeader";
 import { Mosaic } from "./Mosaic";
 import { useCoverMenuItems } from "./CollectionCoverMenu";
@@ -42,12 +41,7 @@ export function PlaylistView() {
   const coverItems = useCoverMenuItems(collectionKey("playlist", activePlaylistId ?? ""));
 
   const playlistTracks = useMemo(() => {
-    if (!playlist) return [];
-    if (playlist.isSmart) {
-      return evaluateSmartPlaylist(playlist.smartRules ?? emptySmartRules(), tracks, { playCounts, lastPlayedAt });
-    }
-    const byId = new Map(tracks.map((t) => [t.id, t]));
-    return playlist.trackIds.map((id) => byId.get(id)).filter((t): t is Track => Boolean(t));
+    return playlist ? tracksOfPlaylist(playlist, tracks, { playCounts, lastPlayedAt }) : [];
   }, [playlist, tracks, playCounts, lastPlayedAt]);
 
   if (!playlist) return <NotFound what="Playlist" />;
@@ -168,11 +162,10 @@ export function PlaylistView() {
           </div>
         )
       ) : playlist.isSmart ? (
-        <TrackCollection page="playlist" name={playlist.name} tracks={playlistTracks} sortId={`playlist:${playlist.id}`} orderLabel="Playlist order" />
+        <TrackCollection page="playlist" tracks={playlistTracks} sortId={`playlist:${playlist.id}`} orderLabel="Playlist order" />
       ) : (
         <TrackCollection
           page="playlist"
-          name={playlist.name}
           tracks={playlistTracks}
           sortId={`playlist:${playlist.id}`}
           orderLabel="Playlist order"

@@ -81,9 +81,10 @@ search in each `libraryStore`. Song lists sort by their column headers on deskto
 and shared by the list, the cover view, Play and the CSV export. Android's Library sorts by chips.
 
 ### Export (CSV)
-**Status** ✅ desktop and web, ❌ Android. The icon in the bar above every song list opens a
-dialog of columns grouped as Song, Details, Listening and File; the file holds the list as shown,
-in its order. Columns, formatting (`h:mm:ss` lengths, `YYYY-MM-DD HH:mm` times, a UTF-8 BOM for
+**Status** ✅ desktop and web, ❌ Android. Settings on desktop and the account menu on web open a
+dialog with the list to export (Library, the built-in smart playlists, your playlists) and its
+columns, grouped as Song, Details, Listening and File; the file is in the order the list's page
+shows. Columns, formatting (`h:mm:ss` lengths, `YYYY-MM-DD HH:mm` times, a UTF-8 BOM for
 Excel, formula-like text defused) and the file name live in
 [core/csvExport.ts](../packages/core/src/csvExport.ts). Plays and last played are this device's
 history. The chosen columns are kept in `localStorage` (`mv.export.fields`).

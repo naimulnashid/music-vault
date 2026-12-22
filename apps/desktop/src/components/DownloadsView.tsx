@@ -326,7 +326,6 @@ export function DownloadsView() {
           <TrackCollection
             page="downloads"
             sortId="downloads"
-            name="Downloads"
             tracks={pinnedTracks}
             toolbar={<h2 className="text-h2 font-bold">On this device</h2>}
           />

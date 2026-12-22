@@ -4,21 +4,23 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { AlertTriangle, Bell, CircleHelp, CloudOff, Download, LogIn, LogOut, RefreshCw, UserRound, WifiOff } from "lucide-react";
+import { AlertTriangle, Bell, CircleHelp, CloudOff, Download, FileSpreadsheet, LogIn, LogOut, RefreshCw, UserRound, WifiOff } from "lucide-react";
 import { installApp, useCanInstall } from "../lib/pwa";
 import { useAuthStore } from "../store/authStore";
 import { describeSyncStatus } from "@musicvault/core";
 import { useSyncStore } from "../store/syncStore";
 import { NotificationToggle } from "./NotificationToggle";
+import { ExportCsvDialog } from "@shared/components/ExportCsvDialog";
 import { Button } from "@shared/components/ui/Button";
 
-/** Top-bar avatar: account, sync state and app settings (notifications). */
+/** Top-bar avatar: account, sync state and app settings (notifications, export). */
 export function AccountMenu() {
   const router = useRouter();
   const status = useAuthStore((s) => s.status);
   const session = useAuthStore((s) => s.session);
   const signOut = useAuthStore((s) => s.signOut);
   const [open, setOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const canInstall = useCanInstall();
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -104,6 +106,15 @@ export function AccountMenu() {
               <NotificationToggle />
             </div>
             <div className="border-t border-border py-1.5">
+              <button
+                onClick={() => {
+                  setOpen(false);
+                  setExporting(true);
+                }}
+                className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+              >
+                <FileSpreadsheet className="w-4 h-4" /> Export (CSV)
+              </button>
               {canInstall && (
                 <button
                   onClick={() => {
@@ -133,6 +144,8 @@ export function AccountMenu() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ExportCsvDialog open={exporting} onClose={() => setExporting(false)} />
     </div>
   );
 }

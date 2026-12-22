@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
-import { Bell, DatabaseBackup, FolderOpen, Minus, Palette, Plus, RefreshCw, ZoomIn } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Bell, DatabaseBackup, FileSpreadsheet, FolderOpen, Minus, Palette, Plus, RefreshCw, ZoomIn } from "lucide-react";
 import { useBackupStore, type BackupPhase } from "../store/backupStore";
 import { useAuthStore } from "../store/authStore";
 import { useZoomStore, zoomPercent, ZOOM_STEPS } from "../store/zoomStore";
+import { ExportCsvDialog } from "@shared/components/ExportCsvDialog";
 import { ViewHeader } from "@shared/components/ViewHeader";
 import { NotificationToggle } from "./NotificationToggle";
 import { ThemeSwitcher } from "./ThemeSwitcher";
@@ -107,6 +108,18 @@ function BackupSection() {
   );
 }
 
+function ExportSection() {
+  const [open, setOpen] = useState(false);
+  return (
+    <Section icon={FileSpreadsheet} title="Export (CSV)">
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Choose songs and columns
+      </Button>
+      <ExportCsvDialog open={open} onClose={() => setOpen(false)} />
+    </Section>
+  );
+}
+
 function ZoomSection() {
   const zoom = useZoomStore((s) => s.zoom);
   const zoomIn = useZoomStore((s) => s.zoomIn);
@@ -136,6 +149,7 @@ export function SettingsView() {
       <ViewHeader title="Settings" />
       <div className="px-6 md:px-8 pb-10 space-y-6 max-w-4xl">
         <BackupSection />
+        <ExportSection />
         <Section icon={Palette} title="Appearance">
           <div className="-mx-4 max-w-md">
             <ThemeSwitcher />

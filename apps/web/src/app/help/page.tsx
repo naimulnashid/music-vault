@@ -63,8 +63,8 @@ export default function HelpPage() {
             reaches every device.
           </Li>
           <Li>
-            Export (CSV), the sheet icon above any song list on desktop and web, saves that list as
-            a spreadsheet with the columns you tick. Plays and last played are this device&apos;s.
+            Export (CSV), in Settings on desktop and in the account menu on web, saves the library
+            or a playlist as a spreadsheet with the columns you tick. Plays and last played are this device&apos;s.
           </Li>
         </ul>
 

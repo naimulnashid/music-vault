@@ -4,13 +4,17 @@ import {
   DEFAULT_EXPORT_FIELDS,
   EXPORT_FIELDS,
   EXPORT_FIELD_GROUPS,
+  SMART_PLAYLISTS,
+  computeSmartTracks,
   csvFileName,
   exportFieldsFrom,
   tracksToCsv,
 } from "@musicvault/core";
-import type { Track } from "@app/types";
+import { LIBRARY_SORT_ID, OWN_ORDER, RangeMenu, sortTracks, useTrackSortStore } from "@musicvault/ui";
+import { useLibraryStore } from "@app/store/libraryStore";
 import { useHistoryStore } from "../store/historyStore";
 import { emitAppError } from "../lib/errorBus";
+import { tracksOfPlaylist } from "../lib/smartEval";
 import { saveCsv } from "@app/lib/saveCsv";
 import { Dialog } from "./ui/Dialog";
 import { Button } from "./ui/Button";
@@ -28,27 +32,60 @@ function loadFields(): string[] {
 
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((k) => b.includes(k));
 
+const SMART_LISTS = SMART_PLAYLISTS.filter((s) => s.kind === "list");
+
 /**
- * "Export (CSV)": the songs of the list on screen, in its current order, with
- * the columns ticked here. Columns keep a fixed order whatever order they
- * were ticked in.
+ * The lists that can be exported: the library, the built-in smart playlists
+ * and the user's playlists. A list's value is its page's sort id, so the file
+ * comes out in the order that page shows.
+ */
+function useExportList(open: boolean, listId: string) {
+  const tracks = useLibraryStore((s) => s.tracks);
+  const playlists = useLibraryStore((s) => s.playlists);
+  const recentIds = useHistoryStore((s) => s.recentIds);
+  const playCounts = useHistoryStore((s) => s.playCounts);
+  const lastPlayedAt = useHistoryStore((s) => s.lastPlayedAt);
+  const sort = useTrackSortStore((s) => s.sorts[listId]) ?? OWN_ORDER;
+
+  const options = useMemo(
+    () => [
+      { value: LIBRARY_SORT_ID, label: "Library" },
+      ...SMART_LISTS.map((s) => ({ value: `smart:${s.key}`, label: s.label })),
+      ...playlists.map((p) => ({ value: `playlist:${p.id}`, label: p.name })),
+    ],
+    [playlists],
+  );
+  const songs = useMemo(() => {
+    if (!open) return [];
+    if (listId === LIBRARY_SORT_ID) return sortTracks(tracks, sort);
+    const smart = SMART_LISTS.find((s) => `smart:${s.key}` === listId);
+    if (smart) return sortTracks(computeSmartTracks(smart.key, tracks, { recentIds, playCounts }), sort);
+    const playlist = playlists.find((p) => `playlist:${p.id}` === listId);
+    return playlist ? sortTracks(tracksOfPlaylist(playlist, tracks, { playCounts, lastPlayedAt }), sort) : [];
+  }, [open, listId, tracks, playlists, recentIds, playCounts, lastPlayedAt, sort]);
+
+  return { options, songs, name: options.find((o) => o.value === listId)?.label ?? "" };
+}
+
+/**
+ * "Export (CSV)", opened from Settings (Windows) or the account menu (web):
+ * the songs of the list picked here, with the columns ticked here. Columns
+ * keep a fixed order whatever order they were ticked in.
  */
 export function ExportCsvDialog({
   open,
   onClose,
-  tracks,
-  listName,
 }: {
   open: boolean;
   onClose: () => void;
-  tracks: Track[];
-  /** Names the file: "music-vault-<list>-<date>.csv". */
-  listName: string;
 }) {
+  const [listId, setListId] = useState(LIBRARY_SORT_ID);
+  const { options, songs, name } = useExportList(open, listId);
   const [initial, setInitial] = useState<string[]>(loadFields);
   const [fields, setFields] = useState<string[]>(initial);
   useEffect(() => {
     if (!open) return;
+    setListId(LIBRARY_SORT_ID);
     const saved = loadFields();
     setInitial(saved);
     setFields(saved);
@@ -68,9 +105,9 @@ export function ExportCsvDialog({
       // Storage blocked: the choice is not remembered, the export still runs.
     }
     const { playCounts, lastPlayedAt } = useHistoryStore.getState();
-    const csv = tracksToCsv(tracks, fields, { playCounts, lastPlayedAt });
+    const csv = tracksToCsv(songs, fields, { playCounts, lastPlayedAt });
     onClose();
-    saveCsv(csvFileName(listName), csv).catch((err: unknown) =>
+    saveCsv(csvFileName(name), csv).catch((err: unknown) =>
       emitAppError(`Export failed: ${err instanceof Error ? err.message : String(err)}`),
     );
   };
@@ -78,10 +115,15 @@ export function ExportCsvDialog({
   return (
     <Dialog open={open} onClose={onClose} title="Export (CSV)" widthClass="max-w-3xl" dismissible={!changed}>
       <div className="px-5 pb-2 overflow-y-auto">
-        <p className="text-small text-text-dim tabular-nums">
-          {tracks.length.toLocaleString()} {tracks.length === 1 ? "song" : "songs"} · {fields.length}{" "}
-          {fields.length === 1 ? "column" : "columns"}
-        </p>
+        <div className="flex items-center gap-3">
+          <div className="min-w-0 [&>select]:max-w-full">
+            <RangeMenu label="Song list" options={options} value={listId} onChange={setListId} />
+          </div>
+          <p className="shrink-0 text-small text-text-dim tabular-nums">
+            {songs.length.toLocaleString()} {songs.length === 1 ? "song" : "songs"} · {fields.length}{" "}
+            {fields.length === 1 ? "column" : "columns"}
+          </p>
+        </div>
         {EXPORT_FIELD_GROUPS.map((group) => {
           const items = EXPORT_FIELDS.filter((f) => f.group === group);
           const keys = items.map((f) => f.key);
@@ -130,7 +172,7 @@ export function ExportCsvDialog({
         <Button variant="ghost" onClick={onClose}>
           Cancel
         </Button>
-        <Button variant="primary" onClick={exportNow} disabled={fields.length === 0 || tracks.length === 0}>
+        <Button variant="primary" onClick={exportNow} disabled={fields.length === 0 || songs.length === 0}>
           Export
         </Button>
       </div>

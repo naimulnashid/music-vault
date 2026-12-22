@@ -1,5 +1,5 @@
-import { evaluateSmartRules, type RuleTrackInput, type SmartRules } from "@musicvault/core";
-import type { Track } from "@app/types";
+import { emptySmartRules, evaluateSmartRules, type RuleTrackInput, type SmartRules } from "@musicvault/core";
+import type { Playlist, Track } from "@app/types";
 
 interface HistoryData {
   playCounts: Record<string, number>;
@@ -27,6 +27,13 @@ function toRuleInput(track: Track, history: HistoryData): RuleTrackInput {
     lastPlayedAt: history.lastPlayedAt[track.id],
     favorite: Boolean(track.favorite),
   };
+}
+
+/** A playlist's songs in its own order: the rules' matches for a smart one, the saved list otherwise. */
+export function tracksOfPlaylist(playlist: Playlist, tracks: Track[], history: HistoryData): Track[] {
+  if (playlist.isSmart) return evaluateSmartPlaylist(playlist.smartRules ?? emptySmartRules(), tracks, history);
+  const byId = new Map(tracks.map((t) => [t.id, t]));
+  return playlist.trackIds.map((id) => byId.get(id)).filter((t): t is Track => Boolean(t));
 }
 
 /** Run a smart playlist's rules against the library, returning full tracks in rule order. */

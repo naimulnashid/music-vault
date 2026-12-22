@@ -13,13 +13,23 @@
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
-> `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way.
+> `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
+> `v1.13.0`, 2026-12-23, published the same way.
 
 ---
 
 ## [Unreleased]
 
+## [1.13.0] - 2026-12-23
+
+CSV export moves off the song lists into one place. Versions: 1.13.0 everywhere; Android
+`versionCode 16`. The Android app is unchanged. No migration.
+
 ### Changed
+- Web and Windows: Export (CSV) is in one place, Settings on Windows and the account menu on the
+  web, instead of above every song list. Its dialog picks the list: Library, a built-in smart
+  playlist or one of your playlists, in the order its page shows. A single artist, genre or other
+  group, and Downloads, no longer export on their own.
 - Landing page: the Android screens show below the Windows and web ones instead of behind a tab.
 - Landing page: the headline is on one line, and a smart playlist's rules take the place of the
   playlist screenshot.

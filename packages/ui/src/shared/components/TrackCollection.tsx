@@ -1,10 +1,9 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
-import { FileSpreadsheet, LayoutGrid, List, ListRestart, MoreVertical, Pause, Play } from "lucide-react";
+import { LayoutGrid, List, ListRestart, MoreVertical, Pause, Play } from "lucide-react";
 import type { Track } from "@app/types";
 import { usePlayerStore } from "@app/store/playerStore";
 import { useVirtualRows } from "../hooks/useVirtualRows";
 import { AlbumArt } from "@app/components/AlbumArt";
-import { ExportCsvDialog } from "./ExportCsvDialog";
 import { NowPlayingBars } from "./NowPlayingBars";
 import { TrackList } from "./TrackList";
 import { useTrackMenu } from "./TrackMenu";
@@ -195,12 +194,10 @@ const SongCard = memo(function SongCard({
  * `toolbar` sits at the bar's start (a heading). The list sorts by its column
  * headers and the covers by a menu, which share one sort; a list with an order
  * of its own gets a button back to it. The list keeps
- * every TrackList feature; covers are for browsing and playing. The bar also
- * exports the list, as shown and in its order, to CSV.
+ * every TrackList feature; covers are for browsing and playing.
  */
 export function TrackCollection({
   page,
-  name,
   tracks,
   sortId,
   orderLabel = "Original order",
@@ -209,8 +206,6 @@ export function TrackCollection({
   ...listProps
 }: {
   page: string;
-  /** The list's name as the page shows it; names the exported file. */
-  name: string;
   tracks: Track[];
   /** Names this list's sort; the page's Play button uses the same one. */
   sortId: string;
@@ -219,7 +214,6 @@ export function TrackCollection({
   toolbar?: ReactNode;
 } & Omit<Parameters<typeof TrackList>[0], "tracks" | "sort" | "onSort" | "numbers">) {
   const [mode, setMode] = useViewMode(page);
-  const [exporting, setExporting] = useState(false);
   const { sort, sorted, setSort } = useSortedTracks(tracks, sortId);
   const ownOrder = sortId !== LIBRARY_SORT_ID;
   return (
@@ -248,19 +242,9 @@ export function TrackCollection({
               </Button>
             )
           )}
-          <button
-            onClick={() => setExporting(true)}
-            title="Export (CSV)"
-            aria-label="Export (CSV)"
-            className="w-8 h-8 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-          </button>
-          <span className="w-px h-4 mx-1 bg-border-strong" />
           <ViewToggle mode={mode} onChange={setMode} />
         </div>
       </div>
-      <ExportCsvDialog open={exporting} onClose={() => setExporting(false)} tracks={sorted} listName={name} />
       {mode === "covers" ? (
         <SongGrid tracks={sorted} />
       ) : (

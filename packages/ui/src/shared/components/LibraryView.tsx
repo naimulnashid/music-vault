@@ -31,7 +31,7 @@ export function LibraryView() {
       {tracks.length === 0 ? (
         <EmptyLibrary signedIn={signedIn} onUpload={() => openUpload()} />
       ) : (
-        <TrackCollection page="library" name="Library" tracks={tracks} sortId={LIBRARY_SORT_ID} />
+        <TrackCollection page="library" tracks={tracks} sortId={LIBRARY_SORT_ID} />
       )}
     </div>
   );
