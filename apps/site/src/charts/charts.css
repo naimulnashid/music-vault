@@ -1,0 +1,12 @@
+/*
+ * The live charts' stylesheet: the apps' own, for the components LiveCharts.tsx
+ * renders. It is applied inside a shadow root (mount.tsx), so neither it nor
+ * the page's stylesheet can restyle the other.
+ */
+@import "tailwindcss" source(none);
+@import "../../../../packages/ui/src/theme.css";
+@source "./*.tsx";
+@source "../../../../packages/ui/src/shared/components/StatsCharts.tsx";
+@source "../../../../packages/ui/src/shared/components/listeningHeatmap.tsx";
+@source "../../../../packages/ui/src/shared/components/ui/Chips.tsx";
+@source "../../../../packages/ui/src/onyx";

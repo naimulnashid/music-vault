@@ -1,4 +1,5 @@
 // @ts-check
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 
 // The site's own address is never written into the repo: private/publish.mjs
@@ -24,6 +25,10 @@ export default defineConfig({
   // No Markdown pages, and Shiki's inline styles would conflict with the CSP.
   markdown: {
     syntaxHighlight: false,
+  },
+  // For src/charts/charts.css only; the page's own stylesheet is plain CSS.
+  vite: {
+    plugins: [tailwindcss()],
   },
   devToolbar: {
     enabled: false,

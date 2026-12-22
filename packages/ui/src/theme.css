@@ -1,6 +1,7 @@
 /*
  * Music Vault's stylesheet, shared by apps/web and apps/desktop. Import it
- * right after `@import "tailwindcss"`.
+ * right after `@import "tailwindcss"`, with an `@source` for the components it
+ * uses, so Tailwind finds their class names.
  *
  * Every colour, size, radius and duration is an Onyx token from onyx/, copied
  * from the Onyx repo's dist/ and reference/ (the commit is in CLAUDE.md). The
@@ -10,9 +11,6 @@
 @import "./onyx/onyx.css";
 @import "./onyx/onyx-tailwind.css";
 @import "./onyx/components.css" layer(components);
-
-/* Tailwind scans the shared components for class names too. */
-@source "./";
 
 /* Screens without a pointer to hover with: what hover reveals is shown there. */
 @custom-variant touch (@media (hover: none));
@@ -96,7 +94,7 @@
   --player-panel: color-mix(in srgb, var(--surface) 85%, transparent);
   --art-edge: rgb(255 255 255 / 0.1);
 }
-:root[data-theme="light"] {
+:is(:root, .mv-theme)[data-theme="light"] {
   --player-ground: var(--canvas);
   --art-edge: rgb(0 0 0 / 0.1);
 }
@@ -108,8 +106,9 @@
  * hovers) is white with an edge: Onyx's surface-hover is made for white and is
  * 1.08:1 against the page. Inside a card, surface-hover is itself again.
  *
- * :root[...] outranks onyx.css's prefers-color-scheme block, here and below:
- * without it a light system keeps Onyx's own values.
+ * :is(:root, ...) outranks onyx.css's prefers-color-scheme block, here and
+ * below: without it a light system keeps Onyx's own values. .mv-theme is the
+ * landing page's charts, which carry their theme on their own root.
  */
 :root,
 [data-theme="dark"] {
@@ -118,7 +117,7 @@
   --control-edge: transparent;
   --chip: transparent;
 }
-:root[data-theme="light"] {
+:is(:root, .mv-theme)[data-theme="light"] {
   --frame: var(--surface);
   --frame-edge: var(--border-strong);
   --hover-on-surface: var(--surface-hover);
@@ -211,7 +210,7 @@
   --hm-4: oklch(from #2f80ed l c 293);
   --hm-5: oklch(from #6fb0ff l c 293);
 }
-:root[data-theme="light"] {
+:is(:root, .mv-theme)[data-theme="light"] {
   --hm-1: oklch(from #c7dcf8 l c 293);
   --hm-2: oklch(from #94bdf2 l c 293);
   --hm-3: oklch(from #5b99e8 l c 293);

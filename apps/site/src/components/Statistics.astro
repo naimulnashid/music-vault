@@ -1,0 +1,120 @@
+---
+/**
+ * The app's Statistics charts, live (src/charts/). They are React, which the
+ * rest of the page does not need, so they load only as the visitor nears them.
+ */
+import Shot from './Shot.astro';
+import { screenshot } from '../lib/screenshots';
+---
+
+<section class="section" id="statistics" aria-labelledby="statistics-title">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2 id="statistics-title">Your listening, charted.</h2>
+      <p class="lead">
+        These are the app's own charts, running here on an invented library. Change the range, or point at a chart
+        for its figures.
+      </p>
+    </div>
+
+    <!-- The outlines stand in until the charts are drawn in this element's shadow
+         root, which hides them. -->
+    <div class="live" data-live-charts>
+      <div class="outline chips"></div>
+      <div class="scores">{Array.from({ length: 6 }, () => <div class="outline" />)}</div>
+      <div class="outline activity"></div>
+      <div class="outline clock"></div>
+      <div class="outline months"></div>
+      <div class="pair"><div class="outline"></div><div class="outline"></div></div>
+      <div class="outline devices"></div>
+    </div>
+    <noscript>
+      <style>
+        .live {
+          display: none;
+        }
+      </style>
+      <Shot
+        class="frame"
+        shot={screenshot('statistics')}
+        alt="Statistics: summary cards, the listening activity chart and the listening clock"
+        widths={[640, 960, 1280, 1600]}
+        sizes="(min-width: 1480px) 1400px, calc(100vw - 80px)"
+      />
+    </noscript>
+  </div>
+</section>
+
+<script>
+  const host = document.querySelector<HTMLElement>('[data-live-charts]');
+  if (host) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        void import('../charts/mount').then(({ mount }) => mount(host)).catch(() => host.closest('section')?.remove());
+      },
+      { rootMargin: '1200px' },
+    );
+    observer.observe(host);
+  }
+</script>
+
+<style>
+  /* The charts' own heights on a wide page, so what follows does not jump. */
+  .live {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: clip;
+    overflow-clip-margin: 24px;
+    gap: 24px;
+  }
+
+  .outline {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .chips {
+    height: 32px;
+    border-radius: var(--radius-pill);
+    max-width: 560px;
+  }
+
+  .scores,
+  .pair {
+    display: grid;
+    gap: 12px;
+  }
+
+  .scores {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .scores .outline {
+    height: 88px;
+  }
+
+  .activity {
+    height: 396px;
+  }
+
+  .clock {
+    height: 356px;
+  }
+
+  .months {
+    height: 500px;
+  }
+
+  .pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .pair .outline,
+  .devices {
+    height: 356px;
+  }
+</style>

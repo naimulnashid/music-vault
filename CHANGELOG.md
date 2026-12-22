@@ -19,6 +19,10 @@
 
 ## [Unreleased]
 
+### Added
+- Landing page: the Statistics charts, live. The app's own charts run on the invented demo library, in
+  the page's theme, with the range buttons, tooltips and the full listening history.
+
 ### Changed
 - Web and Windows: a song list header sorts from anywhere in its column, not only on its text.
 - The web and Windows apps keep one copy of the 69 files they had in common, in

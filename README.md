@@ -290,7 +290,7 @@ builds by hand builds the Windows installer and a debug APK
 apps/desktop     Windows app: Tauri 2, React 19, TypeScript, Tailwind, a Rust audio engine
 apps/android     Android app: Kotlin, Jetpack Compose, Media3, Room
 apps/web         Web app: Next.js 16
-apps/site        Landing page: Astro, static, no client framework
+apps/site        Landing page: Astro, static, with the app's charts live
 packages/core    Shared TypeScript: sync engine, vault client, uploads, smart playlists, statistics
 packages/ui      Shared interface: the screens, styles and charts of the web and Windows apps
 supabase/        SQL migrations with row-level security, and the vault Edge Function
