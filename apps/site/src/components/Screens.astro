@@ -14,9 +14,9 @@ const desktop = [
     alt: 'The full player: the cover, title and artist, and the Up next queue beside them',
   },
   {
-    name: 'statistics',
-    caption: 'Statistics: listening time, activity and a six-month heatmap.',
-    alt: 'Statistics: summary cards, the listening activity chart and a six-month heatmap',
+    name: 'playlist',
+    caption: 'A playlist, in the order you drag it into.',
+    alt: 'A playlist page: a cover made of four albums, Play and Shuffle, and songs with drag handles',
   },
   {
     name: 'downloads',
@@ -271,8 +271,7 @@ const android = [
     gap: 36px 28px;
   }
 
-  /* Statistics is taller than the other captures; a shared 16:10 crop keeps
-     the grid even, showing the top of each screen. */
+  /* A shared 16:10 shape keeps the grid even whatever a capture's height. */
   .desktop-grid :global(.crop) {
     display: block;
     aspect-ratio: 16 / 10;

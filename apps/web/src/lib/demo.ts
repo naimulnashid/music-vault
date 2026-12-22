@@ -106,9 +106,19 @@ async function writeAudio(track: Track, seconds: number, tier: "pin" | "cache"):
   await audioPut({ trackId: track.id, fileName: track.id, tier, size: track.fileSize, addedAt: now, lastPlayedAt: now });
 }
 
+/** A vault cover key of the real shape; no such account or file exists. */
+const coverKey = (n: number) => `users/00000000-0000-0000-0000-000000000000/art/${n.toString(16).padStart(64, "0")}.jpg`;
+
 export async function loadDemo(): Promise<void> {
   const now = Date.now();
-  const tracks: Track[] = demoTracks(now).map((t) => ({ ...t, storageKey: undefined, lyricsText: DEMO_LYRICS[t.id] }));
+  const albumIndex = new Map(DEMO_ALBUMS.map((a, i) => [a.album, i]));
+  const tracks: Track[] = demoTracks(now).map((t) => ({
+    ...t,
+    storageKey: undefined,
+    // One per album: playlist covers are made of songs with different ones.
+    artworkKey: coverKey(albumIndex.get(t.album)! + 1),
+    lyricsText: DEMO_LYRICS[t.id],
+  }));
 
   const byId = new Map(tracks.map((t) => [t.id, t]));
   const pick = (ids: string[]) => ids.filter((id) => byId.has(id));
@@ -125,10 +135,12 @@ export async function loadDemo(): Promise<void> {
     },
   ];
 
-  // Covers: one per album, stored the way downloaded artwork is.
+  // Covers: one per album, cached the way fetched vault covers are.
   for (const [ai, a] of DEMO_ALBUMS.entries()) {
     const blob = await drawCover(a.colors, 1000 + ai * 37);
     for (const t of tracks.filter((x) => x.album === a.album)) await putArtwork(t.id, blob);
+    await putArtwork(`vault:${coverKey(ai + 1)}`, blob);
+    await putArtwork(`vault:${thumbKeyOf(coverKey(ai + 1))}`, blob);
   }
 
   // One artist with a photo of their own, cached the way a fetched vault cover is.

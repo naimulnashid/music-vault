@@ -24,6 +24,7 @@
   the page's theme, with the range buttons, tooltips and the full listening history.
 
 ### Changed
+- Landing page: a playlist takes the place of the Statistics screenshot, which the live charts repeat.
 - Web and Windows: a song list header sorts from anywhere in its column, not only on its text.
 - The web and Windows apps keep one copy of the 69 files they had in common, in
   `packages/ui/src/shared/`, instead of two. The Windows app's bundle came out byte for byte the same.

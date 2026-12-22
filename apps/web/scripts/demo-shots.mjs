@@ -22,6 +22,7 @@ const OUT = resolve(WEB, "..", "..", "docs", "screenshots");
 const SHOTS = [
   { name: "library", path: "/", wait: "main h1" },
   { name: "album", path: "/albums", click: "main >> text=Saltwater Hours", wait: "main h1" },
+  { name: "playlist", path: "/playlist/demo-pl-1", wait: "main h1 >> text=Road Trip" },
   { name: "now-playing", path: "/", openPlayer: true },
   { name: "statistics", path: "/stats", wait: "text=Last 6 months", height: 1240 },
   { name: "downloads", path: "/downloads", wait: "main h1" },
