@@ -21,6 +21,8 @@
 
 ### Changed
 - Landing page: the Android screens show below the Windows and web ones instead of behind a tab.
+- Landing page: the headline is on one line, and a smart playlist's rules take the place of the
+  playlist screenshot.
 
 ## [1.12.0] - 2026-12-22
 

@@ -22,11 +22,47 @@ const OUT = resolve(WEB, "..", "..", "docs", "screenshots");
 const SHOTS = [
   { name: "library", path: "/", wait: "main h1" },
   { name: "album", path: "/albums", click: "main >> text=Saltwater Hours", wait: "main h1" },
-  { name: "playlist", path: "/playlist/demo-pl-1", wait: "main h1 >> text=Road Trip" },
+  // A smaller window, so the dialog is large enough to read where the image is scaled down.
+  { name: "smart-playlist", path: "/", wait: "main h1", open: openSmartPlaylist, close: closeDialog, width: 1120, height: 700 },
   { name: "now-playing", path: "/", openPlayer: true },
   { name: "statistics", path: "/stats", wait: "text=Last 6 months", height: 1240 },
   { name: "downloads", path: "/downloads", wait: "main h1" },
 ];
+
+/** The New smart playlist dialog with a few rules filled in. Nothing is saved. */
+async function openSmartPlaylist(page) {
+  await page.click('button[aria-label="New smart playlist"]');
+  const dialog = page.getByRole("dialog");
+  await dialog.getByPlaceholder("Smart playlist name").fill("English indie and folk");
+  const add = (what, i) => dialog.getByRole("button", { name: what, exact: true }).nth(i).click();
+  const condition = async (i, field, op, value) => {
+    // Every rule row ends in its Remove button; group rows have their own.
+    const row = dialog.locator('div:has(> button[title="Remove rule"])').nth(i);
+    await row.locator("select").first().selectOption(field);
+    await row.locator("select").nth(1).selectOption(op);
+    await row.locator("input").first().fill(value);
+    await page.keyboard.press("Tab");
+  };
+  await add("Rule", 0);
+  await condition(0, "language", "is", "English");
+  await condition(1, "year", "gte", "2019");
+  await add("Group", 0);
+  // The group's own buttons come first in the page: it sits above the outer ones.
+  await add("Rule", 0);
+  await add("Rule", 0);
+  await condition(2, "genre", "is", "Indie Pop");
+  await condition(3, "genre", "is", "Folk");
+  await dialog.locator('div:has(> button[title="Remove group"]) > select').selectOption("or");
+  const sort = dialog.locator('div:has(> span:text-is("Sort by"))');
+  await sort.locator("select").first().selectOption("year");
+  await sort.locator("select").nth(1).selectOption("desc");
+  await sort.locator("input").fill("25");
+  await dialog.locator("h2").click(); // no focus ring in the picture
+}
+
+async function closeDialog(page) {
+  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
+}
 
 async function capture(browser) {
   mkdirSync(OUT, { recursive: true });
@@ -60,10 +96,11 @@ async function capture(browser) {
   for (const theme of ["dark", "light"]) {
     await setTheme(theme);
     for (const shot of SHOTS) {
-      await page.setViewportSize({ width: 1440, height: shot.height ?? 900 });
+      await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 });
       await go(shot.path);
       if (shot.click) await page.click(shot.click);
       if (shot.wait) await page.waitForSelector(shot.wait);
+      if (shot.open) await shot.open(page);
       // A click on the bar outside its controls opens the full player.
       if (shot.openPlayer) await title.click();
       await page.mouse.move(1, 1);
@@ -72,6 +109,7 @@ async function capture(browser) {
       const file = join(OUT, theme === "dark" ? `${shot.name}.webp` : `${shot.name}-light.webp`);
       await sharp(png).webp({ quality: 82 }).toFile(file);
       console.log("wrote", file);
+      if (shot.close) await shot.close(page);
       if (shot.openPlayer) {
         await title.click();
         await page.waitForTimeout(600);

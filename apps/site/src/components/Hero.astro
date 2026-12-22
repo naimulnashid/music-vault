@@ -66,14 +66,15 @@ import { LINKS } from '../lib/site';
   }
 
   h1 {
-    font-size: clamp(2.6rem, 7.2vw, var(--fs-hero));
+    font-size: clamp(2.6rem, 6vw, var(--fs-hero));
     font-weight: 680;
     letter-spacing: -0.045em;
     line-height: 1;
   }
 
+  /* One line where it fits; a narrow window breaks it at the comma only. */
   h1 .line {
-    display: block;
+    display: inline-block;
   }
 
   h1 .accent {
