@@ -163,6 +163,7 @@ fun TrackList(
             val isDraggingThis = draggingIndex == index
             Box(
                 modifier = Modifier
+                    .listCard(index, tracks.size)
                     .zIndex(if (isDraggingThis) 1f else 0f)
                     .graphicsLayer { translationY = if (isDraggingThis) dragOffset else 0f }
                     .then(if (isDraggingThis) Modifier.shadow(12.dp, RoundedCornerShape(12.dp)) else Modifier),

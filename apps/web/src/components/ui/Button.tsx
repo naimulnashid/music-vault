@@ -6,7 +6,7 @@ type Size = "sm" | "md" | "lg";
 // The primary fill never lightens on hover (its text would lose contrast); it gains a ring.
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)]",
-  secondary: "bg-surface-hover text-text hover:bg-border-strong",
+  secondary: "bg-surface-hover border border-control-edge text-text hover:bg-border-strong",
   ghost: "text-text-dim hover:text-text hover:bg-surface-hover",
   danger: "text-danger hover:bg-danger/10",
 };

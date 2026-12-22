@@ -55,6 +55,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -82,17 +85,19 @@ import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.screens.AlbumScreen
 import com.musicvault.ui.screens.ArtistScreen
 import com.musicvault.ui.screens.CollectionsScreen
-import com.musicvault.ui.screens.GroupScreen
-import com.musicvault.ui.screens.SettingsScreen
 import com.musicvault.ui.screens.DownloadsScreen
+import com.musicvault.ui.screens.GroupScreen
 import com.musicvault.ui.screens.GroupedBrowseScreen
+import com.musicvault.ui.screens.HeatmapScreen
 import com.musicvault.ui.screens.LibraryScreen
 import com.musicvault.ui.screens.PlaylistScreen
 import com.musicvault.ui.screens.SearchScreen
+import com.musicvault.ui.screens.SettingsScreen
 import com.musicvault.ui.screens.SmartPlaylistScreen
-import com.musicvault.ui.screens.HeatmapScreen
 import com.musicvault.ui.screens.StatsScreen
 import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.frame
+import com.musicvault.ui.theme.frameEdge
 import java.net.URLDecoder
 import java.net.URLEncoder
 
@@ -442,8 +447,9 @@ fun AppRoot() {
                 }
 
                 NavigationBar(
-                    containerColor = colors.canvas,
+                    containerColor = colors.frame,
                     tonalElevation = 0.dp,
+                    modifier = Modifier.edgeLine(colors.frameEdge, top = true),
                 ) {
                     TABS.forEach { tab ->
                         val selected = tab.route == selectedTab
@@ -492,6 +498,13 @@ fun AppRoot() {
     }
 }
 
+/** A hairline along a bar's edge, drawn over it so the bar keeps its height. */
+private fun Modifier.edgeLine(color: Color, top: Boolean) = drawWithContent {
+    drawContent()
+    val h = 1.dp.toPx()
+    drawRect(color, topLeft = Offset(0f, if (top) 0f else size.height - h), size = Size(size.width, h))
+}
+
 @Composable
 private fun TopBar(
     isTopLevel: Boolean,
@@ -510,6 +523,8 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .background(colors.frame)
+            .edgeLine(colors.frameEdge, top = false)
             .statusBarsPadding()
             .height(56.dp)
             .padding(start = 4.dp, end = 12.dp),

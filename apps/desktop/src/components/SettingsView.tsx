@@ -10,7 +10,7 @@ import { Button, IconButton } from "./ui/Button";
 
 function Section({ icon: Icon, title, children }: { icon: typeof Bell; title: string; children: ReactNode }) {
   return (
-    <section className="rounded-card bg-surface border border-border p-5">
+    <section className="rounded-card bg-surface border border-border shadow-(--shadow-card) p-5">
       <h2 className="flex items-center gap-2 font-bold mb-3">
         <Icon className="w-5 h-5 text-text-dim" />
         {title}

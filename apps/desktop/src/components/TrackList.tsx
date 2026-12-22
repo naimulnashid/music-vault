@@ -92,7 +92,7 @@ const TrackRow = memo(function TrackRow({
       onDoubleClick={() => handlePlay(index)}
       // Double-click plays; without this it would also select a word.
       onMouseDown={(e) => e.detail > 1 && e.preventDefault()}
-      className={`group flex items-center gap-3 mx-2 md:mx-4 px-2 h-14 rounded-control transition-colors duration-100 ${
+      className={`group flex items-center gap-3 px-2 h-14 rounded-control transition-colors duration-100 ${
         selected ? "bg-accent-dim" : menuOpen ? "bg-surface-hover" : "hover:bg-surface-hover"
       } ${isDragging ? "relative z-10 bg-border-strong shadow-xl" : ""}`}
     >
@@ -345,9 +345,11 @@ export function TrackList({ tracks, draggable, onReorder, onRemoveFromPlaylist, 
           </motion.div>
         )}
       </AnimatePresence>
-      {padTop > 0 && <div style={{ height: padTop }} />}
-      {rows}
-      {padBottom > 0 && <div style={{ height: padBottom }} />}
+      <div className="mv-list mx-2 md:mx-4">
+        {padTop > 0 && <div style={{ height: padTop }} />}
+        {rows}
+        {padBottom > 0 && <div style={{ height: padBottom }} />}
+      </div>
     </div>
   );
 

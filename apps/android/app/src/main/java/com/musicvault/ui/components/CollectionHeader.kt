@@ -3,6 +3,7 @@ package com.musicvault.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,8 @@ import androidx.compose.ui.unit.sp
 import com.musicvault.domain.model.Track
 import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.control
+import com.musicvault.ui.theme.frameEdge
 import com.musicvault.ui.theme.isDark
 
 /**
@@ -152,7 +155,8 @@ fun CollectionHeader(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(colors.surfaceHover)
+                        .background(colors.control)
+                        .border(1.dp, colors.frameEdge, CircleShape)
                         .clickable {
                             when {
                                 download.active.isNotEmpty() -> download.active.forEach { actions!!.cancelDownload(it) }

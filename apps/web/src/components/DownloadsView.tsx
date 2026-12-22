@@ -121,7 +121,7 @@ export function DownloadsView() {
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="rounded-card bg-surface border border-border p-5">
+              <div className="rounded-card bg-surface border border-border shadow-(--shadow-card) p-5">
                 <div className="flex items-center gap-4">
                   <ProgressRing ratio={aggTotal > 0 ? aggDownloaded / aggTotal : 0} size={44} />
                   <div className="min-w-0 flex-1">
@@ -165,7 +165,7 @@ export function DownloadsView() {
           )}
         </AnimatePresence>
 
-        <section className="rounded-card bg-surface border border-border p-5">
+        <section className="rounded-card bg-surface border border-border shadow-(--shadow-card) p-5">
           <div className="flex items-start gap-3">
             <CloudDownload className="w-5 h-5 text-text-dim mt-1.5" />
             <div className="flex-1 min-w-0">
@@ -185,7 +185,7 @@ export function DownloadsView() {
         </section>
 
         {cacheStats && !autoDownload && (
-          <section className="rounded-card bg-surface border border-border p-5">
+          <section className="rounded-card bg-surface border border-border shadow-(--shadow-card) p-5">
             <div className="flex flex-wrap items-center gap-3">
               <HardDrive className="w-5 h-5 text-text-dim" />
               <div className="flex-1 min-w-0">

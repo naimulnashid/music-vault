@@ -14,7 +14,7 @@ import { Combobox } from "./ui/Combobox";
  */
 
 export const inputClass =
-  "w-full px-3 py-2 text-small rounded-control bg-surface-hover border border-transparent hover:bg-border-strong focus:outline-none focus:border-accent focus:bg-surface-hover placeholder:text-text-faint transition-colors";
+  "w-full px-3 py-2 text-small rounded-control bg-surface-hover border border-border-input hover:bg-border-strong focus:outline-none focus:border-accent focus:bg-surface-hover placeholder:text-text-faint transition-colors";
 
 const LABELS = Object.fromEntries(EDITABLE_TRACK_FIELDS.map((f) => [f.key, f.label])) as Record<EditableTrackField, string>;
 const PLACEHOLDERS: Partial<Record<EditableTrackField, string>> = { release_date: "YYYY-MM-DD" };

@@ -26,7 +26,7 @@ export function Chips<T extends string>({
             aria-checked={active}
             onClick={() => onChange(o.key)}
             className={`relative h-8 px-3.5 rounded-full border text-small font-medium whitespace-nowrap transition-colors ${
-              active ? "border-accent-fill text-on-accent" : "border-border-strong text-text-dim hover:text-text hover:bg-surface-hover"
+              active ? "border-accent-fill text-on-accent" : "bg-chip border-border-strong text-text-dim hover:text-text hover:bg-surface-hover"
             }`}
           >
             {active && (

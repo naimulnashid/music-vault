@@ -13,13 +13,23 @@
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
-> `v1.8.0` and `v1.9.0`, both 2026-12-22, published the same way.
+> `v1.8.0`, `v1.9.0` and `v1.10.0`, all 2026-12-22, published the same way.
 
 ---
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-22
+
+A light theme with clear sections, and the landing page on Onyx. Versions: 1.10.0 everywhere;
+Android `versionCode 12`. No migration.
+
 ### Changed
+- Every app, light theme: the bars (and the sidebar on the web and Windows) are a white frame around
+  the grey page, song lists are white cards, and buttons and chips on the page are white with an
+  edge. They were all but the page's own grey (1.08:1). Dark looks the same.
+- Web and Windows: the fields in Edit details, Upload and the smart playlist rules have a visible
+  border in both themes. Recap, Downloads and Settings cards have the shadow Statistics cards have.
 - Landing page: on Onyx, like the apps. True black in dark and Onyx's grey in light, Geist, the
   apps' content width, and no small labels above headings. Section links sit beside the logo, the
   theme button shows the theme that is on, and every card lifts under the pointer.
@@ -27,6 +37,8 @@
 - The link preview image uses Geist on black.
 
 ### Fixed
+- Web and Windows: the listening heatmap is violet in the light theme when the system is light too;
+  it turned Onyx's blue.
 - Landing page: the header blurs what scrolls under it, and the diagram's parts appear in order;
   the build dropped the first and the page's security policy blocked the second.
 

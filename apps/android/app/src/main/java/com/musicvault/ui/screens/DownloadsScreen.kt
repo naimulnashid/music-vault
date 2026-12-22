@@ -321,6 +321,7 @@ private fun AutoCacheCard(usage: Long, max: Long, onMax: (Long) -> Unit, onClear
             selected = max,
             onSelect = onMax,
             inset = 0.dp,
+            onCard = true,
         )
         Text(
             "Songs you play are kept here so they don't download twice; the least recently played leave first when it's full.",

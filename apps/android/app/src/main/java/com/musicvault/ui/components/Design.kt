@@ -13,6 +13,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -42,11 +43,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,9 +60,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.control
+import com.musicvault.ui.theme.frameEdge
+import com.musicvault.ui.theme.isDark
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 
 /** Three bouncing bars marking the song that's playing; a play icon while it's paused. */
 @Composable
@@ -134,7 +141,7 @@ fun PillButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(stiffness = 600f), label = "press")
-    val bg = if (primary) colors.accentFill else colors.surfaceHover
+    val bg = if (primary) colors.accentFill else colors.control
     val fg = if (primary) colors.onAccent else colors.text
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -144,6 +151,7 @@ fun PillButton(
             .height(44.dp)
             .clip(CircleShape)
             .background(if (enabled) bg else bg.copy(alpha = 0.5f))
+            .border(1.dp, if (primary) Color.Transparent else colors.frameEdge, CircleShape)
             .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), enabled = enabled, onClick = onClick)
             .padding(contentPadding),
     ) {
@@ -164,6 +172,8 @@ fun <T> ChipRow(
     modifier: Modifier = Modifier,
     /** Side margin inside the scroll; 0 where the page already has one. */
     inset: Dp = 16.dp,
+    /** On a card, where the plain chip needs a fill of its own; elsewhere it is on the page. */
+    onCard: Boolean = false,
 ) {
     val colors = LocalOnyx.current
     Row(
@@ -172,7 +182,7 @@ fun <T> ChipRow(
     ) {
         options.forEach { (key, label) ->
             val active = key == selected
-            val bg by animateColorAsState(if (active) colors.accentFill else colors.surfaceHover, label = "chipBg")
+            val bg by animateColorAsState(if (active) colors.accentFill else if (onCard) colors.surfaceHover else colors.control, label = "chipBg")
             val fg by animateColorAsState(if (active) colors.onAccent else colors.text, label = "chipFg")
             Box(
                 contentAlignment = Alignment.Center,
@@ -180,6 +190,7 @@ fun <T> ChipRow(
                     .height(34.dp)
                     .clip(CircleShape)
                     .background(bg)
+                    .border(1.dp, if (active || onCard) Color.Transparent else colors.frameEdge, CircleShape)
                     .clickable { onSelect(key) }
                     .padding(horizontal = 14.dp),
             ) {
@@ -230,6 +241,28 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composa
             modifier = Modifier.weight(1f),
         )
         trailing()
+    }
+}
+
+/**
+ * Song row [index] of [count] in light: its slice of the white card the list
+ * sits on, rounded at the ends. Drawn behind the row, so its layout stays the
+ * same; nothing in dark.
+ */
+@Composable
+fun Modifier.listCard(index: Int, count: Int): Modifier {
+    val colors = LocalOnyx.current
+    if (colors.isDark) return this
+    val color = colors.surface
+    return drawBehind {
+        val r = CornerRadius(14.dp.toPx())
+        val top = if (index == 0) r else CornerRadius.Zero
+        val bottom = if (index == count - 1) r else CornerRadius.Zero
+        val inset = 8.dp.toPx()
+        drawPath(
+            Path().apply { addRoundRect(RoundRect(inset, 0f, size.width - inset, size.height, top, top, bottom, bottom)) },
+            color,
+        )
     }
 }
 

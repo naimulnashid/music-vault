@@ -1,6 +1,7 @@
 package com.musicvault.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,8 @@ import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.control
+import com.musicvault.ui.theme.frameEdge
 
 /** Library tab: every song, with sort chips; tapping a song plays from there. */
 @Composable
@@ -145,7 +148,8 @@ fun SearchField(
             .fillMaxWidth()
             .height(46.dp)
             .clip(RoundedCornerShape(23.dp))
-            .background(colors.surfaceHover)
+            .background(colors.control)
+            .border(1.dp, colors.frameEdge, RoundedCornerShape(23.dp))
             .padding(horizontal = 16.dp),
     ) {
         Icon(Icons.Rounded.Search, null, tint = colors.textDim, modifier = Modifier.size(20.dp))

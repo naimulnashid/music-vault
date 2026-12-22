@@ -53,7 +53,7 @@ export function RecapView() {
       <div className="pb-8">
         {recap.plays === 0 ? (
           <div className="p-6">
-            <div className="rounded-card border border-border bg-surface p-6 text-small text-text-dim">
+            <div className="rounded-card border border-border bg-surface shadow-(--shadow-card) p-6 text-small text-text-dim">
               No listening recorded in {activeYear} yet. Your recap grows as you play.
             </div>
           </div>
@@ -80,7 +80,7 @@ export function RecapView() {
             {/* Spotlights */}
             <div className="grid md:grid-cols-2 gap-4">
               {topArtist && (
-                <div className="rounded-control border border-border bg-surface p-6">
+                <div className="rounded-control border border-border bg-surface shadow-(--shadow-card) p-6">
                   <div className="text-caption uppercase tracking-wide text-text-dim mb-2">Top Artist</div>
                   <div className="text-h2 font-semibold truncate">{topArtist.name}</div>
                   <div className="text-small text-text-dim mt-1">
@@ -89,7 +89,7 @@ export function RecapView() {
                 </div>
               )}
               {topTrack && (
-                <div className="rounded-control border border-border bg-surface p-6">
+                <div className="rounded-control border border-border bg-surface shadow-(--shadow-card) p-6">
                   <div className="text-caption uppercase tracking-wide text-text-dim mb-2">Top Track</div>
                   <div className="text-h2 font-semibold truncate">{topTrack.title}</div>
                   <div className="text-small text-text-dim mt-1 truncate">
@@ -101,30 +101,30 @@ export function RecapView() {
 
             {/* Fun facts */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div className="rounded-card border border-border bg-surface p-4">
+              <div className="rounded-card border border-border bg-surface shadow-(--shadow-card) p-4">
                 <div className="text-h2 font-semibold">{recap.longestStreak} days</div>
                 <div className="text-caption text-text-dim">Longest streak</div>
               </div>
-              <div className="rounded-card border border-border bg-surface p-4">
+              <div className="rounded-card border border-border bg-surface shadow-(--shadow-card) p-4">
                 <div className="text-h2 font-semibold">{recap.peakDay ? recap.peakDay.key : "—"}</div>
                 <div className="text-caption text-text-dim">
                   Biggest day{recap.peakDay ? ` · ${formatHours(recap.peakDay.listenSeconds)}` : ""}
                 </div>
               </div>
-              <div className="rounded-card border border-border bg-surface p-4">
+              <div className="rounded-card border border-border bg-surface shadow-(--shadow-card) p-4">
                 <div className="text-h2 font-semibold">
                   {recap.mostActiveHour !== null ? hourLabel(recap.mostActiveHour) : "—"}
                 </div>
                 <div className="text-caption text-text-dim">Favourite hour</div>
               </div>
-              <div className="rounded-card border border-border bg-surface p-4">
+              <div className="rounded-card border border-border bg-surface shadow-(--shadow-card) p-4">
                 <div className="text-h2 font-semibold truncate">{recap.topGenres[0]?.name ?? "—"}</div>
                 <div className="text-caption text-text-dim">Top genre</div>
               </div>
             </div>
 
             {/* Month-by-month */}
-            <div className="rounded-control border border-border bg-surface p-6">
+            <div className="rounded-control border border-border bg-surface shadow-(--shadow-card) p-6">
               <div className="text-caption uppercase tracking-wide text-text-dim mb-4">Your year, month by month</div>
               <div className="flex items-end gap-2 h-28">
                 {recap.monthlySeconds.map((seconds, i) => (
@@ -147,7 +147,7 @@ export function RecapView() {
 
             {/* Top 5 lists */}
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="rounded-control border border-border bg-surface p-6">
+              <div className="rounded-control border border-border bg-surface shadow-(--shadow-card) p-6">
                 <div className="text-caption uppercase tracking-wide text-text-dim mb-3">Top Tracks</div>
                 <ol className="space-y-2">
                   {recap.topTracks.map((t, i) => (
@@ -164,7 +164,7 @@ export function RecapView() {
                   ))}
                 </ol>
               </div>
-              <div className="rounded-control border border-border bg-surface p-6">
+              <div className="rounded-control border border-border bg-surface shadow-(--shadow-card) p-6">
                 <div className="text-caption uppercase tracking-wide text-text-dim mb-3">Top Artists</div>
                 <ol className="space-y-2">
                   {recap.topArtists.map((a, i) => (

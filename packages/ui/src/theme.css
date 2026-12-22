@@ -17,6 +17,15 @@
 /* Screens without a pointer to hover with: what hover reveals is shown there. */
 @custom-variant touch (@media (hover: none));
 
+/* Inline, so each utility reads the value where it is used: the page, the frame
+   and the cards set these differently (see "Light surfaces"). */
+@theme inline {
+  --color-frame: var(--frame);
+  --color-frame-edge: var(--frame-edge);
+  --color-control-edge: var(--control-edge);
+  --color-chip: var(--chip);
+}
+
 /* Fontsource names the families "Geist Variable" and "Geist Mono Variable". */
 @theme {
   --font-sans: "Geist Variable", Geist, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
@@ -87,9 +96,53 @@
   --player-panel: color-mix(in srgb, var(--surface) 85%, transparent);
   --art-edge: rgb(255 255 255 / 0.1);
 }
-[data-theme="light"] {
+:root[data-theme="light"] {
   --player-ground: var(--canvas);
   --art-edge: rgb(0 0 0 / 0.1);
+}
+
+/*
+ * Light surfaces. Dark is one black sheet, so there these change nothing. In
+ * light the top bar and sidebar are a white frame around the grey page, song
+ * lists are white cards, and what sits straight on the grey (buttons, chips,
+ * hovers) is white with an edge: Onyx's surface-hover is made for white and is
+ * 1.08:1 against the page. Inside a card, surface-hover is itself again.
+ *
+ * :root[...] outranks onyx.css's prefers-color-scheme block, here and below:
+ * without it a light system keeps Onyx's own values.
+ */
+:root,
+[data-theme="dark"] {
+  --frame: var(--canvas);
+  --frame-edge: transparent;
+  --control-edge: transparent;
+  --chip: transparent;
+}
+:root[data-theme="light"] {
+  --frame: var(--surface);
+  --frame-edge: var(--border-strong);
+  --hover-on-surface: var(--surface-hover);
+}
+[data-theme="light"] .mv-frame {
+  --control-edge: var(--border-strong);
+}
+[data-theme="light"] .mv-page {
+  --surface-hover: var(--surface);
+  --control-edge: var(--border-strong);
+  --chip: var(--surface);
+}
+[data-theme="light"] .mv-page :is(.bg-surface, .mv-list) {
+  --surface-hover: var(--hover-on-surface);
+  --control-edge: transparent;
+  --chip: transparent;
+}
+[data-theme="light"] .mv-list {
+  padding-block: 4px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow-card);
 }
 
 /*
@@ -105,7 +158,7 @@
   --hm-4: oklch(from #2f80ed l c 293);
   --hm-5: oklch(from #6fb0ff l c 293);
 }
-[data-theme="light"] {
+:root[data-theme="light"] {
   --hm-1: oklch(from #c7dcf8 l c 293);
   --hm-2: oklch(from #94bdf2 l c 293);
   --hm-3: oklch(from #5b99e8 l c 293);

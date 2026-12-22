@@ -27,6 +27,16 @@ val OnyxColors.isDark: Boolean get() = canvas == OnyxDarkColors.canvas
 /** The full player keeps a charcoal ground in dark (owner, 2026-11-13); in light it is the page. */
 val OnyxColors.playerGround: Color get() = if (isDark) Color(0xFF0D0D10) else canvas
 
+/*
+ * Light surfaces, as on the web and Windows (theme.css): the top and bottom
+ * bars are a white frame around the grey page, and what sits straight on the
+ * grey is white with an edge, because surfaceHover is 1.08:1 against it. In
+ * dark these change nothing.
+ */
+val OnyxColors.frame: Color get() = if (isDark) canvas else surface
+val OnyxColors.frameEdge: Color get() = if (isDark) Color.Transparent else borderStrong
+val OnyxColors.control: Color get() = if (isDark) surfaceHover else surface
+
 fun vaultColors(theme: ThemeMode): OnyxColors =
     (if (theme == ThemeMode.DARK) OnyxDarkColors else OnyxLightColors).withAccent(OnyxAccent.Violet)
 

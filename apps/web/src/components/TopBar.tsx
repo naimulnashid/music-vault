@@ -55,7 +55,7 @@ export function TopBar() {
   };
 
   return (
-    <header className="h-16 shrink-0 flex items-center gap-2 md:gap-4 px-2 md:px-4 relative z-20">
+    <header className="mv-frame bg-frame border-b border-frame-edge h-16 shrink-0 flex items-center gap-2 md:gap-4 px-2 md:px-4 relative z-20">
       <div className="flex items-center gap-1 md:w-[13.5rem] shrink-0">
         <IconButton label="Menu" size="md" onClick={toggleSidebar} className="md:hidden">
           <MenuIcon className="w-5 h-5" />
@@ -94,7 +94,7 @@ export function TopBar() {
             }}
             placeholder="Search songs, albums, artists"
             spellCheck={false}
-            className="w-full h-11 pl-11 pr-10 rounded-full bg-surface-hover border border-transparent text-small text-text placeholder:text-text-faint transition-[background-color,border-color,box-shadow] duration-200 hover:bg-border-strong focus:outline-none focus:bg-surface focus:border-border focus:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.5)]"
+            className="w-full h-11 pl-11 pr-10 rounded-full bg-surface-hover border border-control-edge text-small text-text placeholder:text-text-faint transition-[background-color,border-color,box-shadow] duration-200 hover:bg-border-strong focus:outline-none focus:bg-surface focus:border-border focus:shadow-[0_8px_30px_-12px_rgb(0_0_0/0.5)]"
           />
           {search && (
             <button
@@ -114,7 +114,7 @@ export function TopBar() {
           <button
             onClick={() => openUpload()}
             title="Upload music to your vault"
-            className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-full text-small font-semibold text-text bg-surface-hover hover:bg-border-strong active:scale-[0.97] transition-[background-color,transform]"
+            className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-full text-small font-semibold text-text bg-surface-hover border border-control-edge hover:bg-border-strong active:scale-[0.97] transition-[background-color,transform]"
           >
             <UploadCloud className={`w-4 h-4 ${uploading ? "text-accent animate-pulse" : ""}`} />
             {uploading ? "Uploading…" : "Upload"}

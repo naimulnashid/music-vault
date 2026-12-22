@@ -26,7 +26,7 @@ const FIELD_KEYS: RuleField[] = (Object.keys(RULE_FIELDS) as RuleField[]).filter
 const NO_VALUE_OPS: RuleOp[] = ["isSet", "notSet", "isTrue", "isFalse"];
 
 const inputClass =
-  "px-2 py-1 text-small rounded bg-surface-hover border border-border outline-none focus:border-accent";
+  "px-2 py-1 text-small rounded bg-surface-hover border border-border-input outline-none focus:border-accent";
 
 function replaceAt(nodes: RuleNode[], index: number, node: RuleNode): RuleNode[] {
   return nodes.map((n, i) => (i === index ? node : n));

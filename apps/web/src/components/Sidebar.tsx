@@ -111,7 +111,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
   }
 
   return (
-    <div className="w-(--side-w) h-full flex flex-col bg-canvas md:bg-transparent">
+    <div className="w-(--side-w) h-full flex flex-col bg-frame">
       {/* Drawer header (mobile only; desktop has the top bar). */}
       <div className="md:hidden h-16 px-4 flex items-center justify-between shrink-0">
         <Logo className="flex" />
@@ -136,7 +136,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
         <div className="flex items-center gap-2 px-1">
           <button
             onClick={() => setCreating(true)}
-            className="flex-1 h-10 flex items-center justify-center gap-2 rounded-full bg-surface-hover hover:bg-border-strong text-small font-semibold transition-[background-color,transform] active:scale-[0.97]"
+            className="flex-1 h-10 flex items-center justify-center gap-2 rounded-full bg-surface-hover border border-control-edge hover:bg-border-strong text-small font-semibold transition-[background-color,transform] active:scale-[0.97]"
           >
             <Plus className="w-4 h-4" /> New playlist
           </button>
@@ -144,7 +144,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
             onClick={() => setSmartDialog(true)}
             title="New smart playlist"
             aria-label="New smart playlist"
-            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-surface-hover hover:bg-border-strong transition-[background-color,transform] active:scale-95"
+            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-surface-hover border border-control-edge hover:bg-border-strong transition-[background-color,transform] active:scale-95"
           >
             <ListFilterPlus className="w-4 h-4" />
           </button>

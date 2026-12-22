@@ -210,11 +210,11 @@ export default function MusicVaultApp() {
               )}
             </AnimatePresence>
             {/* Desktop: static column, full or icon rail */}
-            <div className="hidden md:block shrink-0">
+            <div className="mv-frame hidden md:block shrink-0 bg-frame border-r border-frame-edge">
               <Sidebar collapsed={sidebarCollapsed} />
             </div>
 
-            <main className="relative flex-1 min-w-0">
+            <main className="mv-page relative flex-1 min-w-0">
               <motion.div
                 key={viewKey}
                 initial={{ opacity: 0, y: 10 }}
