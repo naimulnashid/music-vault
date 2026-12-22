@@ -111,7 +111,7 @@ export function VolumeControl({
         step={0.05}
         onChange={(v) => setVolume(Math.round(v * 100) / 100)}
         formatTooltip={(v) => `${Math.round(v * 100)}%`}
-        className={wide ? "w-40" : "w-24"}
+        className={wide ? "w-40" : "w-16 xl:w-24"}
       />
     </div>
   );

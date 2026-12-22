@@ -12,11 +12,17 @@
 > Releases since: `v1.0.0` and `v1.1.0`, both 2026-10-15, published as source on the public repo
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
-> published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way.
+> published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
+> `v1.8.0`, 2026-12-22, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.8.0] - 2026-12-22
+
+Export any song list to a spreadsheet, Opus songs that play on Windows, and quieter album pages.
+Versions: 1.8.0 everywhere; Android `versionCode 10`. No migration.
 
 ### Added
 - Web and Windows: Export (CSV) in the bar above every song list (Library, playlists, smart
@@ -45,6 +51,8 @@
   button is no longer a button inside a button.
 - Web and Windows: the full player's side panel is more solid, so its small labels and the playing
   song's title reach 4.5:1 contrast on the demo library's artwork in both themes.
+- Web and Windows: every button in the player bar fits at 1024px, the width phones use. The one that
+  opens the full player ran off the right edge.
 - Android: white text on violet buttons and chips uses the darker accent fill (5.7:1, was 4.2:1).
 - Windows: Opus songs play in the app's own engine. It had no Opus decoder, so an Opus song
   showed "unsupported format" and the queue skipped to the next song; libopus now decodes them.

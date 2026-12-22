@@ -92,7 +92,7 @@ export function NowPlayingBar() {
 
       <div className="h-full flex items-center gap-3 px-3 md:px-4">
         {/* Song */}
-        <div className="flex items-center gap-3 min-w-0 flex-1 md:flex-none md:w-[30%]">
+        <div className="flex items-center gap-3 min-w-0 flex-1 md:flex-initial md:w-[30%]">
           <button
             onClick={() => currentTrack && toggleNowPlaying()}
             disabled={disabled}
@@ -157,7 +157,7 @@ export function NowPlayingBar() {
         </div>
 
         {/* Transport */}
-        <div className="flex items-center justify-center gap-1 md:gap-2 md:flex-1">
+        <div className="flex items-center justify-center gap-1 md:gap-2 lg:gap-1 xl:gap-2 md:flex-1">
           <span className="hidden lg:block w-12 text-right text-caption text-text-dim tabular-nums">{formatTime(currentTime)}</span>
           <ShuffleButton className="max-sm:hidden" iconClassName="w-5 h-5" />
           <IconButton label="Previous" size="md" onClick={prev} disabled={disabled} className="max-sm:hidden text-text!">
