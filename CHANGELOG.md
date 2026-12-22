@@ -19,6 +19,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Landing page: the Android screens show below the Windows and web ones instead of behind a tab.
+
 ## [1.12.0] - 2026-12-22
 
 The Android app loses its Downloads page and the statistics a phone has no room for. Versions: 1.12.0

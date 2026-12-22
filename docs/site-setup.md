@@ -7,9 +7,8 @@ private player, so its home page cannot be a public page.
 
 It makes no third-party requests: the font is self-hosted, the
 screenshots are the README's own (`docs/screenshots/`, imported at build time), and there is no
-analytics. The page itself needs almost no JavaScript: the screenshot tabs, closing the phone menu after a link is
-chosen, and the light/dark toggle in the header; without it, both screenshot sets show one after
-the other, the menu still works, and the page follows the system theme with the toggle hidden.
+analytics. The page itself needs almost no JavaScript: closing the phone menu after a link is
+chosen, and the light/dark toggle in the header; without it, the menu still works, and the page follows the system theme with the toggle hidden.
 
 The Statistics section is the exception. It runs the app's own chart components
 (`packages/ui/src/shared/components/StatsCharts.tsx`) on the demo library

@@ -64,68 +64,48 @@ const android = [
       </p>
     </div>
 
-    <!-- Without JavaScript both panels show, one after the other, under their
-         own headings. The script turns them into tabs. -->
-    <div class="tabs" data-tabs>
-      <div class="tablist" role="tablist" aria-label="Screenshots" hidden>
-        <button type="button" role="tab" id="tab-desktop" aria-controls="panel-desktop" aria-selected="true">
-          Windows and web
-        </button>
-        <button
-          type="button"
-          role="tab"
-          id="tab-android"
-          aria-controls="panel-android"
-          aria-selected="false"
-          tabindex="-1"
-        >
-          Android
-        </button>
-      </div>
+    <div class="panel">
+      <h3 class="panel-title">Windows and web</h3>
+      <ul class="desktop-grid">
+        {
+          desktop.map((item) => (
+            <li>
+              <figure>
+                <Shot
+                  class="frame crop"
+                  shot={screenshot(item.name)}
+                  alt={item.alt}
+                  widths={[480, 720, 960, 1200, 1440]}
+                  sizes="(min-width: 1480px) 686px, (min-width: 760px) calc(50vw - 54px), calc(100vw - 32px)"
+                />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
 
-      <div class="panel" id="panel-desktop" aria-labelledby="tab-desktop">
-        <h3 class="panel-title">Windows and web</h3>
-        <ul class="desktop-grid">
-          {
-            desktop.map((item) => (
-              <li>
-                <figure>
-                  <Shot
-                    class="frame crop"
-                    shot={screenshot(item.name)}
-                    alt={item.alt}
-                    widths={[480, 720, 960, 1200, 1440]}
-                    sizes="(min-width: 1480px) 686px, (min-width: 760px) calc(50vw - 54px), calc(100vw - 32px)"
-                  />
-                  <figcaption>{item.caption}</figcaption>
-                </figure>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="panel" id="panel-android" aria-labelledby="tab-android">
-        <h3 class="panel-title">Android</h3>
-        <ul class="android-row">
-          {
-            android.map((item) => (
-              <li>
-                <figure>
-                  <Shot
-                    class="phone"
-                    shot={screenshot(item.name)}
-                    alt={item.alt}
-                    widths={[240, 360, 480, 600]}
-                    sizes="(min-width: 1480px) 264px, (min-width: 760px) 18vw, 62vw"
-                  />
-                  <figcaption>{item.caption}</figcaption>
-                </figure>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+    <div class="panel">
+      <h3 class="panel-title">Android</h3>
+      <ul class="android-row">
+        {
+          android.map((item) => (
+            <li>
+              <figure>
+                <Shot
+                  class="phone"
+                  shot={screenshot(item.name)}
+                  alt={item.alt}
+                  widths={[240, 360, 480, 600]}
+                  sizes="(min-width: 1480px) 264px, (min-width: 760px) 18vw, 62vw"
+                />
+                <figcaption>{item.caption}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
     </div>
 
     <p class="note">
@@ -135,100 +115,11 @@ const android = [
   </div>
 </section>
 
-<script>
-  // The ARIA tabs pattern: arrow keys, Home and End move between tabs, and
-  // only the selected tab is in the Tab order.
-  for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
-    const tablist = root.querySelector<HTMLElement>('[role="tablist"]');
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    if (!tablist || tabs.length === 0) continue;
-
-    const panelOf = (tab: HTMLButtonElement) =>
-      document.getElementById(tab.getAttribute('aria-controls') ?? '');
-
-    const select = (next: HTMLButtonElement, focus: boolean) => {
-      for (const tab of tabs) {
-        const on = tab === next;
-        tab.setAttribute('aria-selected', String(on));
-        tab.tabIndex = on ? 0 : -1;
-        const panel = panelOf(tab);
-        if (panel) panel.hidden = !on;
-      }
-      if (focus) next.focus();
-    };
-
-    for (const panel of tabs.map(panelOf)) {
-      panel?.setAttribute('role', 'tabpanel');
-      panel?.setAttribute('tabindex', '0');
-    }
-    root.classList.add('is-tabbed');
-    tablist.hidden = false;
-    select(tabs[0], false);
-
-    tablist.addEventListener('click', (event) => {
-      const tab = (event.target as Element).closest<HTMLButtonElement>('[role="tab"]');
-      if (tab) select(tab, false);
-    });
-    tablist.addEventListener('keydown', (event) => {
-      const at = tabs.indexOf(document.activeElement as HTMLButtonElement);
-      if (at < 0) return;
-      const moves: Record<string, number> = {
-        ArrowRight: (at + 1) % tabs.length,
-        ArrowLeft: (at - 1 + tabs.length) % tabs.length,
-        Home: 0,
-        End: tabs.length - 1,
-      };
-      if (!(event.key in moves)) return;
-      event.preventDefault();
-      select(tabs[moves[event.key]], true);
-    });
-  }
-</script>
-
 <style>
   ul {
     list-style: none;
     margin: 0;
     padding: 0;
-  }
-
-  .tablist {
-    display: inline-flex;
-    gap: 4px;
-    margin-bottom: 32px;
-    padding: 4px;
-    border-radius: var(--radius-pill);
-    background: var(--surface);
-    border: 1px solid var(--border);
-  }
-
-  .tablist[hidden] {
-    display: none;
-  }
-
-  [role='tab'] {
-    min-height: 42px;
-    padding: 8px 20px;
-    border: 0;
-    border-radius: var(--radius-pill);
-    background: transparent;
-    color: var(--text-dim);
-    font: inherit;
-    font-size: var(--fs-small);
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background-color var(--dur) var(--ease),
-      color var(--dur) var(--ease);
-  }
-
-  [role='tab']:hover {
-    color: var(--text);
-  }
-
-  [role='tab'][aria-selected='true'] {
-    background: var(--accent-fill);
-    color: var(--on-accent);
   }
 
   .panel + .panel {
@@ -239,25 +130,6 @@ const android = [
     margin-bottom: 24px;
     font-size: var(--fs-h2);
     font-weight: 600;
-  }
-
-  /* Once the tabs work, the panel headings repeat the tab labels: hide them
-     visually but keep them for screen readers. */
-  .is-tabbed .panel + .panel {
-    margin-top: 0;
-  }
-
-  .is-tabbed .panel-title {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .panel:focus-visible {
-    outline-offset: 8px;
   }
 
   figcaption {
