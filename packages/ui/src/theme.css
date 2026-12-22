@@ -197,10 +197,6 @@
 .mv-list-head .num {
   width: 5.5rem;
 }
-/* A button is only as wide as its text, so it has to be pushed to the figures. */
-.mv-list-head .num .th-sort {
-  margin-left: auto;
-}
 
 /*
  * Heat ramp in the accent's hue (Onyx B10: Onyx ships blue only). Onyx's own

@@ -19,6 +19,9 @@
 
 ## [Unreleased]
 
+### Changed
+- Web and Windows: a song list header sorts from anywhere in its column, not only on its text.
+
 ## [1.11.0] - 2026-12-22
 
 Song lists sort by their column headers on the web and Windows. Versions: 1.11.0 everywhere; Android

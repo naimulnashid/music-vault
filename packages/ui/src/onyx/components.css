@@ -482,9 +482,11 @@ a.donut-legend-entry:focus-visible { outline: 2px solid var(--focus-ring); outli
 .table a:hover { color: var(--accent-bright); }
 .table a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
 
-/* The header's control inherits the header's look; aria-sort stays on the <th>. */
+/* The header's control inherits the header's look; aria-sort stays on the <th>.
+   Full width: a <button> is only as wide as its text, which left a number
+   column's label short of its figures. The link form fills the cell anyway. */
 .th-sort {
-  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 0.3rem;
+  all: unset; box-sizing: border-box; display: flex; width: 100%; align-items: center; gap: 0.3rem;
   cursor: pointer; transition: color var(--dur-fast) var(--ease);
 }
 /* Flex, not inline-flex: an inline box that starts with the empty arrow slot
