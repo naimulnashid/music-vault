@@ -149,6 +149,7 @@ fun UploadScreen(viewModel: VaultViewModel) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .background(colors.surface, RoundedCornerShape(10.dp))
                                 .border(1.dp, colors.border, RoundedCornerShape(10.dp))
                                 .padding(12.dp),
                         ) {
@@ -181,7 +182,7 @@ fun UploadScreen(viewModel: VaultViewModel) {
                                     }
                                 }
                             }
-                            coverError?.let { Text(it, color = androidx.compose.ui.graphics.Color(0xFFF87171), fontSize = 12.sp) }
+                            coverError?.let { Text(it, color = colors.danger, fontSize = 12.sp) }
                         }
                     }
                 }
@@ -235,7 +236,8 @@ private fun UploadRow(item: UploadItem, viewModel: VaultViewModel, running: Bool
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .border(1.dp, colors.border, RoundedCornerShape(10.dp))
+            .background(colors.surface, RoundedCornerShape(10.dp))
+                                .border(1.dp, colors.border, RoundedCornerShape(10.dp))
             .padding(10.dp),
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -361,7 +363,7 @@ private fun PasteDetailsDialog(rowId: String?, viewModel: VaultViewModel, onDism
 @Composable
 private fun StatusLine(item: UploadItem) {
     val colors = LocalOnyx.current
-    val red = androidx.compose.ui.graphics.Color(0xFFF87171)
+    val red = colors.danger
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         when (item.status) {
             UploadStatus.PREPARING -> {

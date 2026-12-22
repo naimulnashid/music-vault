@@ -124,7 +124,7 @@ fun AccountMenu(
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier
-                .padding(horizontal = 16.dp)
+                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
                 .background(colors.surfaceHover)

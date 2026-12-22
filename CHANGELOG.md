@@ -29,6 +29,11 @@
 - The web and Windows apps keep one copy of the 69 files they had in common, in
   `packages/ui/src/shared/`, instead of two. The Windows app's bundle came out byte for byte the same.
 
+### Fixed
+- Android, light theme: the fields in Edit details and Upload have a visible border, songs waiting to
+  upload sit on white cards, and errors and Delete use a red that reads on white (it was 2.8:1).
+- Android: the account menu leaves room under the theme switch.
+
 ## [1.11.0] - 2026-12-22
 
 Song lists sort by their column headers on the web and Windows. Versions: 1.11.0 everywhere; Android

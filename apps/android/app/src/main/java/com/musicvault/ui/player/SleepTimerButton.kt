@@ -65,7 +65,7 @@ fun SleepTimerButton(
             }
             if (active) {
                 DropdownMenuItem(
-                    text = { Text("Cancel timer", color = androidx.compose.ui.graphics.Color(0xFFF87171)) },
+                    text = { Text("Cancel timer", color = colors.danger) },
                     onClick = {
                         open = false
                         onCancel()

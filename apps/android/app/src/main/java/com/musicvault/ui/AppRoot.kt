@@ -171,12 +171,15 @@ fun AppRoot() {
         LaunchedEffect(Unit) {
             com.musicvault.demo.DemoShots.screens.collect { screen ->
                 nowPlayingExpanded = screen == "now-playing"
+                if (screen == "editor") vaultViewModel.openEditor(libraryViewModel.tracks.value.take(1).map { it.id }) else vaultViewModel.closeEditor()
                 val route = when (screen) {
                     "album" -> libraryViewModel.tracks.value.firstOrNull { it.album == "Saltwater Hours" }
                         ?.let { Routes.album(Albums.albumKey(it)) }
                     "statistics" -> Routes.STATS
                     "downloads" -> Routes.DOWNLOADS
                     "collections" -> Routes.COLLECTIONS
+                    "settings" -> Routes.SETTINGS
+                    "upload" -> Routes.UPLOAD
                     else -> Routes.TRACKS
                 } ?: Routes.TRACKS
                 // The album shot shows it under Collections, where albums are browsed from.

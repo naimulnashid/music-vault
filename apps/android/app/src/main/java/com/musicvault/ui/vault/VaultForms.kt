@@ -75,7 +75,7 @@ fun FieldInput(
         focusedTextColor = colors.text,
         unfocusedTextColor = colors.text,
         focusedBorderColor = colors.accent,
-        unfocusedBorderColor = colors.border,
+        unfocusedBorderColor = colors.borderInput,
         focusedLabelColor = colors.accent,
         unfocusedLabelColor = colors.textDim,
         cursorColor = colors.accent,

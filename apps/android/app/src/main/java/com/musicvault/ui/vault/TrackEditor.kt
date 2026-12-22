@@ -45,6 +45,7 @@ import com.musicvault.data.vault.TrackForm
 import com.musicvault.domain.Format
 import com.musicvault.domain.model.Track
 import com.musicvault.ui.theme.LocalOnyx
+import com.musicvault.ui.theme.frame
 
 /**
  * Edit track details — one track or several at once. Details live online:
@@ -79,7 +80,8 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.canvas)
+            // The header and the button row reach into the system bars.
+            .background(colors.frame)
             // Swallow touches so they never reach the list underneath.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
@@ -98,7 +100,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
             }
 
             Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.weight(1f).background(colors.canvas).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (single == null) {
@@ -137,7 +139,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
                     SectionLabel("From the audio file")
                     ReadOnlyFacts(single)
                 }
-                error?.let { Text(it, color = Color(0xFFF87171), fontSize = 12.sp) }
+                error?.let { Text(it, color = colors.danger, fontSize = 12.sp) }
                 Spacer(Modifier.size(8.dp))
             }
 
@@ -147,8 +149,8 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
             ) {
                 if (inVault.isNotEmpty()) {
                     TextButton(onClick = { confirmDelete = true }, enabled = !busy) {
-                        Icon(Icons.Rounded.CloudOff, null, tint = Color(0xFFF87171), modifier = Modifier.size(16.dp))
-                        Text(" Delete from vault", color = Color(0xFFF87171), fontSize = 13.sp)
+                        Icon(Icons.Rounded.CloudOff, null, tint = colors.danger, modifier = Modifier.size(16.dp))
+                        Text(" Delete from vault", color = colors.danger, fontSize = 13.sp)
                     }
                 }
                 Spacer(Modifier.weight(1f))
@@ -192,7 +194,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
                         busy = false
                         error = err
                     }
-                }) { Text("Delete", color = Color(0xFFF87171)) }
+                }) { Text("Delete", color = colors.danger) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("Keep") } },
         )
@@ -229,7 +231,7 @@ fun ConfirmDeleteFromVault(tracks: List<Track>, onConfirm: () -> Unit, onDismiss
         onDismissRequest = onDismiss,
         title = { Text("Delete from vault") },
         text = { Text("Delete $what from your vault? The audio is removed from the cloud, together with favorites, playlist entries and play history. This can't be undone.") },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete", color = Color(0xFFF87171)) } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete", color = LocalOnyx.current.danger) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Keep") } },
     )
 }

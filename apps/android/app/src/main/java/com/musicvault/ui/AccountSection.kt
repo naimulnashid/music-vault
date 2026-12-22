@@ -224,7 +224,7 @@ private fun AuthDialog(authViewModel: AuthViewModel, reauthEmail: String?, onDis
                 )
                 error?.let {
                     Spacer(Modifier.size(8.dp))
-                    Text(it, color = androidx.compose.ui.graphics.Color(0xFFF87171), fontSize = 12.sp)
+                    Text(it, color = LocalOnyx.current.danger, fontSize = 12.sp)
                 }
                 notice?.let {
                     Spacer(Modifier.size(8.dp))
