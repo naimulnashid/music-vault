@@ -21,7 +21,7 @@ npm run web:e2e                                      # Playwright — 2 specs
 
 | Suite | Runner | Files | Cases | Location |
 |---|---|---:|---:|---|
-| Core | vitest 3 | 10 | 174 | [packages/core/tests/](../packages/core/tests) |
+| Core | vitest 5 | 10 | 174 | [packages/core/tests/](../packages/core/tests) |
 | Vault function | vitest | 1 | 23 | [supabase/functions/vault/handler.test.ts](../supabase/functions/vault/handler.test.ts) |
 | Desktop / web | vitest | 1 + 1 | 4 + 4 | [vaultMerge.test.ts](../apps/desktop/src/lib/vaultMerge.test.ts), [vaultWeb.test.ts](../apps/web/src/lib/vaultWeb.test.ts) |
 | Rust | cargo | 6 modules | 19 | inline `#[cfg(test)]` in `src-tauri/src/` |
