@@ -248,7 +248,7 @@ button {
   cursor: pointer;
 }
 button:disabled {
-  cursor: default;
+  cursor: not-allowed;
 }
 
 :focus-visible {

@@ -1,7 +1,7 @@
 {
   "name": "music-vault-site",
   "private": true,
-  "version": "1.11.0",
+  "version": "1.11.1",
   "type": "module",
   "scripts": {
     "dev": "astro dev",
@@ -14,7 +14,7 @@
     "@fontsource-variable/geist-mono": "^5.2.7",
     "@musicvault/core": "*",
     "@musicvault/ui": "*",
-    "astro": "7.3.8",
+    "astro": "7.5.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
     "sharp": "^0.35.4"

@@ -13,11 +13,16 @@
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
-> `v1.8.0`, `v1.9.0`, `v1.10.0` and `v1.11.0`, all 2026-12-22, published the same way.
+> `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0` and `v1.11.1`, all 2026-12-22, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.11.1] - 2026-12-22
+
+Readable forms in Android's light theme, and patched build tools. Versions: 1.11.1 everywhere; Android
+`versionCode 14`. No migration.
 
 ### Added
 - Landing page: the Statistics charts, live. The app's own charts run on the invented demo library, in
@@ -29,9 +34,14 @@
 - The web and Windows apps keep one copy of the 69 files they had in common, in
   `packages/ui/src/shared/`, instead of two. The Windows app's bundle came out byte for byte the same.
 
+### Security
+- Build and test tools updated past known vulnerabilities: Vite 8.4.5, Astro 7.5.3, Vitest 5.1.2 and
+  css-what 8.1. None of them is part of the apps; `npm audit` reports nothing.
+
 ### Fixed
 - Android, light theme: the fields in Edit details and Upload have a visible border, songs waiting to
   upload sit on white cards, and errors and Delete use a red that reads on white (it was 2.8:1).
+- Web and Windows: the pointer shows "not allowed" over a button that is switched off.
 - Android: the account menu leaves room under the theme switch.
 
 ## [1.11.0] - 2026-12-22
