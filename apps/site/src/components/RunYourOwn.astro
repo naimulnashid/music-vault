@@ -36,7 +36,6 @@ const needs = [
 <section class="section" id="run" aria-labelledby="run-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">Run your own</p>
       <h2 id="run-title">Four steps, each with its own guide.</h2>
       <p class="lead">
         Music Vault has no shared server, so there is nothing to sign up for. You set up your own
@@ -118,18 +117,18 @@ const needs = [
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--accent-text);
-    font-weight: 800;
+    background: var(--accent-dim);
+    color: var(--accent-bright);
+    font-weight: 650;
   }
 
   .steps h3 {
     margin: 6px 0 8px;
-    font-size: 1.1875rem;
+    font-size: var(--fs-h2);
   }
 
   .steps p {
-    color: var(--muted);
+    color: var(--text-dim);
   }
 
   .step-link {
@@ -137,8 +136,8 @@ const needs = [
     align-items: center;
     gap: 6px;
     margin-top: 10px;
-    color: var(--accent-text);
-    font-weight: 700;
+    color: var(--accent-bright);
+    font-weight: 600;
     text-decoration: none;
   }
 
@@ -159,13 +158,13 @@ const needs = [
   .side-note {
     margin-top: 22px;
     padding-top: 20px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.9375rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: var(--fs-small);
   }
 
   .side-note strong {
-    color: var(--fg);
+    color: var(--text);
   }
 
   .side .buttons {

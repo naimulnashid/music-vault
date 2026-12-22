@@ -57,7 +57,6 @@ const android = [
 <section class="section" id="screens" aria-labelledby="screens-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">Screens</p>
       <h2 id="screens-title">See it before you set it up.</h2>
       <p class="lead">
         Windows and the web share these screens; Android has its own, built for touch. Each follows
@@ -95,8 +94,8 @@ const android = [
                     class="frame crop"
                     shot={screenshot(item.name)}
                     alt={item.alt}
-                    widths={[480, 720, 960, 1200]}
-                    sizes="(min-width: 1180px) 580px, (min-width: 760px) calc(50vw - 40px), calc(100vw - 32px)"
+                    widths={[480, 720, 960, 1200, 1440]}
+                    sizes="(min-width: 1480px) 686px, (min-width: 760px) calc(50vw - 54px), calc(100vw - 32px)"
                   />
                   <figcaption>{item.caption}</figcaption>
                 </figure>
@@ -117,8 +116,8 @@ const android = [
                     class="phone"
                     shot={screenshot(item.name)}
                     alt={item.alt}
-                    widths={[240, 360, 480]}
-                    sizes="(min-width: 1180px) 220px, (min-width: 760px) 18vw, 62vw"
+                    widths={[240, 360, 480, 600]}
+                    sizes="(min-width: 1480px) 264px, (min-width: 760px) 18vw, 62vw"
                   />
                   <figcaption>{item.caption}</figcaption>
                 </figure>
@@ -198,9 +197,9 @@ const android = [
     gap: 4px;
     margin-bottom: 32px;
     padding: 4px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--surface);
-    border: 1px solid var(--line);
+    border: 1px solid var(--border);
   }
 
   .tablist[hidden] {
@@ -211,25 +210,25 @@ const android = [
     min-height: 42px;
     padding: 8px 20px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: transparent;
-    color: var(--muted);
+    color: var(--text-dim);
     font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 700;
+    font-size: var(--fs-small);
+    font-weight: 600;
     cursor: pointer;
     transition:
-      background-color 0.2s var(--ease),
-      color 0.2s var(--ease);
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
   }
 
   [role='tab']:hover {
-    color: var(--fg);
+    color: var(--text);
   }
 
   [role='tab'][aria-selected='true'] {
-    background: var(--accent-strong);
-    color: #fff;
+    background: var(--accent-fill);
+    color: var(--on-accent);
   }
 
   .panel + .panel {
@@ -238,8 +237,8 @@ const android = [
 
   .panel-title {
     margin-bottom: 24px;
-    font-size: 1.375rem;
-    font-weight: 750;
+    font-size: var(--fs-h2);
+    font-weight: 600;
   }
 
   /* Once the tabs work, the panel headings repeat the tab labels: hide them
@@ -263,8 +262,8 @@ const android = [
 
   figcaption {
     margin-top: 14px;
-    color: var(--muted);
-    font-size: 0.9375rem;
+    color: var(--text-dim);
+    font-size: var(--fs-small);
   }
 
   .desktop-grid {
@@ -311,9 +310,9 @@ const android = [
     padding: 16px 20px;
     border-radius: var(--radius-sm);
     background: var(--surface);
-    border: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.9375rem;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: var(--fs-small);
   }
 
   @media (min-width: 760px) {

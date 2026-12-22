@@ -1,95 +1,26 @@
 /*
- * Music Vault landing page.
- *
- * Tokens follow apps/web/src/app/globals.css (dark-first, one accent: Vibrant
- * Violet #8b5cf6) so the site reads as part of the product. The theme follows
- * the visitor's system setting until they pick one with the header's toggle,
- * which sets data-theme="light" or "dark" on <html> (ThemeToggle.astro).
- *
- * Two additions for text contrast (WCAG AA): --accent-strong is the button
- * fill (white on #8b5cf6 is only 4.2:1, on #7c3aed it is 5.7:1), and
- * --accent-text is the accent used for small text on the page background.
+ * Music Vault landing page, on Onyx: the tokens are the app's own copy
+ * (packages/ui/src/onyx/onyx.css, loaded first by Base.astro) with the violet
+ * accent set by data-accent on <html>. The theme follows the visitor's system
+ * setting until they pick one with the header's toggle, which sets
+ * data-theme="light" or "dark" on <html> (ThemeToggle.astro).
  */
 
 :root {
-  color-scheme: dark;
+  /* Fontsource registers the variable fonts under these names. */
+  --font-sans: 'Geist Variable', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Cascadia Mono', ui-monospace, monospace;
 
-  --bg: #0d0d10;
-  --surface: #16161b;
-  --surface-2: #1f1f26;
-  --surface-3: #2a2a33;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.14);
-  --fg: #f4f4f7;
-  --muted: #a2a2ae;
-  --accent: #8b5cf6;
-  --accent-strong: #7c3aed;
-  --accent-strong-hover: #6d28d9;
-  --accent-text: #b79cfb;
-  --accent-soft: rgb(139 92 246 / 0.16);
-  --glow-1: rgb(139 92 246 / 0.32);
-  --glow-2: rgb(192 38 211 / 0.18);
-  --shadow: 0 40px 90px -30px rgb(0 0 0 / 0.85);
-  --header-bg: rgb(13 13 16 / 0.9);
-  --card-shadow: none;
+  --gutter: var(--space-4);
 
-  --font: 'Figtree Variable', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-  --radius: 18px;
-  --radius-sm: 12px;
-  --gutter: 16px;
-  --content: 1180px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Light: the system setting unless the visitor chose dark, or the visitor's
-   own choice. The two rules carry the same tokens; keep them in step. Cards
-   are white on a grey page with a soft shadow, the way the dark theme lifts
-   them off its background; a near-white page made them disappear. */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
-    color-scheme: light;
-
-    --bg: #ececf1;
-    --surface: #ffffff;
-    --surface-2: #e3e3ea;
-    --surface-3: #d5d5de;
-    --line: rgb(20 20 40 / 0.12);
-    --line-strong: rgb(20 20 40 / 0.2);
-    --card-shadow: 0 1px 2px rgb(20 20 40 / 0.05), 0 10px 28px -14px rgb(40 30 80 / 0.18);
-    --fg: #141419;
-    --muted: #55556a;
-    --accent-text: #6d28d9;
-    --accent-soft: rgb(139 92 246 / 0.12);
-    --glow-1: rgb(139 92 246 / 0.22);
-    --glow-2: rgb(192 38 211 / 0.1);
-    --shadow: 0 40px 80px -36px rgb(40 30 80 / 0.35);
-    --header-bg: rgb(236 236 241 / 0.92);
-  }
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-
-  --bg: #ececf1;
-  --surface: #ffffff;
-  --surface-2: #e3e3ea;
-  --surface-3: #d5d5de;
-  --line: rgb(20 20 40 / 0.12);
-  --line-strong: rgb(20 20 40 / 0.2);
-  --card-shadow: 0 1px 2px rgb(20 20 40 / 0.05), 0 10px 28px -14px rgb(40 30 80 / 0.18);
-  --fg: #141419;
-  --muted: #55556a;
-  --accent-text: #6d28d9;
-  --accent-soft: rgb(139 92 246 / 0.12);
-  --glow-1: rgb(139 92 246 / 0.22);
-  --glow-2: rgb(192 38 211 / 0.1);
-  --shadow: 0 40px 80px -36px rgb(40 30 80 / 0.35);
-  --header-bg: rgb(236 236 241 / 0.92);
+  /* A line straight on the page. Onyx's border shades are made for cards: on
+     the light canvas they are nearly the page's own colour. */
+  --page-line: color-mix(in srgb, var(--border-input) 50%, var(--canvas));
 }
 
 @media (min-width: 640px) {
   :root {
-    --gutter: 28px;
+    --gutter: var(--gutter-page);
   }
 }
 
@@ -109,10 +40,10 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font);
-  font-size: 1.0625rem;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -144,8 +75,8 @@ figure {
 h1,
 h2,
 h3 {
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 
 /* Lines fill the full width before wrapping (no balancing into shorter lines). */
@@ -161,17 +92,17 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
 }
 
 code {
-  font-family: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 0.88em;
   padding: 0.1em 0.35em;
-  border-radius: 6px;
-  background: var(--surface-2);
+  border-radius: var(--radius-xs);
+  background: var(--surface-hover);
 }
 
 .skip-link {
@@ -180,10 +111,10 @@ code {
   top: -100px;
   z-index: 100;
   padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--accent-strong);
-  color: #fff;
-  font-weight: 700;
+  border-radius: var(--radius-sm);
+  background: var(--accent-fill);
+  color: var(--on-accent);
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -207,43 +138,34 @@ code {
 
 .container {
   width: 100%;
-  max-width: calc(var(--content) + 2 * var(--gutter));
+  /* Onyx's one content width, gutters included. */
+  max-width: var(--content-max);
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
 .section {
-  padding-block: clamp(72px, 10vw, 120px);
+  padding-block: clamp(48px, 5vw, 80px);
 }
 
-.section + .section {
-  border-top: 1px solid var(--line);
+.section {
+  border-top: 1px solid var(--page-line);
 }
 
 /* Headings and lead paragraphs use the full content width. */
 .section-head {
-  margin-bottom: clamp(36px, 5vw, 56px);
-}
-
-.eyebrow {
-  display: inline-block;
-  margin-bottom: 14px;
-  color: var(--accent-text);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  margin-bottom: clamp(24px, 2.6vw, 40px);
 }
 
 .section-head h2 {
-  font-size: clamp(2rem, 4.4vw, 2.85rem);
-  font-weight: 800;
+  font-size: var(--fs-h1);
+  font-weight: 600;
 }
 
 .lead {
-  margin-top: 18px;
-  color: var(--muted);
-  font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+  margin-top: 12px;
+  color: var(--text-dim);
+  font-size: var(--fs-body);
 }
 
 /* ---- buttons ------------------------------------------------------------ */
@@ -261,16 +183,16 @@ code {
   gap: 10px;
   min-height: 48px;
   padding: 12px 22px;
-  border-radius: 999px;
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
-  font-weight: 700;
-  font-size: 1rem;
+  font-weight: 600;
+  font-size: var(--fs-small);
   line-height: 1.2;
   text-decoration: none;
   transition:
-    background-color 0.2s var(--ease),
-    border-color 0.2s var(--ease),
-    transform 0.2s var(--ease);
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 
 .button svg {
@@ -284,19 +206,19 @@ code {
 }
 
 .button-primary {
-  background: var(--accent-strong);
-  color: #fff;
-  box-shadow: 0 12px 30px -12px rgb(124 58 237 / 0.7);
+  background: var(--accent-fill);
+  color: var(--on-accent);
 }
 
+/* Onyx: a primary button keeps its fill on hover and gains the glow. */
 .button-primary:hover {
-  background: var(--accent-strong-hover);
+  box-shadow: 0 0 0 4px var(--accent-glow);
 }
 
 .button-secondary {
   background: var(--surface);
-  border-color: var(--line-strong);
-  color: var(--fg);
+  border-color: var(--border-strong);
+  color: var(--text);
 }
 
 .button-secondary:hover {
@@ -307,15 +229,29 @@ code {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: clamp(22px, 3vw, 30px);
-  box-shadow: var(--card-shadow);
+  padding: var(--pad-card);
+  box-shadow: var(--shadow-card);
+  transition:
+    translate var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+/* Cards lift and glow. `translate`, not `transform`: the scroll-in animation
+   (.reveal) keeps hold of transform after it ends. */
+.card:hover {
+  translate: 0 -3px;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow:
+    var(--shadow-card-hover),
+    0 0 28px -6px var(--accent-glow);
 }
 
 .card h3 {
-  font-size: 1.25rem;
-  font-weight: 750;
+  font-size: var(--fs-h2);
+  font-weight: 600;
 }
 
 .icon-tile {
@@ -324,9 +260,9 @@ code {
   width: 44px;
   height: 44px;
   margin-bottom: 18px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  border-radius: var(--radius-sm);
+  background: var(--accent-dim);
+  color: var(--accent-bright);
 }
 
 .icon-tile svg {
@@ -344,7 +280,7 @@ code {
 .ticks li {
   position: relative;
   padding-left: 26px;
-  color: var(--muted);
+  color: var(--text-dim);
 }
 
 .ticks li::before {
@@ -359,19 +295,19 @@ code {
 }
 
 .ticks strong {
-  color: var(--fg);
-  font-weight: 650;
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* ---- screenshots -------------------------------------------------------- */
 
 .frame {
   display: block;
-  border-radius: 14px;
+  border-radius: var(--radius);
   overflow: hidden;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-pop);
 }
 
 .frame img {
@@ -382,9 +318,9 @@ code {
   display: block;
   border-radius: 26px;
   overflow: hidden;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-pop);
 }
 
 .phone img {
@@ -425,5 +361,9 @@ code {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+
+  .card:hover {
+    translate: none;
   }
 }

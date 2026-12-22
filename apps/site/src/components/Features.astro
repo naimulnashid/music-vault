@@ -58,7 +58,6 @@ const groups: { icon: IconName; title: string; points: string[] }[] = [
 <section class="section" id="features" aria-labelledby="features-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">Features</p>
       <h2 id="features-title">A complete player for the music you already own.</h2>
       <p class="lead">
         There is no catalog to stream from: just your files, organized and playable everywhere.{' '}
@@ -101,7 +100,7 @@ const groups: { icon: IconName; title: string; points: string[] }[] = [
   }
 
   .lead a {
-    color: var(--accent-text);
+    color: var(--accent-bright);
     text-underline-offset: 3px;
   }
 
@@ -111,7 +110,7 @@ const groups: { icon: IconName; title: string; points: string[] }[] = [
     }
   }
 
-  @media (min-width: 1080px) {
+  @media (min-width: 960px) {
     .features {
       grid-template-columns: repeat(6, 1fr);
     }

@@ -20,13 +20,14 @@ const nav = [
       <span>Music Vault</span>
     </a>
 
-    <div class="header-end">
-      <nav class="nav-wide" aria-label="Main">
-        <ul>
-          {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
-        </ul>
-      </nav>
+    <!-- Links on the left, actions on the right: Onyx's top bar order. -->
+    <nav class="nav-wide" aria-label="Main">
+      <ul>
+        {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
 
+    <div class="header-end">
       <ThemeToggle />
 
       <!-- Wide screens: GitHub sits last, at the far right. On phones it is
@@ -74,32 +75,31 @@ const nav = [
     position: sticky;
     top: 0;
     z-index: 50;
-    background: var(--header-bg);
+    background: var(--topbar-bg);
     backdrop-filter: saturate(1.4) blur(14px);
-    -webkit-backdrop-filter: saturate(1.4) blur(14px);
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--border);
   }
 
   .header-inner {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 24px;
-    min-height: 64px;
+    min-height: var(--topbar-min-h);
   }
 
   .header-end {
     display: flex;
     align-items: center;
     gap: 12px;
+    margin-left: auto;
   }
 
   .brand {
     display: inline-flex;
     align-items: center;
     gap: 11px;
-    font-size: 1.125rem;
-    font-weight: 800;
+    font-size: var(--fs-h2);
+    font-weight: 650;
     letter-spacing: -0.02em;
     text-decoration: none;
   }
@@ -113,8 +113,7 @@ const nav = [
   .nav-wide {
     display: none;
     align-items: center;
-    /* With the 12px gap of .header-end, 28px from the links to the toggle. */
-    margin-right: 16px;
+    margin-left: 12px;
   }
 
   .nav-wide ul {
@@ -123,22 +122,22 @@ const nav = [
   }
 
   .nav-wide ul a {
-    color: var(--muted);
-    font-size: 0.9375rem;
+    color: var(--text-dim);
+    font-size: var(--fs-small);
     font-weight: 600;
     text-decoration: none;
-    transition: color 0.15s;
+    transition: color var(--dur-fast);
   }
 
   .nav-wide ul a:hover {
-    color: var(--fg);
+    color: var(--text);
   }
 
   .header-github {
     display: none;
     min-height: 40px;
     padding: 8px 16px;
-    font-size: 0.9375rem;
+    font-size: var(--fs-small);
   }
 
   .nav-narrow summary {
@@ -146,8 +145,8 @@ const nav = [
     place-items: center;
     width: 44px;
     height: 44px;
-    border-radius: 12px;
-    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
     cursor: pointer;
     list-style: none;
   }
@@ -176,9 +175,9 @@ const nav = [
     right: 0;
     top: 100%;
     padding: 8px var(--gutter) 20px;
-    background: var(--bg);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 30px 40px -20px rgb(0 0 0 / 0.5);
+    background: var(--canvas);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-pop);
   }
 
   .nav-narrow nav a {
@@ -186,9 +185,9 @@ const nav = [
     align-items: center;
     gap: 10px;
     padding: 14px 4px;
-    border-bottom: 1px solid var(--line);
-    font-size: 1.0625rem;
-    font-weight: 650;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--fs-body);
+    font-weight: 600;
     text-decoration: none;
   }
 

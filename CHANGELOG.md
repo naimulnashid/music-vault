@@ -19,6 +19,17 @@
 
 ## [Unreleased]
 
+### Changed
+- Landing page: on Onyx, like the apps. True black in dark and Onyx's grey in light, Geist, the
+  apps' content width, and no small labels above headings. Section links sit beside the logo, the
+  theme button shows the theme that is on, and every card lifts under the pointer.
+- Landing page: phones open the desktop layout, and the page can be installed.
+- The link preview image uses Geist on black.
+
+### Fixed
+- Landing page: the header blurs what scrolls under it, and the diagram's parts appear in order;
+  the build dropped the first and the page's security policy blocked the second.
+
 ## [1.9.0] - 2026-12-22
 
 Sort albums, a shorter sidebar and cleaner page headers. Versions: 1.9.0 everywhere; Android

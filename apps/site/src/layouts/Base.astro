@@ -1,6 +1,9 @@
 ---
-import '@fontsource-variable/figtree';
-import figtreeLatin from '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import geistLatin from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+// The apps' own copy of Onyx's tokens, so the site cannot drift from them.
+import '../../../../packages/ui/src/onyx/onyx.css';
 import '../styles/global.css';
 // The repository's social preview (1280x640) and the web app's touch icon,
 // used as they are so the site, GitHub and the app share one look.
@@ -19,17 +22,19 @@ const ogImage = new URL(socialPreview.src, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-accent="violet">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Phones get the desktop layout, zoomed out to fit; pinch to zoom in. The
+         narrow styles stay for small desktop windows. -->
+    <meta name="viewport" content="width=1024" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#0d0d10" data-scheme="dark" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f6f6f9" data-scheme="light" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" data-scheme="dark" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e6e6ea" data-scheme="light" media="(prefers-color-scheme: light)" />
     <!-- Before first paint: the theme chosen with the header toggle on an earlier
          visit, if any (ThemeToggle.astro). Inline so the page never flashes the
          other theme. -->
@@ -43,7 +48,8 @@ const ogImage = new URL(socialPreview.src, Astro.site);
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href={appleIcon.src} />
-    <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" href="/sitemap.xml" />
 
     <meta property="og:type" content="website" />

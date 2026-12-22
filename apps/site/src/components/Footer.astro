@@ -31,7 +31,7 @@ const links = [
 
 <style>
   .footer {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--page-line);
     background: var(--surface);
     padding-block: 40px;
   }
@@ -48,22 +48,22 @@ const links = [
   }
 
   .name {
-    font-weight: 800;
+    font-weight: 650;
   }
 
   .version {
     margin-left: 6px;
     padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--accent-soft);
-    color: var(--accent-text);
-    font-size: 0.8125rem;
-    font-weight: 700;
+    border-radius: var(--radius-pill);
+    background: var(--accent-dim);
+    color: var(--accent-bright);
+    font-size: var(--fs-caption);
+    font-weight: 600;
   }
 
   .by {
-    color: var(--muted);
-    font-size: 0.9375rem;
+    color: var(--text-dim);
+    font-size: var(--fs-small);
   }
 
   ul {
@@ -76,14 +76,14 @@ const links = [
   }
 
   a {
-    color: var(--muted);
-    font-size: 0.9375rem;
+    color: var(--text-dim);
+    font-size: var(--fs-small);
     font-weight: 600;
     text-decoration: none;
   }
 
   a:hover {
-    color: var(--fg);
+    color: var(--text);
     text-decoration: underline;
     text-underline-offset: 3px;
   }

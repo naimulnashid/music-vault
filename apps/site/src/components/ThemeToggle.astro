@@ -86,12 +86,12 @@ import Icon from './Icon.astro';
     width: 44px;
     height: 44px;
     padding: 0;
-    border-radius: 12px;
-    border: 1px solid var(--line-strong);
-    background: transparent;
-    color: var(--fg);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
     cursor: pointer;
-    transition: border-color 0.2s var(--ease);
+    transition: border-color var(--dur) var(--ease);
   }
 
   .theme-toggle[hidden] {
@@ -107,9 +107,9 @@ import Icon from './Icon.astro';
     height: 20px;
   }
 
-  /* The icon shows the theme a click switches to. */
-  .theme-toggle[data-current='dark'] :global(.icon-moon),
-  .theme-toggle[data-current='light'] :global(.icon-sun) {
+  /* The icon shows the theme that is on, as in the apps. */
+  .theme-toggle[data-current='dark'] :global(.icon-sun),
+  .theme-toggle[data-current='light'] :global(.icon-moon) {
     display: none;
   }
 
@@ -117,8 +117,6 @@ import Icon from './Icon.astro';
     .theme-toggle {
       width: 40px;
       height: 40px;
-      border-radius: 999px;
-      background: var(--surface);
     }
   }
 </style>

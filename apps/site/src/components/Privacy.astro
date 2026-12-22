@@ -34,7 +34,6 @@ const promises: { icon: IconName; title: string; text: string }[] = [
 <section class="section" id="privacy" aria-labelledby="privacy-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">Privacy</p>
       <h2 id="privacy-title">Your music stays yours.</h2>
       <p class="lead">
         Music Vault keeps one person's music in their own accounts.
@@ -100,16 +99,16 @@ const promises: { icon: IconName; title: string; text: string }[] = [
 
   .promises h3 {
     margin: 2px 0 8px;
-    font-size: 1.125rem;
+    font-size: var(--fs-h2);
   }
 
   .promises p {
-    color: var(--muted);
+    color: var(--text-dim);
   }
 
   .limits {
     margin-top: clamp(40px, 5vw, 56px);
-    border-color: var(--line-strong);
+    border-color: var(--border-strong);
   }
 
   .limits h3 {
@@ -118,14 +117,14 @@ const promises: { icon: IconName; title: string; text: string }[] = [
 
   .limits a,
   .report a {
-    color: var(--accent-text);
+    color: var(--accent-bright);
     text-underline-offset: 3px;
   }
 
   .report {
     margin-top: 20px;
-    color: var(--muted);
-    font-size: 0.9375rem;
+    color: var(--text-dim);
+    font-size: var(--fs-small);
   }
 
   @media (min-width: 760px) {
@@ -134,7 +133,7 @@ const promises: { icon: IconName; title: string; text: string }[] = [
     }
   }
 
-  @media (min-width: 1080px) {
+  @media (min-width: 960px) {
     .promises {
       grid-template-columns: repeat(3, 1fr);
     }

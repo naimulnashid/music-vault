@@ -38,7 +38,6 @@ const faqs = [
 <section class="section" id="faq" aria-labelledby="faq-title">
   <div class="container faq">
     <div class="section-head reveal">
-      <p class="eyebrow">FAQ</p>
       <h2 id="faq-title">Questions, answered.</h2>
     </div>
 
@@ -64,18 +63,18 @@ const faqs = [
   }
 
   .list {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--page-line);
   }
 
   /* Each question is a row that lights up under the pointer: a raised
      surface (white in the light theme), the question in the accent colour and
      the plus turning a quarter. */
   details {
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--page-line);
     transition:
-      background-color 0.2s var(--ease),
-      box-shadow 0.2s var(--ease),
-      border-radius 0.2s var(--ease);
+      background-color var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease),
+      border-radius var(--dur) var(--ease);
   }
 
   details:hover,
@@ -83,7 +82,7 @@ const faqs = [
     border-radius: var(--radius-sm);
     border-bottom-color: transparent;
     background: var(--surface);
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--shadow-card);
   }
 
   summary {
@@ -92,15 +91,15 @@ const faqs = [
     justify-content: space-between;
     gap: 20px;
     padding: 22px 18px;
-    font-size: 1.125rem;
-    font-weight: 700;
+    font-size: var(--fs-body);
+    font-weight: 600;
     cursor: pointer;
     list-style: none;
-    transition: color 0.2s var(--ease);
+    transition: color var(--dur) var(--ease);
   }
 
   summary:hover {
-    color: var(--accent-text);
+    color: var(--accent-bright);
   }
 
   summary:hover::after {
@@ -120,8 +119,8 @@ const faqs = [
     background:
       linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
       linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
-    color: var(--accent-text);
-    transition: transform 0.25s var(--ease);
+    color: var(--accent-bright);
+    transition: transform var(--dur-slow) var(--ease);
   }
 
   details[open] summary::after {
@@ -129,20 +128,19 @@ const faqs = [
   }
 
   details p {
-    max-width: 760px;
     padding: 0 18px 24px;
-    color: var(--muted);
+    color: var(--text-dim);
   }
 
   details p :global(a) {
-    color: var(--accent-text);
+    color: var(--accent-bright);
     text-underline-offset: 3px;
   }
 
   @media (min-width: 980px) {
     .faq {
-      grid-template-columns: 1fr 2fr;
-      gap: 64px;
+      grid-template-columns: minmax(380px, 1fr) 2fr;
+      gap: 48px;
     }
   }
 </style>

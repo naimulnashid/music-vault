@@ -19,7 +19,6 @@ const apps = [
 <section class="section" id="how" aria-labelledby="how-title">
   <div class="container">
     <div class="section-head reveal">
-      <p class="eyebrow">How it works</p>
       <h2 id="how-title">No shared server. Just your own two accounts.</h2>
       <p class="lead">
         Each install runs on its owner's free Supabase project and Cloudflare R2 bucket. The apps
@@ -47,57 +46,57 @@ const apps = [
           </marker>
         </defs>
 
-        <g class="d-step" style="--d: 0">
+        <g class="d-step" data-d="0">
           <rect class="d-group" x="1" y="1" width="250" height="398" rx="18"></rect>
           <text class="d-kicker" x="20" y="28">YOUR DEVICES</text>
         </g>
         {
           apps.map((app, i) => (
-            <g class="d-step" style={`--d: ${i + 1}`}>
+            <g class="d-step" data-d={i + 1}>
               <rect class="d-box" x="16" y={44 + i * 104} width="220" height="88" rx="12" />
               <text class="d-title" x="34" y={80 + i * 104}>{app.name}</text>
               <text class="d-sub" x="34" y={106 + i * 104}>{app.stack}</text>
             </g>
           ))
         }
-        <text class="d-note d-step" style="--d: 4" x="126" y="378" text-anchor="middle">Each keeps a local copy and works offline</text>
+        <text class="d-note d-step" data-d="4" x="126" y="378" text-anchor="middle">Each keeps a copy and works offline</text>
 
-        <g class="d-step d-grow" style="--d: 5">
+        <g class="d-step d-grow" data-d="5">
           <line class="d-edge" x1="252" y1="60" x2="498" y2="60" marker-start={`url(#${wide})`} marker-end={`url(#${wide})`}></line>
           <line class="d-flow d-flow-both" x1="266" y1="60" x2="484" y2="60"></line>
           <text class="d-label" x="375" y="48" text-anchor="middle">sync</text>
         </g>
-        <g class="d-step d-grow" style="--d: 6">
+        <g class="d-step d-grow" data-d="6">
           <line class="d-edge" x1="252" y1="200" x2="498" y2="200" marker-end={`url(#${wide})`}></line>
           <line class="d-flow" x1="266" y1="200" x2="484" y2="200"></line>
           <text class="d-label" x="375" y="188" text-anchor="middle">ask for a signed URL</text>
         </g>
-        <g class="d-step d-grow" style="--d: 7">
+        <g class="d-step d-grow" data-d="7">
           <line class="d-edge d-edge-accent" x1="252" y1="340" x2="498" y2="340" marker-start={`url(#${wideAccent})`} marker-end={`url(#${wideAccent})`}></line>
           <line class="d-flow d-flow-both" x1="266" y1="340" x2="484" y2="340"></line>
           <text class="d-label" x="375" y="328" text-anchor="middle">upload and download audio</text>
         </g>
 
-        <g class="d-step" style="--d: 6">
+        <g class="d-step" data-d="6">
           <rect class="d-box" x="500" y="0" width="259" height="120" rx="12"></rect>
           <text class="d-title" x="520" y="36">Supabase</text>
           <text class="d-sub" x="520" y="64">account · song details · playlists</text>
           <text class="d-sub" x="520" y="88">play history · sync state</text>
         </g>
 
-        <g class="d-step" style="--d: 7">
+        <g class="d-step" data-d="7">
           <rect class="d-box" x="500" y="160" width="259" height="80" rx="12"></rect>
           <text class="d-title" x="520" y="194">vault function</text>
           <text class="d-sub" x="520" y="220">signs short-lived URLs</text>
         </g>
 
-        <g class="d-step d-grow d-down" style="--d: 8">
+        <g class="d-step d-grow d-down" data-d="8">
           <line class="d-edge" x1="630" y1="242" x2="630" y2="292" marker-end={`url(#${wide})`}></line>
           <line class="d-flow" x1="630" y1="250" x2="630" y2="282"></line>
           <text class="d-label" x="642" y="272">holds the R2 keys</text>
         </g>
 
-        <g class="d-step d-pulse" style="--d: 8">
+        <g class="d-step d-pulse" data-d="8">
           <rect class="d-box d-box-accent" x="500" y="296" width="259" height="88" rx="12"></rect>
           <text class="d-title" x="520" y="332">Cloudflare R2</text>
           <text class="d-sub" x="520" y="358">your audio and covers</text>
@@ -123,55 +122,55 @@ const apps = [
           </marker>
         </defs>
 
-        <g class="d-step" style="--d: 0">
+        <g class="d-step" data-d="0">
           <rect class="d-group" x="1" y="1" width="358" height="152" rx="16"></rect>
           <text class="d-kicker" x="14" y="24">YOUR DEVICES</text>
         </g>
         {
           apps.map((app, i) => (
-            <g class="d-step" style={`--d: ${i + 1}`}>
+            <g class="d-step" data-d={i + 1}>
               <rect class="d-box" x={12 + i * 116} y="36" width="104" height="72" rx="10" />
               <text class="d-title d-small" x={64 + i * 116} y="68" text-anchor="middle">{app.short}</text>
               <text class="d-sub d-small" x={64 + i * 116} y="90" text-anchor="middle">{app.shortStack}</text>
             </g>
           ))
         }
-        <text class="d-note d-step" style="--d: 4" x="180" y="136" text-anchor="middle">Each keeps a local copy and works offline</text>
+        <text class="d-note d-step" data-d="4" x="180" y="136" text-anchor="middle">Each keeps a copy and works offline</text>
 
-        <g class="d-step d-grow d-down" style="--d: 4">
+        <g class="d-step d-grow d-down" data-d="4">
           <line class="d-edge" x1="24" y1="154" x2="24" y2="508"></line>
           <line class="d-flow" x1="24" y1="164" x2="24" y2="500"></line>
         </g>
 
-        <g class="d-step" style="--d: 5">
+        <g class="d-step" data-d="5">
           <line class="d-edge" x1="24" y1="236" x2="46" y2="236" marker-end={`url(#${narrow})`}></line>
           <rect class="d-box" x="48" y="184" width="311" height="104" rx="12"></rect>
-          <text class="d-kicker" x="64" y="208">SYNC BOTH WAYS</text>
-          <text class="d-title" x="64" y="234">Supabase</text>
-          <text class="d-sub d-small" x="64" y="256">account · song details · playlists</text>
-          <text class="d-sub d-small" x="64" y="276">play history · sync state</text>
+          <text class="d-label d-small" x="343" y="222" text-anchor="end">sync both ways</text>
+          <text class="d-title" x="64" y="222">Supabase</text>
+          <text class="d-sub d-small" x="64" y="246">account · song details · playlists</text>
+          <text class="d-sub d-small" x="64" y="267">play history · sync state</text>
         </g>
 
-        <g class="d-step" style="--d: 6">
+        <g class="d-step" data-d="6">
           <line class="d-edge" x1="24" y1="368" x2="46" y2="368" marker-end={`url(#${narrow})`}></line>
           <rect class="d-box" x="48" y="324" width="311" height="88" rx="12"></rect>
-          <text class="d-kicker" x="64" y="348">ASK FOR A SIGNED URL</text>
-          <text class="d-title" x="64" y="374">vault function</text>
-          <text class="d-sub d-small" x="64" y="396">signs short-lived URLs</text>
+          <text class="d-label d-small" x="343" y="362" text-anchor="end">ask for a signed URL</text>
+          <text class="d-title" x="64" y="362">vault function</text>
+          <text class="d-sub d-small" x="64" y="388">signs short-lived URLs</text>
         </g>
 
-        <g class="d-step d-grow d-down" style="--d: 7">
+        <g class="d-step d-grow d-down" data-d="7">
           <line class="d-edge" x1="204" y1="414" x2="204" y2="458" marker-end={`url(#${narrow})`}></line>
           <line class="d-flow" x1="204" y1="420" x2="204" y2="450"></line>
           <text class="d-label d-small" x="214" y="441">holds the R2 keys</text>
         </g>
 
-        <g class="d-step d-pulse" style="--d: 8">
+        <g class="d-step d-pulse" data-d="8">
           <line class="d-edge d-edge-accent" x1="24" y1="508" x2="46" y2="508" marker-end={`url(#${narrowAccent})`}></line>
           <rect class="d-box d-box-accent" x="48" y="462" width="311" height="96" rx="12"></rect>
-          <text class="d-kicker" x="64" y="486">UPLOAD AND DOWNLOAD</text>
-          <text class="d-title" x="64" y="512">Cloudflare R2</text>
-          <text class="d-sub d-small" x="64" y="534">your audio and covers</text>
+          <text class="d-label d-small" x="343" y="502" text-anchor="end">upload and download</text>
+          <text class="d-title" x="64" y="502">Cloudflare R2</text>
+          <text class="d-sub d-small" x="64" y="528">your audio and covers</text>
         </g>
       </svg>
     </figure>
@@ -228,9 +227,9 @@ const apps = [
 
 <style>
   .diagram {
-    max-width: 880px;
+    max-width: 960px;
     margin: 0 auto clamp(48px, 6vw, 72px);
-    color: var(--muted);
+    color: var(--text-dim);
   }
 
   .diagram-wide {
@@ -256,19 +255,19 @@ const apps = [
     width: 100%;
     height: auto;
     overflow: visible;
-    font-family: var(--font);
+    font-family: var(--font-sans);
   }
 
   .d-group {
     fill: none;
-    stroke: var(--line-strong);
+    stroke: var(--border-strong);
     stroke-width: 1.5;
     stroke-dasharray: 6 6;
   }
 
   .d-box {
     fill: var(--surface);
-    stroke: var(--line-strong);
+    stroke: var(--border-strong);
     stroke-width: 1.5;
   }
 
@@ -277,34 +276,34 @@ const apps = [
   }
 
   .d-title {
-    fill: var(--fg);
+    fill: var(--text);
     font-size: 18px;
-    font-weight: 750;
+    font-weight: 600;
   }
 
   .d-sub {
-    fill: var(--muted);
+    fill: var(--text-dim);
     font-size: 14px;
     font-weight: 500;
   }
 
   .d-kicker {
-    fill: var(--accent-text);
+    fill: var(--accent-bright);
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 650;
     letter-spacing: 0.1em;
   }
 
   .d-note {
-    fill: var(--muted);
+    fill: var(--text-dim);
     font-size: 12.5px;
     font-style: italic;
   }
 
   .d-label {
-    fill: var(--fg);
+    fill: var(--text);
     font-size: 13.5px;
-    font-weight: 650;
+    font-weight: 600;
   }
 
   .d-small.d-title {
@@ -328,6 +327,17 @@ const apps = [
   .d-marker-accent {
     fill: var(--accent);
   }
+
+  /* The order parts appear in. Attributes, not style attributes: the CSP blocks those. */
+  [data-d='0'] { --d: 0; }
+  [data-d='1'] { --d: 1; }
+  [data-d='2'] { --d: 2; }
+  [data-d='3'] { --d: 3; }
+  [data-d='4'] { --d: 4; }
+  [data-d='5'] { --d: 5; }
+  [data-d='6'] { --d: 6; }
+  [data-d='7'] { --d: 7; }
+  [data-d='8'] { --d: 8; }
 
   /* Dots that travel along a connection, drawn over its line. */
   .d-flow {
@@ -401,7 +411,7 @@ const apps = [
 
   @keyframes d-pulse {
     50% {
-      filter: drop-shadow(0 0 10px rgb(139 92 246 / 0.55));
+      filter: drop-shadow(0 0 12px var(--accent-glow));
     }
   }
 
@@ -413,35 +423,22 @@ const apps = [
     list-style: none;
   }
 
-  .points li {
-    transition:
-      transform 0.25s var(--ease),
-      border-color 0.25s var(--ease),
-      box-shadow 0.25s var(--ease);
-  }
-
-  .points li:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent);
-    box-shadow: 0 18px 40px -22px rgb(124 58 237 / 0.55);
-  }
-
   .points h3 {
     margin-bottom: 10px;
-    font-size: 1.125rem;
+    font-size: var(--fs-h2);
   }
 
   .points p {
-    color: var(--muted);
+    color: var(--text-dim);
   }
 
   .more {
     margin-top: 28px;
-    color: var(--muted);
+    color: var(--text-dim);
   }
 
   .more a {
-    color: var(--accent-text);
+    color: var(--accent-bright);
     text-underline-offset: 3px;
   }
 
