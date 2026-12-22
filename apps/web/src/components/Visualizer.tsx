@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Activity, AudioLines, AudioWaveform, X } from "lucide-react";
-import { PanelHeader } from "./PanelHeader";
+import { PanelHeader } from "@shared/components/PanelHeader";
 import { useUiStore } from "../store/uiStore";
 import { audioEngine } from "../lib/audioEngine";
-import { createFrame, FREQ_BINS, loadVizMode, saveVizMode, VizRenderer, WAVE_SAMPLES, type VizFrame, type VizMode } from "../lib/vizRender";
+import { createFrame, FREQ_BINS, loadVizMode, saveVizMode, VizRenderer, WAVE_SAMPLES, type VizFrame, type VizMode } from "@shared/lib/vizRender";
 
 const MODES: { key: VizMode; label: string; Icon: typeof AudioLines }[] = [
   { key: "bars", label: "Bars", Icon: AudioLines },

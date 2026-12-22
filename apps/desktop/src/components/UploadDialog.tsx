@@ -1,12 +1,12 @@
 import { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useModalFocus } from "./ui/useModalFocus";
+import { useModalFocus } from "@shared/components/ui/useModalFocus";
 import { AlertCircle, CheckCircle2, ClipboardPaste, FilePlus2, Link2, Loader2, Replace, UploadCloud, X } from "lucide-react";
 import { formatTime } from "@musicvault/core";
 import { useUploadStore, type UploadItem } from "../store/uploadStore";
-import { SHARED_FIELDS, UPLOAD_FORM_FIELDS } from "../lib/trackForm";
+import { SHARED_FIELDS, UPLOAD_FORM_FIELDS } from "@shared/lib/trackForm";
 import { CoverControl, FieldInput } from "./TrackFields";
-import { PasteDetailsDialog } from "./PasteDetailsDialog";
+import { PasteDetailsDialog } from "@shared/components/PasteDetailsDialog";
 import { stagedArtworkPath } from "../lib/covers";
 
 /**

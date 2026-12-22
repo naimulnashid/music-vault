@@ -9,7 +9,7 @@ const emitAppError = vi.fn();
 const dir = { path: "D:/Music Vault", defaultPath: "C:/AppData/downloads" };
 
 vi.mock("@tauri-apps/plugin-dialog", () => ({ open }));
-vi.mock("../lib/errorBus", () => ({ emitAppError }));
+vi.mock("@shared/lib/errorBus", () => ({ emitAppError }));
 vi.mock("../lib/vault", () => ({ ensureVaultLocal: vi.fn() }));
 vi.mock("./libraryStore", () => ({ useLibraryStore: { getState: () => ({ tracks: [] }), subscribe: vi.fn() } }));
 vi.mock("../lib/ipc", () => ({

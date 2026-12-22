@@ -1,5 +1,5 @@
 import { useVaultArtUrl } from "../lib/artwork";
-import { useArtistPhotoStore } from "../store/artistPhotoStore";
+import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
 import { AlbumArt, artKeyOf, type ArtSource } from "./AlbumArt";
 
 /**

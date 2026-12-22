@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { fetchVaultArt } from "../lib/vault";
-import { useArtistPhotoStore } from "../store/artistPhotoStore";
+import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
 import { useLibraryStore } from "../store/libraryStore";
 import { AlbumArt, artKeyOf, type ArtSource } from "./AlbumArt";
 

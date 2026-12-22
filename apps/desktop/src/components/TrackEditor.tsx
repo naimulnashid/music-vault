@@ -1,7 +1,7 @@
 import { useId, useRef, useEffect, useMemo, useState } from "react";
-import { isSaveKey } from "./ui/saveKey";
+import { isSaveKey } from "@shared/components/ui/saveKey";
 import { createPortal } from "react-dom";
-import { useModalFocus } from "./ui/useModalFocus";
+import { useModalFocus } from "@shared/components/ui/useModalFocus";
 import { CloudOff, Loader2, X } from "lucide-react";
 import { formatTime, type EditableTrackField, type PreparedCover } from "@musicvault/core";
 import { useUiStore } from "../store/uiStore";
@@ -10,7 +10,7 @@ import { useAuthStore } from "../store/authStore";
 import { vaultAdoptArt, vaultPutFile, type PreparedCoverDto } from "../lib/ipc";
 import { vaultApi } from "../lib/vault";
 import { confirmDeleteFromVault } from "../lib/vaultActions";
-import { commonValues, EDITOR_FIELDS, patchInput, valuesFromTrack, type FormValues } from "../lib/trackForm";
+import { commonValues, EDITOR_FIELDS, patchInput, valuesFromTrack, type FormValues } from "@shared/lib/trackForm";
 import { CoverControl, FieldInput } from "./TrackFields";
 import { stagedArtworkPath } from "../lib/covers";
 import type { Track } from "../types";

@@ -19,15 +19,15 @@ import { IdbSyncStorage } from "../lib/syncStorage";
 import { pendingTrackEdits, projectRows } from "../lib/trackMap";
 import { removeAudio } from "../lib/audioCache";
 import { nowIso, refFromTrack, setSyncEnqueue } from "../lib/syncBus";
-import { loadLastPlayback } from "../lib/lastPlayback";
+import { loadLastPlayback } from "@shared/lib/lastPlayback";
 import type { Playlist, Track } from "../types";
 import { useAuthStore } from "./authStore";
 import { useLibraryStore } from "./libraryStore";
 import { useSettingsStore } from "./settingsStore";
 import { usePlayerStore } from "./playerStore";
 import { refreshStatsIfLoaded, resetStats } from "./statsStore";
-import { useArtistPhotoStore } from "./artistPhotoStore";
-import { useCollectionCoverStore } from "./collectionCoverStore";
+import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
+import { useCollectionCoverStore } from "@shared/store/collectionCoverStore";
 import { useDownloadStore } from "./downloadStore";
 import { forgetSignedUrls } from "../lib/vault";
 

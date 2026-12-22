@@ -33,6 +33,7 @@
     "android:demo-shots": "node apps/android/scripts/demo-shots.mjs",
     "video:render": "npm run render --prefix video/remotion",
     "android:demo-video": "node apps/android/scripts/demo-video.mjs",
-    "ui:typecheck": "npm run typecheck -w @musicvault/ui"
+    "ui:typecheck": "npm run typecheck -w @musicvault/ui",
+    "ui:lint": "npm run lint -w @musicvault/ui"
   }
 }

@@ -4,12 +4,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { useDownloadStore } from "../store/downloadStore";
 import { useLibraryStore } from "../store/libraryStore";
 import type { Track } from "../types";
-import { ViewHeader } from "./ViewHeader";
-import { TrackCollection } from "./TrackCollection";
+import { ViewHeader } from "@shared/components/ViewHeader";
+import { TrackCollection } from "@shared/components/TrackCollection";
 import { AlbumArt } from "./AlbumArt";
-import { ProgressRing } from "./DownloadRing";
-import { Button } from "./ui/Button";
-import { Toggle } from "./ui/Toggle";
+import { ProgressRing } from "@shared/components/DownloadRing";
+import { Button } from "@shared/components/ui/Button";
+import { Toggle } from "@shared/components/ui/Toggle";
 import { useCollectionDownload } from "../lib/trackState";
 
 function formatBytes(bytes: number): string {

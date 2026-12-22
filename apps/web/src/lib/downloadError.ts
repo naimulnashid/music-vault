@@ -1,4 +1,4 @@
-import { errorText, isOfflineError } from "./playbackError";
+import { errorText, isOfflineError } from "@shared/lib/playbackError";
 
 export interface DownloadFailure {
   title: string;

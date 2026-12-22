@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { onAppError } from "../lib/errorBus";
+import { onAppError } from "@shared/lib/errorBus";
 
 /** Bottom-center toast for app errors (playback, downloads, uploads). */
 export function ErrorToast() {

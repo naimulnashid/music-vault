@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { onPlayerError } from "../lib/ipc";
-import { onAppError } from "../lib/errorBus";
+import { onAppError } from "@shared/lib/errorBus";
 
 interface ToastState {
   message: string;

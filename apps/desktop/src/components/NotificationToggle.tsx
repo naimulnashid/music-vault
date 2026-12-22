@@ -1,6 +1,6 @@
 import { useSettingsStore } from "../store/settingsStore";
 import { requestNotificationPermission } from "../hooks/useNotifications";
-import { Toggle } from "./ui/Toggle";
+import { Toggle } from "@shared/components/ui/Toggle";
 
 export function NotificationToggle() {
   const notificationsEnabled = useSettingsStore((s) => s.notificationsEnabled);

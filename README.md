@@ -292,6 +292,7 @@ apps/android     Android app: Kotlin, Jetpack Compose, Media3, Room
 apps/web         Web app: Next.js 16
 apps/site        Landing page: Astro, static, no client framework
 packages/core    Shared TypeScript: sync engine, vault client, uploads, smart playlists, statistics
+packages/ui      Shared interface: the screens, styles and charts of the web and Windows apps
 supabase/        SQL migrations with row-level security, and the vault Edge Function
 docs/            Setup guides, architecture and the sync protocol
 reports/         Feature inventory, cross-platform parity, API, database, changelog

@@ -3,9 +3,9 @@ import { ImagePlus, Music, Trash2 } from "lucide-react";
 import { EDITABLE_TRACK_FIELDS, maskReleaseDate, type EditableTrackField, type PreparedCover } from "@musicvault/core";
 import { AlbumArt } from "./AlbumArt";
 import { prepareCover } from "../lib/uploadPrepare";
-import type { FormValues } from "../lib/trackForm";
-import { OPTION_MODE, useFieldOptions, type OptionField } from "../lib/fieldOptions";
-import { Combobox } from "./ui/Combobox";
+import type { FormValues } from "@shared/lib/trackForm";
+import { OPTION_MODE, useFieldOptions, type OptionField } from "@shared/lib/fieldOptions";
+import { Combobox } from "@shared/components/ui/Combobox";
 
 /**
  * Shared form controls for the upload dialog and the track editor (same

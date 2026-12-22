@@ -1,5 +1,5 @@
 import { useLibraryStore } from "../store/libraryStore";
-import { askConfirm, showNotice } from "../components/ConfirmHost";
+import { askConfirm, showNotice } from "@shared/components/ConfirmHost";
 import type { Track } from "../types";
 
 /** "Delete from vault" with a confirmation; failures are shown, not swallowed. */

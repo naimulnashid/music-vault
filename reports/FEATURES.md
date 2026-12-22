@@ -45,7 +45,7 @@ last-writer-wins ([core/trackFields.ts](../packages/core/src/trackFields.ts), Ko
 
 ### Delete from vault
 **Status** ✅ All three platforms — track menu and multi-select, behind a confirmation (the
-app's own dialog on desktop and web: [ConfirmHost.tsx](../apps/desktop/src/components/ConfirmHost.tsx)).
+app's own dialog on desktop and web: [ConfirmHost.tsx](../packages/ui/src/shared/components/ConfirmHost.tsx)).
 **What** — removes the audio (and the cover if no other track uses it) and the track's ratings,
 favorites, playlist entries and play history; the row becomes a tombstone that every device
 pulls, and each device drops its downloaded copy.
@@ -90,8 +90,8 @@ history. The chosen columns are kept in `localStorage` (`mv.export.fields`).
 
 ### Virtualized lists
 **Status** ✅ **Files** — `useVirtualRows` on desktop
-([hooks/useVirtualRows.ts](../apps/desktop/src/hooks/useVirtualRows.ts)) and web
-([hooks/useVirtualRows.ts](../apps/web/src/hooks/useVirtualRows.ts)), described as 1:1 and
+([hooks/useVirtualRows.ts](../packages/ui/src/shared/hooks/useVirtualRows.ts)) and web
+([hooks/useVirtualRows.ts](../packages/ui/src/shared/hooks/useVirtualRows.ts)), described as 1:1 and
 "50k-ready" ([docs/architecture.md:152-155](../docs/architecture.md)). Android uses Compose's
 natively-lazy lists ([TrackList.kt](../apps/android/app/src/main/java/com/musicvault/ui/components/TrackList.kt)).
 
@@ -137,7 +137,7 @@ extension, cut down to those two decoders; `FfmpegAudioRenderer` is preferred ov
 **Status** ✅ Shared contract: `RepeatMode = "off" | "one" | "all"`
 ([core/types.ts:55](../packages/core/src/types.ts)). Desktop commands `player_load/play/pause/
 stop/seek/set_volume` ([commands/player.rs](../apps/desktop/src-tauri/src/commands/player.rs));
-queue panels on desktop/web ([QueuePanel.tsx](../apps/desktop/src/components/QueuePanel.tsx)),
+queue panels on desktop/web ([QueuePanel.tsx](../packages/ui/src/shared/components/QueuePanel.tsx)),
 Android [QueueState.kt](../apps/android/app/src/main/java/com/musicvault/playback/QueueState.kt)
 persisted in the Room `queue_items` table
 ([Entities.kt:81-85](../apps/android/app/src/main/java/com/musicvault/data/db/Entities.kt)).
@@ -168,7 +168,7 @@ gain inside `StreamState::pull` so it stays per-track-correct across gapless spl
 **Status** ✅ Desktop FFT via `rustfft` ([audio/analyzer.rs](../apps/desktop/src-tauri/src/audio/analyzer.rs),
 toggled by `player_set_visualizer` at [commands/player.rs:75](../apps/desktop/src-tauri/src/commands/player.rs));
 web AnalyserNode; drawing shared by desktop and web in
-[lib/vizRender.ts](../apps/desktop/src/lib/vizRender.ts); Android
+[lib/vizRender.ts](../packages/ui/src/shared/lib/vizRender.ts); Android
 [VisualizerView.kt](../apps/android/app/src/main/java/com/musicvault/ui/player/VisualizerView.kt) on the
 platform `Visualizer` effect.
 **What**: three styles, remembered per device: Bars (log-spaced spectrum, fast rise, slow fall,
@@ -178,7 +178,7 @@ Android: in the full player, in place of the cover.
 
 ### Spinning disc
 **Status** ✅ The full player can show the cover as the label of a turning record, paused with the
-song ([SpinningDisc.tsx](../apps/desktop/src/components/SpinningDisc.tsx),
+song ([SpinningDisc.tsx](../packages/ui/src/shared/components/SpinningDisc.tsx),
 [SpinningDisc.kt](../apps/android/app/src/main/java/com/musicvault/ui/player/SpinningDisc.kt)).
 
 ### Lyrics (plain + synced LRC)
@@ -189,7 +189,7 @@ tests ([lrc.test.ts](../packages/core/tests/lrc.test.ts),
 `LyricsPanel.tsx` (desktop/web), `LyricsSheet.kt` (Android).
 
 ### Sleep timer
-**Status** ✅ [SleepTimer.tsx](../apps/desktop/src/components/SleepTimer.tsx) +
+**Status** ✅ [SleepTimer.tsx](../packages/ui/src/shared/components/SleepTimer.tsx) +
 `sleepStore.ts` (desktop/web); [SleepTimerButton.kt](../apps/android/app/src/main/java/com/musicvault/ui/player/SleepTimerButton.kt).
 
 ### Mini player
@@ -401,15 +401,15 @@ and weekday labels, a Less/More scale), top-5 lists two per row (albums and arti
 years, countries and languages), a play-time-by-device donut and the top tracks, each in its own
 card. Device names come from the `devices` table (id and name only). **Expand** opens Listening History: every 6-month block since
 1 January of the first year with plays, on one shared colour scale
-([Heatmap.tsx](../apps/desktop/src/components/Heatmap.tsx), the same file on web;
+([Heatmap.tsx](../packages/ui/src/shared/components/Heatmap.tsx), the same file on web;
 [HeatmapScreen.kt](../apps/android/app/src/main/java/com/musicvault/ui/screens/HeatmapScreen.kt)).
 On desktop and web every chart shares one hover tooltip in the seek bar's style, drawn in a
-portal so a scroller never clips it ([ChartTooltip.tsx](../apps/desktop/src/components/ChartTooltip.tsx)),
+portal so a scroller never clips it ([ChartTooltip.tsx](../packages/ui/src/shared/components/ChartTooltip.tsx)),
 and heatmap squares grow under the pointer. On Android the heatmap is view-only, since its
 squares are too small to tap.
 
-**Recap UI** — ⚠️ desktop + web only ([RecapView.tsx](../apps/desktop/src/components/RecapView.tsx),
-[RecapView.tsx](../apps/web/src/components/RecapView.tsx)). Android has the **engine** ported
+**Recap UI** — ⚠️ desktop + web only ([RecapView.tsx](../packages/ui/src/shared/components/RecapView.tsx),
+[RecapView.tsx](../packages/ui/src/shared/components/RecapView.tsx)). Android has the **engine** ported
 (`Stats.Recap`, `computeRecap`, `recapYears` at
 [Stats.kt:380-458](../apps/android/app/src/main/java/com/musicvault/domain/Stats.kt)) but no
 screen references it — verified by grep across
@@ -492,7 +492,7 @@ desktop Settings, Appearance, and the web app no longer offers it. The design: t
 ground), `#e6e6ea` in light, Onyx violet and the Geist typeface. The AMOLED switch is gone,
 since dark is pure black already. Since the 2026-10-13 redesign every client uses one accent; accent presets, the custom accent picker and Android's Material You colour
 are gone. The synced `accent` field stays in the `Settings` shape so older builds can still
-write it, but nothing applies it ([useTheme.ts](../apps/desktop/src/hooks/useTheme.ts)).
+write it, but nothing applies it ([useTheme.ts](../packages/ui/src/shared/hooks/useTheme.ts)).
 
 ---
 
@@ -578,7 +578,7 @@ remembered on the device. Android's Collections shows them in one row, which scr
 sidebar collapses to an icon rail that also lists the playlists. A playlist
 with no cover shows the first letter of its name, plus a bracketed qualifier's initial
 ("Bangla (India)" reads B(I)); playlist pages and Android's Collections use a 2×2 mosaic of
-four song covers ([Mosaic.tsx](../apps/desktop/src/components/Mosaic.tsx),
+four song covers ([Mosaic.tsx](../packages/ui/src/shared/components/Mosaic.tsx),
 [Mosaic.kt](../apps/android/app/src/main/java/com/musicvault/ui/components/Mosaic.kt)).
 **Player bar** (desktop/web): a click anywhere outside its controls opens the full player;
 Lyrics, Sound, Queue and Clear queue have distinct icons (microphone, vertical sliders, list,

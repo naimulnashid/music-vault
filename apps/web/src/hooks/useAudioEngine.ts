@@ -1,19 +1,19 @@
 import { useEffect, useRef } from "react";
 import { audioEngine } from "../lib/audioEngine";
 import { resolveTrackAudio } from "../lib/audioCache";
-import { emitAppError } from "../lib/errorBus";
-import { isOfflineError, playbackErrorMessage } from "../lib/playbackError";
+import { emitAppError } from "@shared/lib/errorBus";
+import { isOfflineError, playbackErrorMessage } from "@shared/lib/playbackError";
 import { usePlayerStore } from "../store/playerStore";
 import { useSettingsStore } from "../store/settingsStore";
-import { useHistoryStore } from "../store/historyStore";
-import { useSleepStore } from "../store/sleepStore";
+import { useHistoryStore } from "@shared/store/historyStore";
+import { useSleepStore } from "@shared/store/sleepStore";
 import { useDownloadStore } from "../store/downloadStore";
 import { useStatsStore } from "../store/statsStore";
-import { saveLastPlayback } from "../lib/lastPlayback";
+import { saveLastPlayback } from "@shared/lib/lastPlayback";
 import { addPlayEvent } from "../lib/playEventLog";
 import { refFromTrack, syncEnqueue, syncEnqueueFor } from "../lib/syncBus";
 import { useAuthStore } from "../store/authStore";
-import { clearCheckpoint, countsAsPlay, isCompleted, newPlaySession, saveCheckpoint, takeCheckpoint, type PlaySession } from "../lib/playSession";
+import { clearCheckpoint, countsAsPlay, isCompleted, newPlaySession, saveCheckpoint, takeCheckpoint, type PlaySession } from "@shared/lib/playSession";
 import type { Track } from "../types";
 
 /**

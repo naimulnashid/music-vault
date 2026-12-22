@@ -126,7 +126,7 @@ Where new code goes ([REPOSITORY_STRUCTURE.md](REPOSITORY_STRUCTURE.md) has the 
 | Logic shared by desktop + web | `packages/core/src/` (+ export from `index.ts`) |
 | Logic also needed on Android | …and hand-port to `apps/android/.../domain/` (+ fixture) |
 | A desktop native capability | `src-tauri/src/<domain>/` + a command in `src-tauri/src/commands/<domain>.rs` |
-| A desktop/web view | `src/components/`, state in `src/store/`, IO in `src/lib/` |
+| A desktop/web view | `packages/ui/src/shared/components/`; state and IO that differ per platform in each app's `src/store/` and `src/lib/`, imported as `@app/...` ([packages/ui](../packages/ui/README.md)) |
 | An Android screen | `ui/screens/`, ViewModel in `ui/`, data access via `data/repo/` |
 | Anything that needs the R2 keys | The `vault` Edge Function ([supabase/functions/vault/](../supabase/functions/vault)) — never a client |
 
@@ -214,7 +214,7 @@ exist — a mistake surfaces as a runtime crash on real users' devices, not in C
 - there is no runner — someone applies it by hand, so make it re-runnable-safe and say so.
 
 ### …a new screen
-- Desktop/web: component in `components/`, state in `store/`, register in `App.tsx` /
+- Desktop/web: component in `packages/ui/src/shared/components/`, state in `store/`, register in `App.tsx` /
   `MusicVaultApp.tsx`, add sidebar entry. Web: make heavy views lazy chunks — stats, recap,
   downloads, EQ and visualizer already are
   ([docs/architecture.md:156-157](../docs/architecture.md)).

@@ -5,8 +5,8 @@ import { useAuthStore } from "../store/authStore";
 import { describeSyncStatus } from "@musicvault/core";
 import { useSyncStore } from "../store/syncStore";
 import { useUiStore } from "../store/uiStore";
-import { Dialog } from "./ui/Dialog";
-import { Button } from "./ui/Button";
+import { Dialog } from "@shared/components/ui/Dialog";
+import { Button } from "@shared/components/ui/Button";
 
 /** Top-bar avatar: account, sync state and the way to Settings. */
 export function AccountMenu() {

@@ -7,7 +7,7 @@ import { usePlayerStore } from "../store/playerStore";
 import { useAuthStore } from "../store/authStore";
 import { useDownloadStore } from "../store/downloadStore";
 import { useStatsStore } from "../store/statsStore";
-import { useArtistPhotoStore } from "../store/artistPhotoStore";
+import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
 
 /**
  * Screenshot demo: an invented library for the README's screenshots, so no

@@ -32,7 +32,7 @@ import {
   valuesFromPatch,
   valuesFromRow,
   type FormValues,
-} from "../lib/trackForm";
+} from "@shared/lib/trackForm";
 import { useAuthStore } from "./authStore";
 import { useSyncStore } from "./syncStore";
 

@@ -1,4 +1,4 @@
-import { askConfirm, showNotice } from "../components/ConfirmHost";
+import { askConfirm, showNotice } from "@shared/components/ConfirmHost";
 import { useLibraryStore } from "../store/libraryStore";
 import type { Track } from "../types";
 

@@ -4,14 +4,14 @@ import { player } from "../lib/player";
 import { onAdvanced, onEnded, onPlayerError, onPlayerState, onPosition, playEventAdd } from "../lib/ipc";
 import { usePlayerStore } from "../store/playerStore";
 import { useSettingsStore } from "../store/settingsStore";
-import { useHistoryStore } from "../store/historyStore";
-import { useSleepStore } from "../store/sleepStore";
+import { useHistoryStore } from "@shared/store/historyStore";
+import { useSleepStore } from "@shared/store/sleepStore";
 import { useStatsStore } from "../store/statsStore";
-import { saveLastPlayback } from "../lib/lastPlayback";
+import { saveLastPlayback } from "@shared/lib/lastPlayback";
 import { resolveVaultTrack } from "../lib/vault";
 import { refFromTrack, syncEnqueue, syncEnqueueFor } from "../lib/syncBus";
 import { useAuthStore } from "../store/authStore";
-import { clearCheckpoint, countsAsPlay, isCompleted, newPlaySession, saveCheckpoint, takeCheckpoint, type PlaySession } from "../lib/playSession";
+import { clearCheckpoint, countsAsPlay, isCompleted, newPlaySession, saveCheckpoint, takeCheckpoint, type PlaySession } from "@shared/lib/playSession";
 
 /**
  * Writes a finished session as a play event: the full event to the local log

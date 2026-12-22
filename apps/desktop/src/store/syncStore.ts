@@ -13,7 +13,7 @@ import {
 import { supabase } from "../lib/supabase";
 import { TauriSyncStorage } from "../lib/syncStorage";
 import { nowIso, refFromTrack, setSyncEnqueue } from "../lib/syncBus";
-import { loadLastPlayback } from "../lib/lastPlayback";
+import { loadLastPlayback } from "@shared/lib/lastPlayback";
 import { useAuthStore } from "./authStore";
 import { useLibraryStore, type CloudUserState } from "./libraryStore";
 import type { PendingTrackEdit } from "../lib/vaultMerge";
@@ -24,8 +24,8 @@ import { trackRefKeys, type TrackRow as RemoteTrackRow } from "@musicvault/core"
 import { useSettingsStore } from "./settingsStore";
 import { usePlayerStore } from "./playerStore";
 import { refreshStatsIfLoaded, resetStats } from "./statsStore";
-import { useArtistPhotoStore } from "./artistPhotoStore";
-import { useCollectionCoverStore } from "./collectionCoverStore";
+import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
+import { useCollectionCoverStore } from "@shared/store/collectionCoverStore";
 import { useDownloadStore } from "./downloadStore";
 import { forgetSignedUrls } from "../lib/vault";
 

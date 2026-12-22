@@ -29,10 +29,10 @@ covers running the apps against your own Supabase project and R2 bucket.
 
 - **Conventional commit messages** (`feat:`, `fix:`, `docs:`), one concern per
   commit.
-- **Desktop and web share their components file for file.** A change to a
-  shared component in `apps/desktop/src/components/` goes into
-  `apps/web/src/components/` too; platform differences live in a few files such
-  as `AlbumArt.tsx` and `lib/trackState.ts`.
+- **Desktop and web share one copy of their screens**, in
+  `packages/ui/src/shared/`. What differs between the platforms, such as
+  `AlbumArt.tsx` and `lib/trackState.ts`, stays in each app's `src/` at the same
+  path and is imported as `@app/...` ([packages/ui](packages/ui/README.md)).
 - **The TypeScript and Kotlin engines must agree.** Sync, smart rules,
   statistics and track editing exist in `packages/core` and again in the
   Android app, pinned by the golden fixtures in `docs/fixtures/`. Change both

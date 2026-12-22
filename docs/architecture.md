@@ -43,6 +43,7 @@ Three clients, one account, one music library.
 | `apps/android` | Kotlin + Jetpack Compose + Media3 (dual-ExoPlayer gapless/crossfade; APE and WavPack through an FFmpeg decoder module) + Room |
 | `apps/web` | Next.js 16 App Router on Vercel (added in Phase 5) |
 | `packages/core` | Shared TypeScript: types, sync engine, vault client, upload model, editable-field rules, LRC parser, smart-playlist and stats engines — consumed by desktop and web |
+| `packages/ui` | The screens, hooks and styles desktop and web share, one copy ([README](../packages/ui/README.md)) |
 | `supabase/` | SQL migrations + RLS policies, and the `vault` Edge Function (`functions/vault/`) |
 | `docs/` | This document, sync protocol, setup guides |
 
@@ -186,7 +187,7 @@ the web in OPFS with IndexedDB bookkeeping.
   log / logcat / browser console; Rust `setup done` and renderer
   `[startup]` lines profile startup.
 - **Performance**: `TrackList` windows its fixed-height rows via
-  `useVirtualRows` (desktop + web 1:1); every vault cover has a 256 px
+  `useVirtualRows` (shared by desktop and web); every vault cover has a 256 px
   thumbnail made at upload, used by list rows and grids; heavy web views
   (stats, recap, downloads, EQ, visualizer) are lazy chunks.
 - **CI/CD**: `ci.yml` runs every suite per push/PR; `release.yml` builds the

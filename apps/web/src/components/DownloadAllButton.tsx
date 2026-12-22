@@ -1,7 +1,7 @@
 import { Check, Download } from "lucide-react";
 import { useCollectionDownload } from "../lib/trackState";
 import type { Track } from "../types";
-import { ProgressRing } from "./DownloadRing";
+import { ProgressRing } from "@shared/components/DownloadRing";
 
 /**
  * "Download" toggle for a collection (album / artist / playlist), as in

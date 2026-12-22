@@ -26,6 +26,12 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@app/*": [
+        "./src/*"
+      ],
+      "@shared/*": [
+        "../../packages/ui/src/shared/*"
       ]
     }
   },

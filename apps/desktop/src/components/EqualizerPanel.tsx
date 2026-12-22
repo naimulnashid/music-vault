@@ -1,6 +1,6 @@
-import { PanelHeader } from "./PanelHeader";
-import { Toggle } from "./ui/Toggle";
-import { Slider } from "./ui/Slider";
+import { PanelHeader } from "@shared/components/PanelHeader";
+import { Toggle } from "@shared/components/ui/Toggle";
+import { Slider } from "@shared/components/ui/Slider";
 import { useSettingsStore } from "../store/settingsStore";
 import { EQ_FREQS, EQ_PRESETS } from "../types";
 import type { ReplayGainMode } from "../types";

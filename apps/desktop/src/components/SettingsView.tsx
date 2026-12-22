@@ -3,10 +3,10 @@ import { Bell, DatabaseBackup, FolderOpen, Minus, Palette, Plus, RefreshCw, Zoom
 import { useBackupStore, type BackupPhase } from "../store/backupStore";
 import { useAuthStore } from "../store/authStore";
 import { useZoomStore, zoomPercent, ZOOM_STEPS } from "../store/zoomStore";
-import { ViewHeader } from "./ViewHeader";
+import { ViewHeader } from "@shared/components/ViewHeader";
 import { NotificationToggle } from "./NotificationToggle";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { Button, IconButton } from "./ui/Button";
+import { Button, IconButton } from "@shared/components/ui/Button";
 
 function Section({ icon: Icon, title, children }: { icon: typeof Bell; title: string; children: ReactNode }) {
   return (

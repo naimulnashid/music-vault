@@ -10,7 +10,7 @@ import {
   type CacheStats,
 } from "../lib/audioCache";
 import type { AudioEntry } from "../lib/db";
-import { emitAppError } from "../lib/errorBus";
+import { emitAppError } from "@shared/lib/errorBus";
 import { downloadFailureMessage, type DownloadFailure } from "../lib/downloadError";
 import { useLibraryStore } from "./libraryStore";
 import type { Track } from "../types";

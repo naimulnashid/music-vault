@@ -4,7 +4,7 @@ import type { Track } from "../types";
 const pause = vi.fn();
 const seek = vi.fn();
 vi.mock("../lib/player", () => ({ player: { pause, seek } }));
-vi.mock("../lib/lastPlayback", () => ({ clearLastPlayback: vi.fn() }));
+vi.mock("@shared/lib/lastPlayback", () => ({ clearLastPlayback: vi.fn() }));
 vi.mock("./settingsStore", () => ({ useSettingsStore: { getState: () => ({}) } }));
 
 const { usePlayerStore } = await import("./playerStore");

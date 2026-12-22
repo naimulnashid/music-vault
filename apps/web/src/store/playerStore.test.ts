@@ -3,7 +3,7 @@ import type { Track } from "../types";
 
 const pause = vi.fn();
 vi.mock("../lib/audioEngine", () => ({ audioEngine: { pause } }));
-vi.mock("../lib/lastPlayback", () => ({ clearLastPlayback: vi.fn() }));
+vi.mock("@shared/lib/lastPlayback", () => ({ clearLastPlayback: vi.fn() }));
 vi.mock("./settingsStore", () => ({ useSettingsStore: { getState: () => ({}) } }));
 
 const { usePlayerStore } = await import("./playerStore");

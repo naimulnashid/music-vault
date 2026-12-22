@@ -13,7 +13,7 @@ import {
   type MirrorWork,
 } from "../lib/ipc";
 import { fetchVaultArt, signedUrls } from "../lib/vault";
-import { emitAppError } from "../lib/errorBus";
+import { emitAppError } from "@shared/lib/errorBus";
 import {
   coverFileName,
   mirrorTracks,
@@ -27,8 +27,8 @@ import { supabase } from "../lib/supabase";
 import { useLibraryStore } from "./libraryStore";
 import { useSyncStore } from "./syncStore";
 import { useAuthStore } from "./authStore";
-import { useArtistPhotoStore } from "./artistPhotoStore";
-import { useCollectionCoverStore } from "./collectionCoverStore";
+import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
+import { useCollectionCoverStore } from "@shared/store/collectionCoverStore";
 
 /**
  * Backup Music Vault (vault/backup.rs, vault/mirror.rs): keeps a folder on

@@ -9,7 +9,7 @@
     "lint": "oxlint src",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
-    "test": "vitest run src",
+    "test": "vitest run",
     "demo:shots": "node scripts/demo-shots.mjs",
     "demo:video": "node scripts/demo-video.mjs",
     "demo": "node scripts/demo.mjs"

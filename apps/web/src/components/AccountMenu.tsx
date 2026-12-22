@@ -10,7 +10,7 @@ import { useAuthStore } from "../store/authStore";
 import { describeSyncStatus } from "@musicvault/core";
 import { useSyncStore } from "../store/syncStore";
 import { NotificationToggle } from "./NotificationToggle";
-import { Button } from "./ui/Button";
+import { Button } from "@shared/components/ui/Button";
 
 /** Top-bar avatar: account, sync state and app settings (notifications). */
 export function AccountMenu() {

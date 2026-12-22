@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { LogoMark } from "../../components/Logo";
+import { LogoMark } from "@shared/components/Logo";
 import { useAuthStore } from "../../store/authStore";
 import { getSupabaseBrowser } from "../../lib/supabase/browser";
 

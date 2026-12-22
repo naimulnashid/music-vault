@@ -23,12 +23,12 @@ import { useUiStore } from "../store/uiStore";
 import { seekAudio } from "../hooks/useAudioEngine";
 import { albumKey, formatTime } from "@musicvault/core";
 import { AlbumArt } from "./AlbumArt";
-import { SleepTimer } from "./SleepTimer";
-import { IconButton } from "./ui/Button";
-import { Slider } from "./ui/Slider";
-import { anchorFromElement } from "./ui/Menu";
-import { useTrackMenu } from "./TrackMenu";
-import { PlayPauseButton, RepeatButton, ShuffleButton, VolumeControl } from "./PlayerControls";
+import { SleepTimer } from "@shared/components/SleepTimer";
+import { IconButton } from "@shared/components/ui/Button";
+import { Slider } from "@shared/components/ui/Slider";
+import { anchorFromElement } from "@shared/components/ui/Menu";
+import { useTrackMenu } from "@shared/components/TrackMenu";
+import { PlayPauseButton, RepeatButton, ShuffleButton, VolumeControl } from "@shared/components/PlayerControls";
 
 /**
  * The bottom player: a seek line along its top edge, the song on the left,

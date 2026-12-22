@@ -19,7 +19,7 @@ import {
   type DownloadsMoveProgress,
 } from "../lib/ipc";
 import { ensureVaultLocal } from "../lib/vault";
-import { emitAppError } from "../lib/errorBus";
+import { emitAppError } from "@shared/lib/errorBus";
 import { downloadFailureMessage, moveFailureMessage, type DownloadFailure } from "../lib/downloadError";
 import { useLibraryStore } from "./libraryStore";
 import type { Track } from "../types";

@@ -29,6 +29,10 @@ jobs:
         run: |
           npm run vault:typecheck
           npm run vault:test
+      - name: Shared UI lint + typecheck
+        run: |
+          npm run ui:lint
+          npm run ui:typecheck
       - name: Desktop lint + typecheck
         run: |
           npm run desktop:lint

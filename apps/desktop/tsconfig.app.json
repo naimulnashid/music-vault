@@ -10,6 +10,11 @@
 
     /* Bundler mode */
     "moduleResolution": "bundler",
+    /* packages/ui/README.md: the shared screens and this app's own modules */
+    "paths": {
+      "@app/*": ["./src/*"],
+      "@shared/*": ["../../packages/ui/src/shared/*"]
+    },
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",

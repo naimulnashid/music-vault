@@ -21,6 +21,8 @@
 
 ### Changed
 - Web and Windows: a song list header sorts from anywhere in its column, not only on its text.
+- The web and Windows apps keep one copy of the 69 files they had in common, in
+  `packages/ui/src/shared/`, instead of two. The Windows app's bundle came out byte for byte the same.
 
 ## [1.11.0] - 2026-12-22
 

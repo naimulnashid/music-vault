@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { Track } from "../types";
 import { useSettingsStore } from "./settingsStore";
 import { audioEngine } from "../lib/audioEngine";
-import { clearLastPlayback } from "../lib/lastPlayback";
+import { clearLastPlayback } from "@shared/lib/lastPlayback";
 
 function shuffleArray<T>(items: T[]): T[] {
   const arr = [...items];

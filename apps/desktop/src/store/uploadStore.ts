@@ -44,7 +44,7 @@ import {
   valuesFromPatch,
   valuesFromRow,
   type FormValues,
-} from "../lib/trackForm";
+} from "@shared/lib/trackForm";
 import { useAuthStore } from "./authStore";
 import { useDownloadStore } from "./downloadStore";
 import { useLibraryStore } from "./libraryStore";

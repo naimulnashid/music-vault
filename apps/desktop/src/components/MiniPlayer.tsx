@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Heart, Maximize2, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { formatTime } from "@musicvault/core";
 import { AlbumArt, Ambient } from "./AlbumArt";
-import { Slider } from "./ui/Slider";
-import { useTheme } from "../hooks/useTheme";
+import { Slider } from "@shared/components/ui/Slider";
+import { useTheme } from "@shared/hooks/useTheme";
 import { useSettingsStore } from "../store/settingsStore";
 import { emitMiniCmd, emitMiniReady, miniToggle, onMiniState, type MiniState } from "../lib/miniBridge";
 

@@ -5,8 +5,8 @@ import { artFileName, storageExt } from "./vaultMerge";
 import { usePlayerStore } from "../store/playerStore";
 import { useDownloadStore } from "../store/downloadStore";
 import type { Track } from "../types";
-import { emitAppError } from "./errorBus";
-import { playbackErrorMessage } from "./playbackError";
+import { emitAppError } from "@shared/lib/errorBus";
+import { playbackErrorMessage } from "@shared/lib/playbackError";
 
 /**
  * Desktop side of the vault: the shared API client, signed-URL cache, and the

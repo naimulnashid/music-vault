@@ -94,6 +94,7 @@ for (const [name, script] of [
   ["Desktop typecheck", "desktop:typecheck"],
   ["Web lint", "web:lint"],
   ["Desktop lint", "desktop:lint"],
+  ["UI lint", "ui:lint"],
   ["Core tests", "core:test"],
   ["Web tests", "web:test"],
   ["Desktop tests", "desktop:test"],

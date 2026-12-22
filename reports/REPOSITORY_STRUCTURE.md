@@ -30,12 +30,12 @@ music-vault/
 
 **Notes on folders the reader might expect but that do not exist:** there is no `scripts/`
 directory (all task entry points are npm scripts in the root [package.json](../package.json) or
-Gradle tasks), no `shared/` directory (shared code lives in `packages/core`), and no
-`packages/*` beyond `core`.
+Gradle tasks), and no top-level `shared/` directory (shared code lives in
+`packages/core` and `packages/ui`).
 
 ## Root manifest — [package.json](../package.json)
 
-An npm **workspaces** root (`workspaces: ["packages/core", "apps/desktop", "apps/web"]`).
+An npm **workspaces** root (`packages/core`, `packages/ui` and the JavaScript apps).
 Android is deliberately outside the JS workspace graph — it is a Gradle build. The root defines
 only aliases that delegate into workspaces; there is no root build step:
 
@@ -80,6 +80,14 @@ index keys for mergeable reordering), [storage.ts](../packages/core/src/sync/sto
 
 Tests live in [packages/core/tests/](../packages/core/tests) — seven vitest suites; see
 [TESTING.md](TESTING.md).
+
+## `packages/ui` — the shared interface
+
+One copy of what the web and Windows apps show: 69 files in
+[src/shared/](../packages/ui/src/shared) (2026-12-22), under the same `components/`, `hooks/`, `lib/` and
+`store/` folders as the apps. Modules that differ per platform stay in each app and are imported as
+`@app/...`; how that works is in its [README](../packages/ui/README.md). The tables below list what each
+app *has*, shared files included.
 
 ## `apps/desktop` — Tauri 2
 
@@ -159,7 +167,7 @@ request and bounces signed-out visitors to `/login` (public paths: `/login`, `/a
 | Path | Contents |
 |---|---|
 | `src/app/` | Routes: `[[...view]]/page.tsx` (the app, at every in-app address), `manifest.ts` (the PWA manifest), `login/`, `account/` (no longer linked from the menu), `help/` (public user docs), `layout.tsx`, `globals.css`, favicon/icon assets |
-| `src/components/` | 47 components (2026-10-15) — largely 1:1 counterparts of the desktop set, plus `MusicVaultApp.tsx` |
+| `src/components/` | The web versions of the components that differ per platform, plus `MusicVaultApp.tsx`; the rest are in `packages/ui/src/shared/` |
 | `src/lib/` | `audioEngine.ts`, `audioCache.ts` (OPFS, BLAKE3-verified), `db.ts` (IndexedDB), `syncStorage.ts`, `playEventLog.ts`, `vault.ts`, `uploadPrepare.ts`, `vaultActions.ts`, `trackForm.ts`, `artwork.ts`, `trackMap.ts` (library projection), `urlSync.ts` (address bar ↔ view), `pwa.ts` (service worker + install offer), `demo.ts` (the invented library for README screenshots; dead code outside demo builds), `freshStart.ts`, `smartEval.ts`, `errorBus.ts`, `lastPlayback.ts`, `supabase/{browser,server}.ts` |
 | `src/store/` | The same 11 Zustand stores as desktop |
 | `public/` | `sw.js` (the service worker), `icons/` (PWA icons, including a maskable one) |
