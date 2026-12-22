@@ -401,12 +401,14 @@ and weekday labels, a Less/More scale), top-5 lists two per row (albums and arti
 years, countries and languages), a play-time-by-device donut and the top tracks, each in its own
 card. Device names come from the `devices` table (id and name only). **Expand** opens Listening History: every 6-month block since
 1 January of the first year with plays, on one shared colour scale
-([Heatmap.tsx](../packages/ui/src/shared/components/Heatmap.tsx), the same file on web;
-[HeatmapScreen.kt](../apps/android/app/src/main/java/com/musicvault/ui/screens/HeatmapScreen.kt)).
+([Heatmap.tsx](../packages/ui/src/shared/components/Heatmap.tsx), the same file on web).
 On desktop and web every chart shares one hover tooltip in the seek bar's style, drawn in a
 portal so a scroller never clips it ([ChartTooltip.tsx](../packages/ui/src/shared/components/ChartTooltip.tsx)),
-and heatmap squares grow under the pointer. On Android the heatmap is view-only, since its
-squares are too small to tap.
+and heatmap squares grow under the pointer. Android shows what reads on a phone
+([StatsScreen.kt](../apps/android/app/src/main/java/com/musicvault/ui/screens/StatsScreen.kt)): the range selector, summary cards, activity
+chart, listening clock, and top albums, artists, genres and tracks. Since 2026-12-22 it leaves out
+the heatmap and Listening History (squares too small to tap), the device donut, and the top years,
+countries and languages.
 
 **Recap UI** — ⚠️ desktop + web only ([RecapView.tsx](../packages/ui/src/shared/components/RecapView.tsx),
 [RecapView.tsx](../packages/ui/src/shared/components/RecapView.tsx)). Android has the **engine** ported
@@ -488,7 +490,8 @@ web IndexedDB `settings` store ([lib/db.ts:23-32](../apps/web/src/lib/db.ts)).
 `theme` is `dark | light`, with device-local follow-system on all three apps. Since 2026-12-16
 every client is on the Onyx design system. Since 2026-12-17 the web and desktop top bars have one
 bordered button beside the avatar that flips dark and light with no menu; follow-system is in
-desktop Settings, Appearance, and the web app no longer offers it. The design: true black in dark (the player keeps a charcoal
+desktop Settings, Appearance, and the web app no longer offers it. Android has the same button
+since 2026-12-22, with follow-system in its Settings, Appearance. The design: true black in dark (the player keeps a charcoal
 ground), `#e6e6ea` in light, Onyx violet and the Geist typeface. The AMOLED switch is gone,
 since dark is pure black already. Since the 2026-10-13 redesign every client uses one accent; accent presets, the custom accent picker and Android's Material You colour
 are gone. The synced `accent` field stays in the `Settings` shape so older builds can still
@@ -499,7 +502,8 @@ write it, but nothing applies it ([useTheme.ts](../packages/ui/src/shared/hooks/
 ## Downloads
 
 **Status** ✅ **Files** — `DownloadsView.tsx` (desktop/web),
-[DownloadsScreen.kt](../apps/android/app/src/main/java/com/musicvault/ui/screens/DownloadsScreen.kt);
+[DownloadSettings.kt](../apps/android/app/src/main/java/com/musicvault/ui/screens/DownloadSettings.kt) (Android: a section of Settings, with no
+page of its own since 2026-12-22);
 `DownloadAllButton.tsx` (desktop/web) for song/album/artist/playlist bulk pinning.
 Android runs downloads through **WorkManager**
 ([DownloadWorker.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/DownloadWorker.kt),
@@ -516,7 +520,8 @@ every chunk; web: an `AbortController`; Android: `cancelUniqueWork`). Once every
 click removes the downloads ([DownloadAllButton.tsx](../apps/desktop/src/components/DownloadAllButton.tsx),
 `useCollectionDownload` in [lib/trackState.ts](../apps/desktop/src/lib/trackState.ts),
 [CollectionHeader.kt](../apps/android/app/src/main/java/com/musicvault/ui/components/CollectionHeader.kt)).
-A downloaded song shows a tick.
+A downloaded song shows a tick. On Android a song whose download failed shows a red mark, with the
+reason and Retry download in its menu, and Settings, Downloads retries all of them at once.
 **Auto-download**: a device-local switch, "Download all songs automatically", on every client:
 every vault song is pinned, songs added later follow, songs deleted from the vault lose their
 copies as before, and playback skips the auto-cache meanwhile (desktop/web
@@ -569,7 +574,7 @@ policies **and no update/delete policies** — append-only enforced at the datab
 [AppRoot.kt](../apps/android/app/src/main/java/com/musicvault/ui/AppRoot.kt) (top bar and
 bottom navigation since the 2026-10-13 redesign; it replaced `VaultDrawer.kt`) on Android.
 **Account menu**: the avatar at the top right opens it on every client: who is signed in, sync
-status with Sync now, appearance, sign out (Android adds Upload music; the web adds Help)
+status with Sync now, Settings (desktop and Android), sign out (Android adds Upload music; the web adds Help)
 ([AccountMenu.tsx](../apps/desktop/src/components/AccountMenu.tsx),
 [AccountMenu.kt](../apps/android/app/src/main/java/com/musicvault/ui/AccountMenu.kt)).
 **Sidebar** (desktop/web): Smart playlists (the five lists) and Browse (By Artist, Genre, Year,

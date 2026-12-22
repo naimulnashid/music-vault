@@ -18,8 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,18 +39,23 @@ import androidx.compose.ui.unit.sp
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.BuildConfig
+import com.musicvault.domain.model.ThemeMode
+import com.musicvault.ui.MainViewModel
+import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.PillButton
 import com.musicvault.ui.theme.LocalOnyx
 
 /**
  * Settings, opened from the account menu (the desktop app has the same page).
- * Appearance stays in the menu, as on desktop.
+ * The top bar's theme button flips dark and light; System is chosen here.
  */
 @Composable
-fun SettingsScreen(contentPadding: PaddingValues = PaddingValues()) {
+fun SettingsScreen(mainViewModel: MainViewModel, contentPadding: PaddingValues = PaddingValues()) {
     val colors = LocalOnyx.current
     val context = LocalContext.current
+    val settings by mainViewModel.settings.collectAsStateWithLifecycle()
     // Re-read on return from the system screen, where the owner may have changed it.
     var notificationsOn by remember { mutableStateOf(NotificationManagerCompat.from(context).areNotificationsEnabled()) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
@@ -63,6 +70,15 @@ fun SettingsScreen(contentPadding: PaddingValues = PaddingValues()) {
             .padding(contentPadding)
             .padding(16.dp),
     ) {
+        Section(Icons.Rounded.Palette, "Appearance") {
+            ChipRow(
+                options = listOf(ThemeMode.DARK to "Dark", ThemeMode.LIGHT to "Light", null to "System"),
+                selected = settings.theme.takeUnless { settings.followSystemTheme },
+                onSelect = { mode -> if (mode == null) mainViewModel.setFollowSystemTheme(true) else mainViewModel.chooseTheme(mode) },
+                inset = 0.dp,
+                onCard = true,
+            )
+        }
         Section(Icons.Rounded.Notifications, "Notifications") {
             Text(
                 if (notificationsOn) "On: playback controls and download progress show in the notification shade and on the lock screen."
@@ -82,6 +98,7 @@ fun SettingsScreen(contentPadding: PaddingValues = PaddingValues()) {
                 },
             )
         }
+        Section(Icons.Rounded.Download, "Downloads") { DownloadSettings() }
         Section(Icons.Rounded.Info, "About") {
             Text("Music Vault ${BuildConfig.VERSION_NAME}", color = colors.text, fontSize = 14.sp)
         }

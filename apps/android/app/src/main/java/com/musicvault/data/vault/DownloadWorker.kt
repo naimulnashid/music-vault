@@ -70,7 +70,7 @@ class DownloadWorker @AssistedInject constructor(
         }
     }
 
-    /** A failed job keeps its reason so the Downloads screen can show it with Retry. */
+    /** A failed job keeps its reason so the song and Settings can show it with Retry. */
     private fun failure(fileId: String, error: Throwable): Result =
         Result.failure(workDataOf(KEY_FILE_ID to fileId, KEY_ERROR to DownloadErrors.reason(error)))
 

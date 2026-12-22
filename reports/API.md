@@ -376,7 +376,7 @@ Errors: `VaultException(status, code)` / `VaultNetworkException`.
 
 ### `DownloadRepository` — [data/vault/DownloadRepository.kt](../apps/android/app/src/main/java/com/musicvault/data/vault/DownloadRepository.kt)
 `downloads: Flow<List<DownloadEntity>>`, `pinnedFileIds: Flow<Set<String>>`,
-`activeWork: Flow<List<WorkInfo>>` (WorkManager, created lazily), `enqueue(trackId)`,
+`progress: Flow<Map<String, Float?>>` and `failures: Flow<Map<String, String>>` by track id (WorkManager, created lazily), `enqueue(trackId)`,
 `enqueueAll(trackIds)`, `cancel(trackId)`, `remove(trackId)`, `forgetDeleted(rows)`,
 `download(trackId, onProgress)` — kept only if the bytes hash to the track's content hash.
 

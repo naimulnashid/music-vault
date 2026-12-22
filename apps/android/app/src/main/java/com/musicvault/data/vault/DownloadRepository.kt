@@ -1,7 +1,9 @@
 package com.musicvault.data.vault
 
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import android.content.Context
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -48,7 +50,32 @@ class DownloadRepository @Inject constructor(
      * must not initialize while Hilt is still injecting the Application (its
      * worker factory isn't set yet).
      */
-    val activeWork: Flow<List<WorkInfo>> by lazy { workManager.getWorkInfosByTagFlow(WORK_TAG) }
+    private val work: Flow<List<WorkInfo>> by lazy { workManager.getWorkInfosByTagFlow(WORK_TAG) }
+
+    /**
+     * Downloads queued or running, track id → progress 0..1 (null while the
+     * size is unknown or the work is still waiting for its constraints).
+     */
+    val progress: Flow<Map<String, Float?>> by lazy {
+        work.map { infos ->
+            infos.filter { !it.state.isFinished }.mapNotNull { info ->
+                val id = trackIdOf(info.tags) ?: return@mapNotNull null
+                val read = info.progress.getLong(DownloadWorker.KEY_BYTES_READ, 0)
+                val total = info.progress.getLong(DownloadWorker.KEY_BYTES_TOTAL, -1)
+                id to (if (total > 0) (read.toFloat() / total).coerceIn(0f, 1f) else null)
+            }.toMap()
+        }
+    }
+
+    /** Downloads that gave up, track id → reason, until they are retried. */
+    val failures: Flow<Map<String, String>> by lazy {
+        combine(work, pinnedFileIds) { infos, pinned ->
+            infos.filter { it.state == WorkInfo.State.FAILED }.mapNotNull { info ->
+                val id = trackIdOf(info.tags)?.takeIf { it !in pinned } ?: return@mapNotNull null
+                id to (info.outputData.getString(DownloadWorker.KEY_ERROR) ?: "Download failed")
+            }.toMap()
+        }
+    }
 
     var wifiOnly: Boolean
         get() = prefs.getBoolean(KEY_WIFI_ONLY, true)
@@ -84,16 +111,8 @@ class DownloadRepository @Inject constructor(
     suspend fun requeueWaiting() = withContext(Dispatchers.IO) {
         workManager.getWorkInfosByTag(WORK_TAG).get()
             .filter { it.state == androidx.work.WorkInfo.State.ENQUEUED || it.state == androidx.work.WorkInfo.State.BLOCKED }
-            .mapNotNull { info -> info.tags.firstOrNull { it.startsWith("$WORK_TAG-") }?.removePrefix("$WORK_TAG-") }
+            .mapNotNull { trackIdOf(it.tags) }
             .forEach { enqueue(it, ExistingWorkPolicy.REPLACE) }
-    }
-
-    /** Work ids of failed downloads the user dismissed from the Downloads screen. */
-    val dismissedFailures: Set<String>
-        get() = prefs.getStringSet(KEY_DISMISSED_FAILURES, emptySet()).orEmpty()
-
-    fun dismissFailure(workId: String) {
-        prefs.edit().putStringSet(KEY_DISMISSED_FAILURES, dismissedFailures + workId).apply()
     }
 
     fun cancel(trackId: String) {
@@ -173,7 +192,10 @@ class DownloadRepository @Inject constructor(
         private const val LIBRARY_WAIT_MS = 30_000L
         private const val KEY_WIFI_ONLY = "wifiOnly"
         private const val KEY_CHARGING_ONLY = "chargingOnly"
-        private const val KEY_DISMISSED_FAILURES = "dismissedFailures"
+
+        /** The track a job downloads, from the tag [enqueue] gives it. */
+        fun trackIdOf(tags: Set<String>): String? =
+            tags.firstOrNull { it.startsWith("$WORK_TAG-") }?.removePrefix("$WORK_TAG-")
 
         /**
          * Hashes songs no longer have because their audio was replaced (same row,

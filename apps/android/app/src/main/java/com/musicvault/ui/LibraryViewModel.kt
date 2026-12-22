@@ -157,20 +157,12 @@ class LibraryViewModel @Inject constructor(
     val pinnedIds: StateFlow<Set<String>> = downloadRepository.pinnedFileIds
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
-    /**
-     * Downloads queued or running, track id → progress 0..1 (null while the
-     * size is unknown or the work is still waiting for its constraints).
-     */
-    val downloadProgress: StateFlow<Map<String, Float?>> = downloadRepository.activeWork
-        .map { infos ->
-            infos.filter { !it.state.isFinished }.mapNotNull { info ->
-                val id = info.tags.firstOrNull { it.startsWith("${DownloadRepository.WORK_TAG}-") }
-                    ?.removePrefix("${DownloadRepository.WORK_TAG}-") ?: return@mapNotNull null
-                val read = info.progress.getLong(com.musicvault.data.vault.DownloadWorker.KEY_BYTES_READ, 0)
-                val total = info.progress.getLong(com.musicvault.data.vault.DownloadWorker.KEY_BYTES_TOTAL, -1)
-                id to (if (total > 0) (read.toFloat() / total).coerceIn(0f, 1f) else null)
-            }.toMap()
-        }
+    /** Downloads queued or running, track id → progress (null while unknown or waiting). */
+    val downloadProgress: StateFlow<Map<String, Float?>> = downloadRepository.progress
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Downloads that gave up, track id → reason. */
+    val downloadFailures: StateFlow<Map<String, String>> = downloadRepository.failures
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     /** Stops a queued or running download. */
@@ -180,12 +172,7 @@ class LibraryViewModel @Inject constructor(
     fun removeDownload(id: String) = viewModelScope.launch { downloadRepository.remove(id) }
 
     /** Track ids whose download is queued or running. */
-    val downloadingIds: StateFlow<Set<String>> = downloadRepository.activeWork
-        .map { infos ->
-            infos.filter { !it.state.isFinished }.mapNotNull { info ->
-                info.tags.firstOrNull { it.startsWith("${DownloadRepository.WORK_TAG}-") }
-                    ?.removePrefix("${DownloadRepository.WORK_TAG}-")
-            }.toSet()
-        }
+    val downloadingIds: StateFlow<Set<String>> = downloadRepository.progress
+        .map { it.keys }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 }

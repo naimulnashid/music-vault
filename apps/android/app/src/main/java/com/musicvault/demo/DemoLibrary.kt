@@ -210,7 +210,7 @@ class DemoLibrary @Inject constructor(
             playlistDao.insertPlaylistTracks(ids.mapIndexed { i, id -> PlaylistTrackEntity(playlist.id, libraryId(id), i) })
         }
 
-        // A few downloads, so ticks and the Downloads page have something to show.
+        // A few downloads, so ticks and Settings, Downloads have something to show.
         val current = byId.getValue("demo-1-0")
         val pinned = listOf("demo-0-0", "demo-0-1", "demo-1-0", "demo-1-3", "demo-3-0", "demo-5-0", "demo-6-1")
         for (id in pinned) {

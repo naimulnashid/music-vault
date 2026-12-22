@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.SharedFlow
 /**
  * Which screen the screenshot script wants next. It starts MainActivity with
  * `--es demo_screen <name>` (library, album, now-playing, statistics,
- * downloads, collections, settings, upload, editor) and `--es demo_theme dark|light`; AppRoot navigates there. Only
+ * collections, settings, upload, editor) and `--es demo_theme dark|light`; AppRoot navigates there. Only
  * the demo build listens, so these extras do nothing in a real install.
  */
 object DemoShots {

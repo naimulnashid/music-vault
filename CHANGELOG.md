@@ -13,11 +13,33 @@
 > (see [Notes on this changelog](#notes-on-this-changelog)); `v1.2.0`, 2026-10-20, published the
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
-> `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0` and `v1.11.1`, all 2026-12-22, published the same way.
+> `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.12.0] - 2026-12-22
+
+The Android app loses its Downloads page and the statistics a phone has no room for. Versions: 1.12.0
+everywhere; Android `versionCode 15`. The web and Windows apps are unchanged. No migration.
+
+### Added
+- Android: a light and dark button beside the account avatar, as on the web and Windows. System is in
+  Settings, Appearance.
+- Android: a song whose download failed shows a red mark, with the reason and Retry download in its
+  menu. Cancel download is there too while one runs.
+
+### Changed
+- Android: the download options, the auto-cache and what is downloading or failed are in Settings.
+
+### Removed
+- Android: the Downloads page. Songs play from Library and Collections, where each shows its state.
+- Android: the statistics that don't suit a phone: the six-month heatmap and Listening History, play
+  time by device, and the top years, countries and languages. The web and Windows keep them.
+
+### Fixed
+- Android: the 90-day activity chart's bars are wide enough to see, and a switched-off button looks it.
 
 ## [1.11.1] - 2026-12-22
 

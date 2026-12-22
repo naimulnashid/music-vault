@@ -20,6 +20,12 @@ class MainViewModel @Inject constructor(
     val settings: StateFlow<Settings> = settingsRepository.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
 
+    /** Picks dark or light outright, which also stops following the system. */
+    fun chooseTheme(theme: ThemeMode) = viewModelScope.launch {
+        settingsRepository.setTheme(theme)
+        settingsRepository.setFollowSystemTheme(false)
+    }
+
     fun setTheme(theme: ThemeMode) = viewModelScope.launch { settingsRepository.setTheme(theme) }
 
 

@@ -1,6 +1,5 @@
 package com.musicvault.ui
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,9 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,15 +16,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.LightMode
-import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.data.cloud.AuthState
-import com.musicvault.domain.model.ThemeMode
 import com.musicvault.ui.components.Hairline
 import com.musicvault.ui.theme.LocalOnyx
 
@@ -73,18 +64,16 @@ fun Avatar(email: String?, size: Int = 34) {
 /**
  * The account menu, dropping down under the avatar at the top right like the
  * desktop one: account and sync, Upload (the phone's top bar has no Upload
- * button), appearance, Settings, then Sign out.
+ * button), Settings, then Sign out. The theme has its own button in the top bar.
  */
 @Composable
 fun AccountMenu(
     expanded: Boolean,
-    mainViewModel: MainViewModel,
     onUpload: (() -> Unit)?,
     onSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val colors = LocalOnyx.current
-    val settings by mainViewModel.settings.collectAsStateWithLifecycle()
     val authViewModel: AuthViewModel = hiltViewModel()
     val authState by authViewModel.authState.collectAsStateWithLifecycle()
 
@@ -105,41 +94,6 @@ fun AccountMenu(
             MenuRow(Icons.Rounded.CloudUpload, "Upload music", tint = colors.accent) {
                 onDismiss()
                 onUpload()
-            }
-        }
-        Hairline()
-        Text(
-            "APPEARANCE",
-            color = colors.textFaint,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 8.dp),
-        )
-        val mode = when {
-            settings.followSystemTheme -> "system"
-            settings.theme == ThemeMode.LIGHT -> "light"
-            else -> "dark"
-        }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier
-                .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(colors.surfaceHover)
-                .padding(4.dp),
-        ) {
-            ModeOption("Light", Icons.Rounded.LightMode, mode == "light", Modifier.weight(1f)) {
-                mainViewModel.setFollowSystemTheme(false)
-                mainViewModel.setTheme(ThemeMode.LIGHT)
-            }
-            ModeOption("Dark", Icons.Rounded.DarkMode, mode == "dark", Modifier.weight(1f)) {
-                mainViewModel.setFollowSystemTheme(false)
-                mainViewModel.setTheme(ThemeMode.DARK)
-            }
-            ModeOption("System", Icons.Rounded.PhoneAndroid, mode == "system", Modifier.weight(1f)) {
-                mainViewModel.setFollowSystemTheme(true)
             }
         }
         Hairline()
@@ -170,24 +124,5 @@ private fun MenuRow(icon: ImageVector, label: String, tint: Color? = null, onCli
     ) {
         Icon(icon, null, tint = tint ?: colors.textDim, modifier = Modifier.size(20.dp))
         Text(label, color = colors.text, fontSize = 14.sp)
-    }
-}
-
-@Composable
-private fun ModeOption(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val colors = LocalOnyx.current
-    val bg by animateColorAsState(if (selected) colors.surface else Color.Transparent, label = "modeBg")
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-        modifier = modifier
-            .height(40.dp)
-            .clip(RoundedCornerShape(10.dp))
-            .background(bg)
-            .clickable(onClick = onClick),
-    ) {
-        Icon(icon, null, tint = if (selected) colors.text else colors.textDim, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(label, color = if (selected) colors.text else colors.textDim, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }

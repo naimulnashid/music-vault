@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
@@ -40,10 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -65,8 +61,6 @@ import com.musicvault.ui.StatsViewModel
 import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.ViewHeader
 import com.musicvault.ui.theme.LocalOnyx
-import com.musicvault.ui.theme.OnyxColors
-import com.musicvault.ui.theme.isDark
 import java.time.LocalDate
 
 /** "2h 5m" style compact duration for chart labels and list rows. */
@@ -119,25 +113,21 @@ private fun timeScale(maxSeconds: Double): Pair<Double, List<Double>> {
     return top to generateSequence(0.0) { it + step }.takeWhile { it <= top + 0.5 }.toList()
 }
 
-/** Onyx's first five series colours, in the web's order (StatsView.tsx DEVICE_COLORS). */
-private fun deviceColors(colors: OnyxColors): List<Color> =
-    listOf(colors.series1, colors.series2, colors.series3, colors.series4, colors.series5)
-
-private data class DeviceSlice(val key: String, val name: String, val detail: String, val seconds: Double, val color: Color)
-
 private const val TOP = 5
 
-/** Statistics 2.0: charts, heatmap and streaks over the play-event stream. */
+/**
+ * Statistics over the play-event stream, cut to what reads on a phone: the
+ * web and Windows also have the heatmap, device split and the top years,
+ * countries and languages.
+ */
 @Composable
 fun StatsScreen(
     onArtistClick: (String) -> Unit,
     onGroupClick: (SmartKey) -> Unit,
-    onHeatmapExpand: () -> Unit,
     statsViewModel: StatsViewModel = hiltViewModel(),
 ) {
     val colors = LocalOnyx.current
     val data by statsViewModel.data.collectAsStateWithLifecycle()
-    val deviceNames by statsViewModel.deviceNames.collectAsStateWithLifecycle()
     var preset by remember { mutableStateOf(Stats.RangePreset.LAST_30_DAYS) }
 
     val zone = remember { systemStatsZone() }
@@ -151,53 +141,9 @@ fun StatsScreen(
     val streaks = remember(data, nowMs) { Stats.computeStreaks(data.events, zone, nowMs) }
     val topTracks = remember(ranged) { Stats.rankTracks(ranged, data.metaById, Stats.RankBy.TIME, 10) }
     val top = remember(ranged) {
-        Stats.GroupField.entries.associateWith { Stats.rankGroups(ranged, data.metaById, it, Stats.RankBy.TIME, TOP) }
+        listOf(Stats.GroupField.ALBUM, Stats.GroupField.ARTIST, Stats.GroupField.GENRE).associateWith { Stats.rankGroups(ranged, data.metaById, it, Stats.RankBy.TIME, TOP) }
     }
     val hours = remember(ranged) { Stats.hourHistogram(ranged, zone) }
-
-    // One slice per device name: a reinstall used to register the same machine
-    // again, and its rows share a name. Colors follow the name, not its rank in
-    // the range: slots go to the most-played names over all events, so the main
-    // devices get their own slice and changing the range never repaints one.
-    val palette = deviceColors(colors)
-    val thisDevice = statsViewModel.thisDeviceId
-    val deviceSlices = remember(data, ranged, deviceNames, colors.isDark) {
-        fun nameOf(id: String?): String {
-            val known = id?.let { deviceNames[it] }
-            return when {
-                known != null -> Stats.deviceDisplayName(known)
-                id != null && id == thisDevice -> "This device"
-                else -> "Unknown device"
-            }
-        }
-        val thisName = thisDevice?.let { nameOf(it) }
-        val allTime = HashMap<String, Double>()
-        for (e in data.events) {
-            val name = nameOf(e.deviceId)
-            allTime[name] = (allTime[name] ?: 0.0) + e.durationPlayed
-        }
-        val order = allTime.keys.sortedWith(
-            compareBy<String> { it == "Unknown device" }.thenByDescending { allTime[it] }.thenBy { it },
-        )
-        val slot = order.withIndex().associate { (i, name) -> name to i }
-        val byName = LinkedHashMap<String, Double>()
-        for (d in Stats.rankDevices(ranged, Stats.RankBy.TIME)) {
-            val name = nameOf(d.deviceId)
-            byName[name] = (byName[name] ?: 0.0) + d.listenSeconds
-        }
-        val slices = ArrayList<DeviceSlice>()
-        var other = 0.0
-        for ((name, seconds) in byName.entries.sortedWith(compareByDescending<Map.Entry<String, Double>> { it.value }.thenBy { it.key })) {
-            val i = slot[name] ?: palette.size
-            if (i >= palette.size) {
-                other += seconds
-                continue
-            }
-            slices += DeviceSlice(name, name, if (name == thisName) "this device" else "", seconds, palette[i])
-        }
-        if (other > 0) slices += DeviceSlice("other", "Other devices", "", other, colors.seriesOther)
-        slices
-    }
 
     val chartBuckets = remember(ranged, preset, nowMs) {
         val range = Stats.rangeForPreset(preset, nowMs, zone)
@@ -211,25 +157,15 @@ fun StatsScreen(
         fillBuckets(raw, unit, startMs, nowMs, zone)
     }
 
-    val heatmapDays = remember(data, nowMs) {
-        // 27 weeks covers the heatmap's 26 week columns plus the partial current week.
-        val since = nowMs - 27L * 7 * 86_400_000L
-        Stats.bucketize(Stats.filterRange(data.events, since), zone, Stats.BucketUnit.DAY)
-            .associate { it.key to it.listenSeconds }
-    }
-
     fun bars(field: Stats.GroupField) = top.getValue(field).map {
         RankedItem(it.name, it.secondary.ifEmpty { null }, it.listenSeconds, "${formatHours(it.listenSeconds)} · ${it.plays}×")
     }
 
-    // Top lists, paired as on desktop and web; side by side once the screen is wide enough.
+    // Top lists, in the web's order; side by side once the screen is wide enough.
     val topPanels: List<Pair<String, @Composable () -> Unit>> = listOf(
         "Top Albums" to { RankedBars(bars(Stats.GroupField.ALBUM)) },
         "Top Artists" to { RankedBars(bars(Stats.GroupField.ARTIST)) { onArtistClick(it) } },
         "Top Genres" to { RankedBars(bars(Stats.GroupField.GENRE)) { onGroupClick(SmartKey.GENRE) } },
-        "Top Years" to { RankedBars(bars(Stats.GroupField.YEAR)) { onGroupClick(SmartKey.YEAR) } },
-        "Top Countries" to { RankedBars(bars(Stats.GroupField.COUNTRY)) { onGroupClick(SmartKey.COUNTRY) } },
-        "Top Languages" to { RankedBars(bars(Stats.GroupField.LANGUAGE)) { onGroupClick(SmartKey.LANGUAGE) } },
     )
 
     Column(modifier = Modifier.fillMaxSize()) {
@@ -286,18 +222,6 @@ fun StatsScreen(
 
                     item { Panel("Listening Activity") { ActivityChart(chartBuckets) } }
                     item { Panel("Listening Clock") { ListeningClock(hours) } }
-                    item {
-                        Panel("Last 6 Months") {
-                            Text(
-                                "${streaks.activeDays} active days · current streak ${streaks.current}d · longest ${streaks.longest}d",
-                                color = colors.textDim,
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(bottom = 8.dp),
-                            )
-                            SixMonthHeatmap(heatmapDays, onHeatmapExpand)
-                        }
-                    }
-
                     if (twoColumns) {
                         topPanels.chunked(2).forEach { pair ->
                             item {
@@ -308,14 +232,14 @@ fun StatsScreen(
                                     pair.forEach { (title, content) ->
                                         Panel(title, Modifier.weight(1f).fillMaxHeight()) { content() }
                                     }
+                                    // A card alone in its row keeps its column's width.
+                                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                                 }
                             }
                         }
                     } else {
                         topPanels.forEach { (title, content) -> item { Panel(title) { content() } } }
                     }
-
-                    item { Panel("Play Time by Device") { DeviceDonut(deviceSlices) } }
 
                     item {
                         Panel("Top Tracks") {
@@ -380,6 +304,8 @@ private fun TimeBars(values: List<Double>, labels: List<String>, height: Dp) {
     val gridColor = colors.border
     val labelStyle = TextStyle(color = colors.textDim, fontSize = 11.sp)
     val measurer = rememberTextMeasurer()
+    // 90 days of bars would be mostly gaps at 2dp: 1.3dp bars on a 411dp phone.
+    val gap = if (values.size > 40) 1.dp else 2.dp
     Column {
         Row {
             // Axis labels drawn at their tick heights; 52dp holds "12h 30m".
@@ -410,7 +336,7 @@ private fun TimeBars(values: List<Double>, labels: List<String>, height: Dp) {
                     }
                 }
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(gap),
                     verticalAlignment = Alignment.Bottom,
                     modifier = Modifier.fillMaxSize(),
                 ) {
@@ -428,7 +354,7 @@ private fun TimeBars(values: List<Double>, labels: List<String>, height: Dp) {
             }
         }
         Row(
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalArrangement = Arrangement.spacedBy(gap),
             modifier = Modifier.padding(start = 52.dp).fillMaxWidth(),
         ) {
             labels.forEach { label ->
@@ -478,64 +404,6 @@ private fun ListeningClock(hours: List<Stats.HourSlot>) {
         labels = hours.indices.map { if (it % 6 == 0) "${it}h" else "" },
         height = 110.dp,
     )
-}
-
-/** Ring of listening time per device with a legend naming each slice and its share. */
-@Composable
-private fun DeviceDonut(slices: List<DeviceSlice>) {
-    val colors = LocalOnyx.current
-    val total = slices.sumOf { it.seconds }
-    if (total <= 0) {
-        Text("No listening in this range.", color = colors.textDim, fontSize = 14.sp)
-        return
-    }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(140.dp)) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                val stroke = 16.dp.toPx()
-                val inset = stroke / 2
-                // A small gap between slices, unless one slice is the whole ring.
-                val gapDeg = if (slices.size > 1) 1.5f else 0f
-                var start = -90f
-                slices.forEach { s ->
-                    val sweep = (s.seconds / total * 360).toFloat()
-                    drawArc(
-                        color = s.color,
-                        startAngle = start + gapDeg / 2,
-                        sweepAngle = (sweep - gapDeg).coerceAtLeast(0.5f),
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = Size(size.width - stroke, size.height - stroke),
-                        style = Stroke(width = stroke),
-                    )
-                    start += sweep
-                }
-            }
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(formatHours(total), color = colors.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("total", color = colors.textDim, fontSize = 12.sp)
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) {
-            slices.forEach { s ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(s.color))
-                    Spacer(Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(s.name, color = colors.text, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(
-                            listOf(s.detail, "${formatHours(s.seconds)} · ${Math.round(s.seconds / total * 100)}%")
-                                .filter { it.isNotEmpty() }
-                                .joinToString(" · "),
-                            color = colors.textDim,
-                            fontSize = 12.sp,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 private data class RankedItem(val name: String, val secondary: String?, val value: Double, val display: String)

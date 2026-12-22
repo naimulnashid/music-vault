@@ -70,7 +70,7 @@ Downloads: auto-download, the auto-cache limit and the songs kept on this device
   <img alt="Downloads: the auto-download switch, the auto-cache limit with Clear cache, and the downloaded songs" src="docs/screenshots/downloads.webp">
 </picture>
 
-On Android: an album and Downloads.
+On Android: an album and Settings.
 
 <p>
   <picture>
@@ -78,8 +78,8 @@ On Android: an album and Downloads.
     <img width="32%" alt="Android album page: a large cover, Play, Shuffle and Download, and the album's songs" src="docs/screenshots/android-album.webp">
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/android-downloads-light.webp">
-    <img width="32%" alt="Android Downloads: the auto-download and Wi-Fi switches, the auto-cache limit and the downloaded songs" src="docs/screenshots/android-downloads.webp">
+    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/android-settings-light.webp">
+    <img width="32%" alt="Android Settings: the theme, notifications, and the download switches" src="docs/screenshots/android-settings.webp">
   </picture>
 </p>
 
@@ -139,9 +139,10 @@ On Android: an album and Downloads.
 - Every download is checked against the song's BLAKE3 hash before it is kept.
 
 **Statistics**
-- Listening time, plays, streaks, an activity chart, the last six months as a heatmap (with your
-  whole history a click away), a listening clock, top albums, artists, genres, years, countries,
-  languages and songs, and play time per device.
+- Listening time, plays, streaks, an activity chart, a listening clock, and top albums, artists,
+  genres and songs.
+- On Windows and the web also the last six months as a heatmap (with your whole history a click
+  away), top years, countries and languages, and play time per device.
 - A yearly recap on Windows and the web.
 
 **Sync**
@@ -243,7 +244,7 @@ Every variable, what reads it and how exposed it is:
 3. **Play.** Click a song to play it and queue what follows. The queue, lyrics and equalizer open from
    the player.
 4. **Keep music offline.** Use Download on a song, album, artist or playlist, or switch on
-   "Download all songs automatically" on the Downloads page. On Windows, Change folder there
+   "Download all songs automatically" on the Downloads page (on Android, in Settings). On Windows, Change folder there
    picks where downloads are kept, and Settings (in the account menu) → Backup Music Vault →
    Choose folder keeps a full copy of the vault on the PC.
 5. **Organize.** Make playlists and drag songs to reorder them; smart playlists fill themselves

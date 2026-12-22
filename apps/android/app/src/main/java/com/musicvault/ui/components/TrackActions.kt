@@ -23,13 +23,16 @@ import androidx.compose.material.icons.automirrored.rounded.PlaylistPlay
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -82,11 +85,13 @@ class TrackActions(
     val pinnedIds: Set<String>,
     /** In-flight downloads: track id → progress (null = size unknown yet). */
     val downloads: Map<String, Float?>,
+    /** Downloads that gave up: track id → reason. */
+    val failedDownloads: Map<String, String>,
 )
 
 val LocalTrackActions = compositionLocalOf<TrackActions?> { null }
 
-/** Per-song download badge: a filling ring while downloading, a tick once kept. */
+/** Per-song download badge: a filling ring while downloading, a tick once kept, a red mark when it failed. */
 @Composable
 fun DownloadBadge(trackId: String, modifier: Modifier = Modifier) {
     val actions = LocalTrackActions.current ?: return
@@ -102,6 +107,7 @@ fun DownloadBadge(trackId: String, modifier: Modifier = Modifier) {
         ) {
             Icon(Icons.Rounded.Check, "Downloaded", tint = colors.onAccent, modifier = Modifier.size(11.dp))
         }
+        trackId in actions.failedDownloads -> Icon(Icons.Rounded.ErrorOutline, "Download failed", tint = colors.danger, modifier = modifier.size(18.dp))
     }
 }
 
@@ -192,10 +198,15 @@ fun TrackActionsSheet(
             SheetItem(Icons.Rounded.Album, "Go to album") { close { actions.openAlbum(track) } }
             SheetItem(Icons.Rounded.Person, "Go to artist") { close { actions.openArtist(track.artist) } }
             when {
-                track.id in actions.downloads -> SheetItem(Icons.Rounded.Download, "Downloading…", enabled = false) {}
+                track.id in actions.downloads -> SheetItem(Icons.Rounded.Close, "Cancel download") { close { actions.cancelDownload(track.id) } }
                 track.id in actions.pinnedIds -> SheetItem(Icons.Rounded.DownloadDone, "Remove download", tint = colors.accent) {
                     close { actions.removeDownload(track.id) }
                 }
+                track.id in actions.failedDownloads -> SheetItem(
+                    Icons.Rounded.Refresh,
+                    "Retry download",
+                    detail = actions.failedDownloads[track.id],
+                ) { close { actions.download(track.id) } }
                 track.storageKey != null -> SheetItem(Icons.Rounded.Download, "Download") { close { actions.download(track.id) } }
             }
             actions.edit?.let { edit ->
@@ -223,7 +234,8 @@ private fun SheetItem(
     label: String,
     tint: Color? = null,
     textColor: Color? = null,
-    enabled: Boolean = true,
+    /** A second line, for what the label can't say. */
+    detail: String? = null,
     onClick: () -> Unit,
 ) {
     val colors = LocalOnyx.current
@@ -232,10 +244,13 @@ private fun SheetItem(
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(horizontal = 22.dp, vertical = 14.dp),
     ) {
         Icon(icon, null, tint = tint ?: colors.textDim, modifier = Modifier.size(22.dp))
-        Text(label, color = (textColor ?: colors.text).copy(alpha = if (enabled) 1f else 0.5f), fontSize = 15.sp)
+        Column {
+            Text(label, color = textColor ?: colors.text, fontSize = 15.sp)
+            if (detail != null) Text(detail, color = colors.textDim, fontSize = 12.sp)
+        }
     }
 }

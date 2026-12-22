@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,13 +31,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.LibraryMusic
 import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,6 +76,7 @@ import androidx.navigation.compose.rememberNavController
 import com.musicvault.data.cloud.AuthState
 import com.musicvault.domain.Albums
 import com.musicvault.domain.SmartKey
+import com.musicvault.domain.model.ThemeMode
 import com.musicvault.ui.components.LocalTrackActions
 import com.musicvault.ui.components.TrackActions
 import com.musicvault.ui.player.MiniPlayerBar
@@ -85,10 +87,8 @@ import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.screens.AlbumScreen
 import com.musicvault.ui.screens.ArtistScreen
 import com.musicvault.ui.screens.CollectionsScreen
-import com.musicvault.ui.screens.DownloadsScreen
 import com.musicvault.ui.screens.GroupScreen
 import com.musicvault.ui.screens.GroupedBrowseScreen
-import com.musicvault.ui.screens.HeatmapScreen
 import com.musicvault.ui.screens.LibraryScreen
 import com.musicvault.ui.screens.PlaylistScreen
 import com.musicvault.ui.screens.SearchScreen
@@ -98,6 +98,7 @@ import com.musicvault.ui.screens.StatsScreen
 import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.frame
 import com.musicvault.ui.theme.frameEdge
+import com.musicvault.ui.theme.isDark
 import java.net.URLDecoder
 import java.net.URLEncoder
 
@@ -106,8 +107,6 @@ object Routes {
     const val COLLECTIONS = "collections"
     const val UPLOAD = "upload"
     const val STATS = "stats"
-    const val HEATMAP = "heatmap"
-    const val DOWNLOADS = "downloads"
     const val SEARCH = "search"
     const val SETTINGS = "settings"
 
@@ -125,12 +124,11 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 private val TABS = listOf(
     Tab(Routes.TRACKS, "Library", Icons.Outlined.LibraryMusic, Icons.Rounded.LibraryMusic),
     Tab(Routes.COLLECTIONS, "Collections", Icons.Outlined.GridView, Icons.Rounded.GridView),
-    Tab(Routes.DOWNLOADS, "Downloads", Icons.Outlined.Download, Icons.Rounded.Download),
     Tab(Routes.STATS, "Stats", Icons.Outlined.BarChart, Icons.Rounded.BarChart),
 )
 
 /**
- * App shell: top bar (search + account), the current tab or page, the
+ * App shell: top bar (search, theme, account), the current tab or page, the
  * floating mini player and the bottom navigation; the full player rises
  * over everything.
  */
@@ -148,6 +146,7 @@ fun AppRoot() {
     val playlists by libraryViewModel.playlists.collectAsStateWithLifecycle()
     val pinnedIds by libraryViewModel.pinnedIds.collectAsStateWithLifecycle()
     val downloadProgress by libraryViewModel.downloadProgress.collectAsStateWithLifecycle()
+    val downloadFailures by libraryViewModel.downloadFailures.collectAsStateWithLifecycle()
     val editorIds by vaultViewModel.editorIds.collectAsStateWithLifecycle()
     val signedIn by vaultViewModel.signedIn.collectAsStateWithLifecycle()
     val authState by authViewModel.authState.collectAsStateWithLifecycle()
@@ -176,7 +175,6 @@ fun AppRoot() {
                     "album" -> libraryViewModel.tracks.value.firstOrNull { it.album == "Saltwater Hours" }
                         ?.let { Routes.album(Albums.albumKey(it)) }
                     "statistics" -> Routes.STATS
-                    "downloads" -> Routes.DOWNLOADS
                     "collections" -> Routes.COLLECTIONS
                     "settings" -> Routes.SETTINGS
                     "upload" -> Routes.UPLOAD
@@ -265,6 +263,7 @@ fun AppRoot() {
         replaceAudio = if (signedIn) { track -> replacing = track; replacePicker.launch(arrayOf("audio/*")) } else null,
         pinnedIds = pinnedIds,
         downloads = downloadProgress,
+        failedDownloads = downloadFailures,
     )
 
     deleteIds?.let { ids ->
@@ -306,11 +305,12 @@ fun AppRoot() {
                         },
                         onBack = { navController.popBackStack() },
                         onSearch = { open(Routes.SEARCH) },
+                        // Flips what is on screen, so from System it picks the opposite of what the system shows.
+                        onTheme = { mainViewModel.chooseTheme(if (colors.isDark) ThemeMode.LIGHT else ThemeMode.DARK) },
                         onAccount = { settingsOpen = true },
                         accountMenu = {
                             AccountMenu(
                                 expanded = settingsOpen,
-                                mainViewModel = mainViewModel,
                                 onUpload = if (signedIn) ({ open(Routes.UPLOAD) }) else null,
                                 onSettings = { open(Routes.SETTINGS) },
                                 onDismiss = { settingsOpen = false },
@@ -354,23 +354,16 @@ fun AppRoot() {
                             )
                         }
                         composable(Routes.SETTINGS) {
-                            SettingsScreen(contentPadding = pad)
+                            SettingsScreen(mainViewModel, contentPadding = pad)
                         }
                         composable(Routes.UPLOAD) {
                             com.musicvault.ui.vault.UploadScreen(vaultViewModel)
-                        }
-                        composable(Routes.DOWNLOADS) {
-                            DownloadsScreen(viewModel = hiltViewModel(), playerViewModel = playerViewModel)
                         }
                         composable(Routes.STATS) {
                             StatsScreen(
                                 onArtistClick = { open(Routes.artist(it)) },
                                 onGroupClick = { open(Routes.smart(it)) },
-                                onHeatmapExpand = { open(Routes.HEATMAP) },
                             )
-                        }
-                        composable(Routes.HEATMAP) {
-                            HeatmapScreen()
                         }
                         composable("album/{key}") { entry ->
                             val key = Routes.decode(entry.arguments?.getString("key") ?: "")
@@ -517,6 +510,7 @@ private fun TopBar(
     title: String?,
     onBack: () -> Unit,
     onSearch: () -> Unit,
+    onTheme: () -> Unit,
     onAccount: () -> Unit,
     /** Drops down from the avatar; composed inside its box so it anchors there. */
     accountMenu: @Composable () -> Unit,
@@ -575,6 +569,24 @@ private fun TopBar(
         IconButton(onClick = onSearch) {
             Icon(Icons.Rounded.Search, "Search", tint = colors.text, modifier = Modifier.size(24.dp))
         }
+        // As on the web and Windows: bordered, the avatar's size, moon in dark and sun in light.
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(onClick = onTheme)
+                .padding(4.dp)
+                .size(32.dp)
+                .border(1.dp, colors.borderStrong, CircleShape),
+        ) {
+            Icon(
+                if (colors.isDark) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                "Switch between dark and light",
+                tint = colors.text,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Spacer(Modifier.width(4.dp))
         Box(
             modifier = Modifier
                 .clip(CircleShape)

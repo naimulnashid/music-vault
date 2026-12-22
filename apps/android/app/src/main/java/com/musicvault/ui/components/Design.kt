@@ -142,7 +142,7 @@ fun PillButton(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(stiffness = 600f), label = "press")
     val bg = if (primary) colors.accentFill else colors.control
-    val fg = if (primary) colors.onAccent else colors.text
+    val fg = (if (primary) colors.onAccent else colors.text).let { if (enabled) it else it.copy(alpha = 0.5f) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

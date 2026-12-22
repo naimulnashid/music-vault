@@ -4,7 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 
 class TabSelectionTest {
-    private val tabs = listOf("tracks", "collections", "downloads", "stats")
+    private val tabs = listOf("tracks", "collections", "stats")
 
     private fun selected(vararg stack: String) = selectedTabRoute(tabs, "tracks") { it in stack }
 
@@ -20,8 +20,8 @@ class TabSelectionTest {
 
     @Test
     fun `pages above another tab root follow that tab`() {
-        assertThat(selected("tracks", "stats", "heatmap")).isEqualTo("stats")
-        assertThat(selected("tracks", "downloads")).isEqualTo("downloads")
+        assertThat(selected("tracks", "stats", "artist/x")).isEqualTo("stats")
+        assertThat(selected("tracks", "collections")).isEqualTo("collections")
     }
 
     @Test

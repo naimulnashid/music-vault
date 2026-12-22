@@ -24,7 +24,7 @@ import { ACTIVITY, ADB, adb, ANDROID, APK, build, PKG, runningEmulators, shell, 
 
 const OUT = resolve(ANDROID, "..", "..", "docs", "screenshots");
 
-const SHOTS = ["library", "album", "now-playing", "statistics", "downloads"];
+const SHOTS = ["library", "album", "now-playing", "statistics", "settings"];
 
 async function capture(serial) {
   mkdirSync(OUT, { recursive: true });
