@@ -14,11 +14,25 @@
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
-> `v1.13.0`, 2026-12-23, published the same way.
+> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.0] - 2026-12-23
+
+CSV export reaches every list under Browse. Versions: 1.14.0 everywhere; Android
+`versionCode 17`. The Android app is unchanged. No migration.
+
+### Added
+- Web and Windows: Export (CSV) can export any list under Browse. By Artist, Genre, Year, Language,
+  Country and Vocals are in its list menu, each opening a submenu of its lists. Your playlists are
+  in a submenu too.
+
+### Fixed
+- Web and Windows: menus line up with the button that opened them, and a long submenu near the
+  bottom of the window, such as Add to playlist, stays inside it.
 
 ## [1.13.0] - 2026-12-23
 

@@ -63,8 +63,9 @@ export default function HelpPage() {
             reaches every device.
           </Li>
           <Li>
-            Export (CSV), in Settings on desktop and in the account menu on web, saves the library
-            or a playlist as a spreadsheet with the columns you tick. Plays and last played are this device&apos;s.
+            Export (CSV), in Settings on desktop and in the account menu on web, saves the library,
+            a playlist or any list under Browse (one artist, genre, year…) as a spreadsheet with
+            the columns you tick. Plays and last played are this device&apos;s.
           </Li>
         </ul>
 

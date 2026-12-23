@@ -56,7 +56,8 @@ function MenuPanel({ anchor, items, onClose, header }: MenuProps & { anchor: Men
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const { width, height } = el.getBoundingClientRect();
+    // Not getBoundingClientRect: that is the size part-way through the scale-in.
+    const { offsetWidth: width, offsetHeight: height } = el;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     // Prefer opening down-left of the anchor (it is usually a ⋮ at a row's
@@ -164,12 +165,17 @@ function MenuRow({
   onClose: () => void;
 }) {
   const rowRef = useRef<HTMLDivElement>(null);
+  const subRef = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<"right" | "left">("right");
+  const [subTop, setSubTop] = useState(-6);
 
   useLayoutEffect(() => {
     if (!subOpen || !rowRef.current) return;
     const r = rowRef.current.getBoundingClientRect();
     setSide(r.right + 240 > window.innerWidth ? "left" : "right");
+    // A long submenu on a low row moves up to stay inside the window.
+    const below = r.top - 6 + (subRef.current?.offsetHeight ?? 0) - (window.innerHeight - 8);
+    setSubTop(-6 - Math.max(0, below));
   }, [subOpen]);
 
   return (
@@ -198,12 +204,14 @@ function MenuRow({
       <AnimatePresence>
         {item.submenu && subOpen && (
           <motion.div
+            ref={subRef}
             data-mv-menu
+            style={{ top: subTop }}
             initial={{ opacity: 0, x: side === "right" ? -6 : 6 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.08 } }}
             transition={{ duration: 0.14 }}
-            className={`absolute top-[-6px] ${
+            className={`absolute ${
               side === "right" ? "left-full ml-1" : "right-full mr-1"
             } min-w-52 max-w-64 max-h-80 overflow-y-auto py-1.5 rounded-control bg-surface border border-border shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]`}
           >
