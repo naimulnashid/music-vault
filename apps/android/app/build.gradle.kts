@@ -1,3 +1,4 @@
+import com.android.build.api.variant.impl.VariantOutputImpl
 import java.util.Properties
 
 plugins {
@@ -112,6 +113,21 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+// The app's name and version, not app-release.apk (Onyx rulebook: workflow,
+// "Releases"). CI attaches the debug build to a tag, so that one is named too.
+androidComponents {
+    onVariants { variant ->
+        val suffix = when (variant.buildType) {
+            "release" -> ""
+            "debug" -> "-debug"
+            else -> return@onVariants // demo: scripts/emulator.mjs finds it by its default name
+        }
+        variant.outputs.forEach { output ->
+            (output as VariantOutputImpl).outputFileName.set(output.versionName.map { "music-vault-$it$suffix.apk" })
         }
     }
 }

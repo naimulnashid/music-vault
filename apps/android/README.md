@@ -32,7 +32,7 @@ $env:JAVA_HOME = "$env:LOCALAPPDATA\MusicVaultBuild\jdk"   # any JDK 17 works
 
 ### Release APK
 
-`.\gradlew.bat :app:assembleRelease` writes `app/build/outputs/apk/release/app-release.apk`.
+`.\gradlew.bat :app:assembleRelease` writes `app/build/outputs/apk/release/music-vault-<version>.apk`.
 It is signed only when `local.properties` names a key:
 
 ```properties
