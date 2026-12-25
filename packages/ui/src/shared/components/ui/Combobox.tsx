@@ -148,7 +148,7 @@ export function Combobox({
               maxHeight,
               ...(flip ? { bottom: window.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
             }}
-            className="z-[100] overflow-y-auto rounded-control border border-border bg-surface shadow-xl py-1"
+            className="z-[100] overflow-y-auto rounded-control border border-border-strong bg-popover shadow-xl py-1"
           >
             {shown.map((option, i) => (
               <div

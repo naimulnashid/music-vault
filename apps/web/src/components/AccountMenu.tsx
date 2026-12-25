@@ -70,7 +70,7 @@ export function AccountMenu() {
             exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: "top right" }}
-            className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-1rem)] z-50 rounded-card border border-border bg-surface shadow-[0_20px_60px_-15px_rgb(0_0_0/0.6)] overflow-hidden"
+            className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-1rem)] z-50 rounded-card border border-border-strong bg-popover shadow-[0_20px_60px_-15px_rgb(0_0_0/0.6)] overflow-hidden"
           >
             {status === "disabled" ? (
               <div

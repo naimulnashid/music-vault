@@ -93,7 +93,7 @@ private fun VerticalVolumeSlider(volume: Float, onVolume: (Float) -> Unit) {
         modifier = Modifier
             .shadow(12.dp, RoundedCornerShape(22.dp))
             .clip(RoundedCornerShape(22.dp))
-            .background(colors.surface)
+            .background(colors.popover)
             .border(1.dp, colors.border, RoundedCornerShape(22.dp))
             .padding(horizontal = 12.dp, vertical = 14.dp),
     ) {

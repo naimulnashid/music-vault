@@ -123,7 +123,7 @@ function MenuPanel({ anchor, items, onClose, header }: MenuProps & { anchor: Men
         transformOrigin: pos?.origin ?? "top right",
         visibility: pos ? "visible" : "hidden",
       }}
-      className="z-[100] min-w-56 max-w-72 py-1.5 rounded-control bg-surface border border-border shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]"
+      className="z-[100] min-w-56 max-w-72 py-1.5 rounded-control bg-popover border border-border-strong shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]"
       onContextMenu={(e) => e.preventDefault()}
     >
       {header && <div className="px-3 pt-1.5 pb-2 mb-1 border-b border-border">{header}</div>}
@@ -213,7 +213,7 @@ function MenuRow({
             transition={{ duration: 0.14 }}
             className={`absolute ${
               side === "right" ? "left-full ml-1" : "right-full mr-1"
-            } min-w-52 max-w-64 max-h-80 overflow-y-auto py-1.5 rounded-control bg-surface border border-border shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]`}
+            } min-w-52 max-w-64 max-h-80 overflow-y-auto py-1.5 rounded-control bg-popover border border-border-strong shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)]`}
           >
             {item.submenu.length === 0 ? (
               <p className="px-3 py-2 text-caption text-text-dim">{item.emptyText ?? "Nothing here"}</p>

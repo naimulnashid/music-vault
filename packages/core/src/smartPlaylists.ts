@@ -20,6 +20,8 @@ export interface SmartDef {
   label: string;
   kind: SmartKind;
   emptyMessage: string;
+  /** What a "group" collection counts, one and many ("1 genre", "8 genres"). */
+  unit?: [one: string, many: string];
 }
 
 export const SMART_PLAYLISTS: SmartDef[] = [
@@ -28,16 +30,22 @@ export const SMART_PLAYLISTS: SmartDef[] = [
   { key: "mostPlayed", label: "Most Played", kind: "list", emptyMessage: "Play some tracks to build this list." },
   { key: "favorites", label: "Favorites", kind: "list", emptyMessage: "Tap the heart on any song to add it here." },
   { key: "neverPlayed", label: "Never Played", kind: "list", emptyMessage: "Every track has been played at least once." },
-  { key: "artist", label: "By Artist", kind: "group", emptyMessage: "No artists found." },
-  { key: "genre", label: "By Genre", kind: "group", emptyMessage: "No genre tags found in your library." },
-  { key: "year", label: "By Year", kind: "group", emptyMessage: "No year tags found in your library." },
-  { key: "language", label: "By Language", kind: "group", emptyMessage: "No language tags found in your library." },
-  { key: "country", label: "By Country", kind: "group", emptyMessage: "No country tags found in your library." },
-  { key: "vocals", label: "By Vocals", kind: "group", emptyMessage: "No vocals set in your library." },
+  { key: "artist", label: "By Artist", kind: "group", emptyMessage: "No artists found.", unit: ["artist", "artists"] },
+  { key: "genre", label: "By Genre", kind: "group", emptyMessage: "No genre tags found in your library.", unit: ["genre", "genres"] },
+  { key: "year", label: "By Year", kind: "group", emptyMessage: "No year tags found in your library.", unit: ["year", "years"] },
+  { key: "language", label: "By Language", kind: "group", emptyMessage: "No language tags found in your library.", unit: ["language", "languages"] },
+  { key: "country", label: "By Country", kind: "group", emptyMessage: "No country tags found in your library.", unit: ["country", "countries"] },
+  { key: "vocals", label: "By Vocals", kind: "group", emptyMessage: "No vocals set in your library.", unit: ["vocal type", "vocal types"] },
 ];
 
 export function smartDef(key: SmartKey): SmartDef {
   return SMART_PLAYLISTS.find((s) => s.key === key)!;
+}
+
+/** "8 genres": how many groups a "By ..." page lists. */
+export function groupCount(key: SmartKey, count: number): string {
+  const [one, many] = smartDef(key).unit ?? ["group", "groups"];
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 export interface HistoryData {

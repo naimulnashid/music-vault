@@ -82,7 +82,7 @@ fun AccountMenu(
         onDismissRequest = onDismiss,
         offset = DpOffset(0.dp, 6.dp),
         shape = RoundedCornerShape(20.dp),
-        containerColor = colors.surface,
+        containerColor = colors.popover,
         tonalElevation = 0.dp,
         shadowElevation = 3.dp,
         border = BorderStroke(1.dp, colors.border),

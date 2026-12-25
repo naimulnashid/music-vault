@@ -46,7 +46,7 @@ export function Dialog({ open, onClose, title, widthClass = "max-w-md", children
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className={`relative w-full ${widthClass} max-h-[calc(100vh-2rem)] flex flex-col rounded-card bg-surface border border-border shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] overflow-hidden`}
+            className={`relative w-full ${widthClass} max-h-[calc(100vh-2rem)] flex flex-col rounded-card bg-popover border border-border-strong shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] overflow-hidden`}
           >
             {title !== undefined && (
               <div className="flex items-center gap-3 px-5 pt-5 pb-3 shrink-0">

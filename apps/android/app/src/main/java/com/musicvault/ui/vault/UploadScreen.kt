@@ -312,7 +312,7 @@ private fun PasteDetailsDialog(rowId: String?, viewModel: VaultViewModel, onDism
     var result by remember { mutableStateOf<String?>(null) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = colors.surface,
+        containerColor = colors.popover,
         title = { Text(if (rowId != null) "Paste details for this song" else "Paste song details", color = colors.text) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

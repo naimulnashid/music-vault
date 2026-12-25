@@ -19,6 +19,7 @@ export function TopBar() {
   const setSearch = useLibraryStore((s) => s.setSearch);
   const mainView = useUiStore((s) => s.mainView);
   const showSearch = useUiStore((s) => s.showSearch);
+  const showTracks = useUiStore((s) => s.showTracks);
   const goBack = useUiStore((s) => s.goBack);
   const canGoBack = useUiStore((s) => s.canGoBack);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
@@ -43,14 +44,22 @@ export function TopBar() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  /** Out of the results, to the page the search started from; the Library when it was opened by its address. */
+  const leaveSearch = () => {
+    if (mainView !== "search") return;
+    if (canGoBack) goBack();
+    else showTracks();
+  };
+
   const onChange = (value: string) => {
     setSearch(value);
     if (value.trim()) showSearch();
+    else leaveSearch();
   };
 
   const clear = () => {
     setSearch("");
-    if (mainView === "search") goBack();
+    leaveSearch();
     inputRef.current?.blur();
   };
 

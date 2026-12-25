@@ -6,6 +6,7 @@ import {
   collectionKey,
   computeSmartGroups,
   formatDurationLong,
+  groupCount,
   smartDef,
   type CollectionKind,
   type SmartGroup,
@@ -77,7 +78,7 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
     <div className="h-full overflow-y-auto">
       <ViewHeader
         title={def.label}
-        subtitle={groups.length > 0 ? `${groups.length} ${isArtist ? "artists" : "groups"}` : undefined}
+        subtitle={groups.length > 0 ? groupCount(smartKey, groups.length) : undefined}
       />
       <div className="px-6 md:px-8 pb-10">
         {groups.length === 0 ? (

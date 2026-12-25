@@ -197,7 +197,7 @@ export function UploadDialog() {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-card bg-surface border border-border shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] animate-slide-up"
+        className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-card bg-popover border border-border-strong shadow-[0_24px_80px_-16px_rgb(0_0_0/0.6)] animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-border">

@@ -12,7 +12,11 @@ data class SmartDef(
     val label: String,
     val kind: SmartKind,
     val emptyMessage: String,
-)
+    /** What a GROUP collection counts, one and many ("1 genre", "8 genres"). */
+    val unit: Pair<String, String> = "group" to "groups",
+) {
+    fun count(n: Int): String = "$n ${if (n == 1) unit.first else unit.second}"
+}
 
 data class HistoryData(
     val recentIds: List<String>,
@@ -28,12 +32,12 @@ object SmartPlaylists {
         SmartDef(SmartKey.MOST_PLAYED, "Most Played", SmartKind.LIST, "Play some tracks to build this list."),
         SmartDef(SmartKey.FAVORITES, "Favorites", SmartKind.LIST, "Tap the heart on any track to add it here."),
         SmartDef(SmartKey.NEVER_PLAYED, "Never Played", SmartKind.LIST, "Every track has been played at least once."),
-        SmartDef(SmartKey.ARTIST, "By Artist", SmartKind.GROUP, "No artists found."),
-        SmartDef(SmartKey.GENRE, "By Genre", SmartKind.GROUP, "No genre tags found in your library."),
-        SmartDef(SmartKey.YEAR, "By Year", SmartKind.GROUP, "No year tags found in your library."),
-        SmartDef(SmartKey.LANGUAGE, "By Language", SmartKind.GROUP, "No language tags found in your library."),
-        SmartDef(SmartKey.COUNTRY, "By Country", SmartKind.GROUP, "No country tags found in your library."),
-        SmartDef(SmartKey.VOCALS, "By Vocals", SmartKind.GROUP, "No vocals set in your library."),
+        SmartDef(SmartKey.ARTIST, "By Artist", SmartKind.GROUP, "No artists found.", "artist" to "artists"),
+        SmartDef(SmartKey.GENRE, "By Genre", SmartKind.GROUP, "No genre tags found in your library.", "genre" to "genres"),
+        SmartDef(SmartKey.YEAR, "By Year", SmartKind.GROUP, "No year tags found in your library.", "year" to "years"),
+        SmartDef(SmartKey.LANGUAGE, "By Language", SmartKind.GROUP, "No language tags found in your library.", "language" to "languages"),
+        SmartDef(SmartKey.COUNTRY, "By Country", SmartKind.GROUP, "No country tags found in your library.", "country" to "countries"),
+        SmartDef(SmartKey.VOCALS, "By Vocals", SmartKind.GROUP, "No vocals set in your library.", "vocal type" to "vocal types"),
     )
 
     fun def(key: SmartKey): SmartDef = ALL.first { it.key == key }

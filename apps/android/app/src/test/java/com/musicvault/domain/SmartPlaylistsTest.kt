@@ -152,4 +152,10 @@ class FormatTest {
         assertThat(Format.formatDurationLong(36 * 60 + 4)).isEqualTo("36m 4s")
         assertThat(Format.formatDurationLong(2 * 3600 + 14 * 60)).isEqualTo("2h 14m")
     }
+
+    @Test
+    fun `groups are counted in their own word`() {
+        assertThat(SmartPlaylists.def(SmartKey.GENRE).count(8)).isEqualTo("8 genres")
+        assertThat(SmartPlaylists.def(SmartKey.COUNTRY).count(1)).isEqualTo("1 country")
+    }
 }

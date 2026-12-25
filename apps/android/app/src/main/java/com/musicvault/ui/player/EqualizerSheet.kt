@@ -68,7 +68,7 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(colors.surfaceHover)
+                    .background(colors.borderStrong)
                     .clickable { presetMenuOpen = true }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
@@ -107,7 +107,7 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                     val sliderColors = SliderDefaults.colors(
                         thumbColor = colors.accent,
                         activeTrackColor = colors.accent,
-                        inactiveTrackColor = colors.surfaceHover,
+                        inactiveTrackColor = colors.borderStrong,
                     )
                     Slider(
                         value = gain,
@@ -182,7 +182,7 @@ fun EqualizerSheet(playerViewModel: PlayerViewModel) {
                 colors = SliderDefaults.colors(
                     thumbColor = colors.accent,
                     activeTrackColor = colors.accent,
-                    inactiveTrackColor = colors.surfaceHover,
+                    inactiveTrackColor = colors.borderStrong,
                 ),
             )
             Text(

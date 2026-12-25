@@ -102,7 +102,7 @@ fun GroupedBrowseScreen(
         modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            ScreenTitle(def.label, subtitle = "${groups.size} ${if (isArtist) "artists" else "groups"}")
+            ScreenTitle(def.label, subtitle = def.count(groups.size))
         }
         items(groups, key = { it.name }) { group ->
             val collection = groupCollection(smartKey, group.name)

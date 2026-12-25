@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Moon } from "lucide-react";
+import { Timer } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useSleepStore } from "../store/sleepStore";
 import { IconButton } from "./ui/Button";
@@ -36,7 +36,7 @@ export function SleepTimer() {
   return (
     <div className="relative" ref={ref}>
       <IconButton label={active ? `Sleep timer: ${formatRemaining(remainingMs)} left` : "Sleep timer"} active={active} onClick={() => setOpen((o) => !o)}>
-        <Moon className="w-[18px] h-[18px]" />
+        <Timer className="w-[18px] h-[18px]" />
       </IconButton>
       {active && (
         <span className="absolute left-1/2 -translate-x-1/2 -top-3 px-1 rounded bg-accent-fill text-on-accent text-[9px] font-bold tabular-nums whitespace-nowrap pointer-events-none">
@@ -51,7 +51,7 @@ export function SleepTimer() {
             exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: "bottom right" }}
-            className="absolute right-0 bottom-11 z-40 w-48 bg-surface border border-border rounded-control shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)] py-1.5"
+            className="absolute right-0 bottom-11 z-40 w-48 bg-popover border border-border-strong rounded-control shadow-[0_16px_48px_-12px_rgb(0_0_0/0.55)] py-1.5"
           >
             <div className="px-3 pt-1 pb-1.5 text-caption font-bold uppercase tracking-[0.08em] text-text-faint">Stop playing in</div>
             {OPTIONS.map((minutes) => (

@@ -14,12 +14,27 @@
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
-> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2` and `v1.14.3`, all 2026-12-25,
+> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
 > published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.4] - 2026-12-25
+
+More polish: lighter pop-ups in dark, and small things that read wrong. Versions: 1.14.4 everywhere;
+Android `versionCode 21`. No migration.
+
+### Changed
+- Dark theme, every app: menus, dialogs, side panels and sheets are a shade lighter than the page, so
+  they stand out from it.
+- The sleep timer has a clock icon. The moon now only means the dark theme.
+- "By" pages count what they list: "8 genres" or "1 country" instead of "groups".
+
+### Fixed
+- Web and Windows: deleting the search text goes back to the page you were on. It left an empty Search
+  page; only the X button and Escape went back.
 
 ## [1.14.3] - 2026-12-25
 

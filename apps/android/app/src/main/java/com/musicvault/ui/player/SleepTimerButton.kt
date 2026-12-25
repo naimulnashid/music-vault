@@ -18,7 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.musicvault.ui.icons.Bedtime
+import com.musicvault.ui.icons.Schedule
 import com.musicvault.ui.theme.LocalOnyx
 
 private val OPTIONS = listOf(15, 30, 45, 60)
@@ -38,7 +38,7 @@ fun SleepTimerButton(
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             IconButton(onClick = { open = true }, modifier = Modifier.size(if (active) 32.dp else 40.dp)) {
                 Icon(
-                    Icons.Rounded.Bedtime,
+                    Icons.Rounded.Schedule,
                     "Sleep timer",
                     tint = if (active) colors.accent else colors.textDim,
                     modifier = Modifier.size(20.dp),

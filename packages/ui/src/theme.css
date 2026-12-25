@@ -149,7 +149,7 @@
   --control-edge: var(--border-strong);
   --chip: var(--surface);
 }
-[data-theme="light"] .mv-page :is(.bg-surface, .mv-list) {
+[data-theme="light"] .mv-page :is(.bg-surface, .bg-popover, .mv-list) {
   --surface-hover: var(--hover-on-surface);
   --hover-fill: var(--hover-mix);
   --control-edge: transparent;
@@ -162,6 +162,13 @@
   box-shadow:
     0 0 0 1px var(--border),
     var(--shadow-card);
+}
+
+/* Menus, dialogs and side panels are lighter than the page in dark, so the fills
+   inside them step up too: on popover, surface-hover would be darker than its ground. */
+[data-theme="dark"] .bg-popover {
+  --surface-hover: color-mix(in srgb, var(--popover) 50%, var(--border-strong));
+  --hover-fill: color-mix(in srgb, var(--popover) 20%, var(--border-strong));
 }
 
 /*

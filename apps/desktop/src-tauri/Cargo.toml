@@ -1,6 +1,6 @@
 [package]
 name = "music-vault"
-version = "1.14.3"
+version = "1.14.4"
 description = "Music Vault — native desktop music player"
 edition = "2021"
 

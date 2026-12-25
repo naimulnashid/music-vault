@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Track } from "../src/types";
-import { computeSmartGroups, computeSmartTracks, hasArtist, splitNames } from "../src/smartPlaylists";
+import { computeSmartGroups, computeSmartTracks, groupCount, hasArtist, splitNames } from "../src/smartPlaylists";
 
 function track(overrides: Partial<Track> & { id: string }): Track {
   return {
@@ -90,6 +90,12 @@ describe("computeSmartGroups", () => {
     ]);
     expect(computeSmartGroups("language", shared).map((g) => g.name)).toEqual(["Bengali", "Hindi", "Unknown Language"]);
   });
+});
+
+it("counts groups in their own word", () => {
+  expect(groupCount("genre", 8)).toBe("8 genres");
+  expect(groupCount("country", 1)).toBe("1 country");
+  expect(groupCount("vocals", 0)).toBe("0 vocal types");
 });
 
 describe("splitNames", () => {
