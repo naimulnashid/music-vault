@@ -21,6 +21,14 @@
 
 ## [Unreleased]
 
+### Changed
+- The hover shade comes from Onyx (`hover-fill`) instead of a mix made here. It looks the same, and the
+  Statistics heat map's Expand button now has it too.
+
+### Security
+- Landing page build tools: `domutils` 4.1 (through css-select 7) clears four high alerts, and `css-what`,
+  which had dropped out of the lockfile, is back. The built page is byte for byte the same.
+
 ## [1.14.4] - 2026-12-25
 
 More polish: lighter pop-ups in dark, and small things that read wrong. Versions: 1.14.4 everywhere;

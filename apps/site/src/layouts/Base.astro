@@ -28,7 +28,7 @@ const ogImage = new URL(socialPreview.src, Astro.site);
     <!-- Phones get the desktop layout, zoomed out to fit; pinch to zoom in. The
          narrow styles stay for small desktop windows. -->
     <meta name="viewport" content="width=1024" />
-    <title>{title}</title>
+    <title>{Astro.props.title ?? SITE.name}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
 

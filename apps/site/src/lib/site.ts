@@ -8,6 +8,7 @@ export const repoFile = (path: string) => `${REPO}/blob/main/${path}`;
 
 export const SITE = {
   name: 'Music Vault',
+  // The headline of a shared link; the browser tab shows the name alone.
   title: 'Music Vault: your music, in your own vault',
   description:
     'A free, open-source music library and player for Windows, Android and the web. ' +

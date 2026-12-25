@@ -22,7 +22,6 @@
   --color-frame-edge: var(--frame-edge);
   --color-control-edge: var(--control-edge);
   --color-chip: var(--chip);
-  --color-hover-fill: var(--hover-fill);
   --color-selected-fill: var(--selected-fill);
 }
 
@@ -128,17 +127,15 @@
   --frame-edge: transparent;
   --control-edge: transparent;
   --chip: transparent;
-  /* Onyx's surface-hover is 1.1 to 1.15:1 on black and on white, too little to
-     see. These sit between it and border-strong: about 1.25:1 for a hover and
-     1.35:1 for what is selected, so hovering never outshines the selection. */
-  --hover-mix: color-mix(in srgb, var(--surface-hover) 60%, var(--border-strong));
-  --hover-fill: var(--hover-mix);
+  /* What is selected: about 1.35:1, a step over Onyx's hover-fill, so hovering
+     never outshines the selection. */
   --selected-fill: color-mix(in srgb, var(--surface-hover) 30%, var(--border-strong));
 }
 :is(:root, .mv-theme)[data-theme="light"] {
   --frame: var(--surface);
   --frame-edge: var(--border-strong);
   --hover-on-surface: var(--surface-hover);
+  --hover-fill-on-surface: var(--hover-fill);
 }
 [data-theme="light"] .mv-frame {
   --control-edge: var(--border-strong);
@@ -151,7 +148,7 @@
 }
 [data-theme="light"] .mv-page :is(.bg-surface, .bg-popover, .mv-list) {
   --surface-hover: var(--hover-on-surface);
-  --hover-fill: var(--hover-mix);
+  --hover-fill: var(--hover-fill-on-surface);
   --control-edge: transparent;
   --chip: transparent;
 }
@@ -164,11 +161,10 @@
     var(--shadow-card);
 }
 
-/* Menus, dialogs and side panels are lighter than the page in dark, so the fills
-   inside them step up too: on popover, surface-hover would be darker than its ground. */
+/* Menus, dialogs and side panels are lighter than the page in dark, so the solid fill
+   inside them steps up too: on popover, surface-hover would be darker than its ground. */
 [data-theme="dark"] .bg-popover {
   --surface-hover: color-mix(in srgb, var(--popover) 50%, var(--border-strong));
-  --hover-fill: color-mix(in srgb, var(--popover) 20%, var(--border-strong));
 }
 
 /*

@@ -8,6 +8,7 @@
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
+  --color-hover-fill: var(--hover-fill);
   --color-surface-inset: var(--surface-inset);
   --color-popover: var(--popover);
   --color-border: var(--border);
