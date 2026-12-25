@@ -22,6 +22,8 @@
   --color-frame-edge: var(--frame-edge);
   --color-control-edge: var(--control-edge);
   --color-chip: var(--chip);
+  --color-hover-fill: var(--hover-fill);
+  --color-selected-fill: var(--selected-fill);
 }
 
 /* Fontsource names the families "Geist Variable" and "Geist Mono Variable". */
@@ -34,11 +36,21 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
 
+  /* CSS, not motion: it runs off the main thread, so a page that is slow to
+     draw (Statistics) still slides in smoothly. It ends with no transform,
+     which would trap the page's fixed-position dialogs. */
+  --animate-page-in: page-in 0.28s var(--ease-out-expo);
   --animate-fade-in: fade-in var(--dur) var(--ease);
   --animate-slide-up: slide-up 0.35s var(--ease-out-expo);
   --animate-pop: pop 0.35s var(--ease-out-expo);
   --animate-shimmer: shimmer 1.4s linear infinite;
 
+  @keyframes page-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
   @keyframes fade-in {
     from {
       opacity: 0;
@@ -116,6 +128,12 @@
   --frame-edge: transparent;
   --control-edge: transparent;
   --chip: transparent;
+  /* Onyx's surface-hover is 1.1 to 1.15:1 on black and on white, too little to
+     see. These sit between it and border-strong: about 1.25:1 for a hover and
+     1.35:1 for what is selected, so hovering never outshines the selection. */
+  --hover-mix: color-mix(in srgb, var(--surface-hover) 60%, var(--border-strong));
+  --hover-fill: var(--hover-mix);
+  --selected-fill: color-mix(in srgb, var(--surface-hover) 30%, var(--border-strong));
 }
 :is(:root, .mv-theme)[data-theme="light"] {
   --frame: var(--surface);
@@ -127,11 +145,13 @@
 }
 [data-theme="light"] .mv-page {
   --surface-hover: var(--surface);
+  --hover-fill: var(--surface);
   --control-edge: var(--border-strong);
   --chip: var(--surface);
 }
 [data-theme="light"] .mv-page :is(.bg-surface, .mv-list) {
   --surface-hover: var(--hover-on-surface);
+  --hover-fill: var(--hover-mix);
   --control-edge: transparent;
   --chip: transparent;
 }
@@ -344,6 +364,9 @@ input[type="range"] {
   position: absolute;
   inset: 0;
   border-radius: var(--radius-sm);
+}
+.mv-card-link:hover {
+  text-decoration: underline;
 }
 .mv-card-link:focus-visible {
   outline: none;

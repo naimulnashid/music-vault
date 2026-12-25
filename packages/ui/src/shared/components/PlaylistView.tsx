@@ -4,6 +4,7 @@ import { useLibraryStore } from "@app/store/libraryStore";
 import { askConfirm } from "./ConfirmHost";
 import { useHistoryStore } from "../store/historyStore";
 import { useUiStore } from "@app/store/uiStore";
+import { ListControls } from "./ListControls";
 import { TrackCollection } from "./TrackCollection";
 import { DownloadAllButton } from "@app/components/DownloadAllButton";
 import { SmartPlaylistDialog } from "./SmartPlaylistDialog";
@@ -132,6 +133,11 @@ export function PlaylistView() {
             </IconButton>
           </>
         }
+        controls={
+          playlistTracks.length > 0 && (
+            <ListControls page="playlist" sortId={`playlist:${playlist.id}`} orderLabel="Playlist order" />
+          )
+        }
       />
       <Menu
         anchor={menuAnchor}
@@ -162,13 +168,12 @@ export function PlaylistView() {
           </div>
         )
       ) : playlist.isSmart ? (
-        <TrackCollection page="playlist" tracks={playlistTracks} sortId={`playlist:${playlist.id}`} orderLabel="Playlist order" />
+        <TrackCollection page="playlist" tracks={playlistTracks} sortId={`playlist:${playlist.id}`} />
       ) : (
         <TrackCollection
           page="playlist"
           tracks={playlistTracks}
           sortId={`playlist:${playlist.id}`}
-          orderLabel="Playlist order"
           draggable
           onReorder={(reordered) =>
             void reorderPlaylist(

@@ -118,7 +118,7 @@ export function Visualizer({ variant = "panel" }: { variant?: "panel" | "stage" 
             onClick={closePanel}
             aria-label="Close visualizer"
             title="Close visualizer"
-            className="w-8 h-8 flex items-center justify-center rounded-full text-text-dim hover:text-text hover:bg-surface-hover/80 transition-colors"
+            className="w-8 h-8 flex items-center justify-center rounded-full text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

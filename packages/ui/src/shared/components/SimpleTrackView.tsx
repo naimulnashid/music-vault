@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { formatDurationLong, type SmartKey } from "@musicvault/core";
 import type { Track } from "@app/types";
+import { ListControls } from "./ListControls";
 import { TrackCollection } from "./TrackCollection";
 import { Hero, PlayShuffleButtons } from "./ViewHeader";
 import { SMART_GRADIENTS, SMART_ICONS } from "./smartIcons";
@@ -43,6 +44,7 @@ export function SimpleTrackView({ title, tracks, emptyMessage, action, smartKey 
             </>
           ) : undefined
         }
+        controls={tracks.length > 0 && <ListControls page={`smart.${smartKey}`} sortId={`smart:${smartKey}`} />}
       />
       {tracks.length === 0 ? (
         <p className="text-small text-text-dim px-8 py-10 text-center">{emptyMessage}</p>

@@ -102,7 +102,7 @@ const TrackRow = memo(function TrackRow({
       // Double-click plays; without this it would also select a word.
       onMouseDown={(e) => e.detail > 1 && e.preventDefault()}
       className={`group flex items-center gap-3 px-2 h-14 rounded-control transition-colors duration-100 ${
-        selected ? "bg-accent-dim" : menuOpen ? "bg-surface-hover" : "hover:bg-surface-hover"
+        selected ? "bg-accent-dim" : menuOpen ? "bg-hover-fill" : "hover:bg-hover-fill"
       } ${isDragging ? "relative z-10 bg-border-strong shadow-xl" : ""}`}
     >
       {draggable && (
@@ -334,21 +334,21 @@ export function TrackList({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="sticky top-2 z-20 mx-4 mb-2 flex items-center gap-2 pl-4 pr-2 h-12 rounded-full bg-border-strong shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] text-small"
+            className="sticky top-2 z-20 mx-6 md:mx-8 mb-2 flex items-center gap-2 pl-4 pr-2 h-12 rounded-full bg-border-strong shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] text-small"
           >
             <span className="font-semibold">{selectedIds.length} selected</span>
             <span className="text-caption text-text-dim hidden md:inline ml-1">Ctrl-click to add · Shift-click for a range</span>
             <div className="flex-1" />
             <button
               onClick={() => usePlayerStore.getState().addToQueue(tracks.filter((t) => selection.has(t.id)))}
-              className="h-8 px-3 rounded-full font-semibold hover:bg-surface-hover transition-colors"
+              className="h-8 px-3 rounded-full font-semibold hover:bg-hover-fill transition-colors"
             >
               Add to queue
             </button>
             {signedIn && (
               <button
                 onClick={() => openEditor(selectedIds)}
-                className="flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold hover:bg-surface-hover transition-colors"
+                className="flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold hover:bg-hover-fill transition-colors"
               >
                 <Pencil className="w-3.5 h-3.5" /> Edit
               </button>
@@ -364,14 +364,14 @@ export function TrackList({
             <button
               onClick={() => setSelection(new Set())}
               title="Clear selection"
-              className="w-8 h-8 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover"
+              className="w-8 h-8 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-hover-fill"
             >
               <X className="w-4 h-4" />
             </button>
           </motion.div>
         )}
       </AnimatePresence>
-      <div className="mv-list mx-2 md:mx-4">
+      <div className="mv-list mx-6 md:mx-8">
         <TrackListHead
           sort={sort}
           onSort={(next) => {

@@ -34,6 +34,7 @@ export function ArtistPage() {
       <Hero
         kind="Artist"
         title={activeArtist}
+        round
         artTrack={art}
         cover={<ArtistAvatar name={activeArtist} track={art} full className="w-48 h-48 md:w-56 md:h-56" />}
         meta={`${albums.length} ${albums.length === 1 ? "album" : "albums"} • ${artistTracks.length} ${

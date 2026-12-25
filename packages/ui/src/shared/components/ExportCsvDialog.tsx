@@ -200,7 +200,7 @@ export function ExportCsvDialog({
                 <h3 className="flex-1 text-small font-semibold">{group}</h3>
                 <button
                   onClick={() => setGroup(keys, !all)}
-                  className="h-7 px-2.5 rounded-full text-caption font-semibold text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+                  className="h-7 px-2.5 rounded-full text-caption font-semibold text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
                 >
                   {all ? "None" : "All"}
                 </button>
@@ -217,7 +217,7 @@ export function ExportCsvDialog({
                       className={`h-8 pl-2.5 pr-3.5 inline-flex items-center gap-1.5 rounded-full border text-small font-medium whitespace-nowrap transition-colors ${
                         on
                           ? "bg-accent-fill border-accent-fill text-on-accent"
-                          : "border-border-strong text-text-dim hover:text-text hover:bg-surface-hover"
+                          : "border-border-strong text-text-dim hover:text-text hover:bg-hover-fill"
                       }`}
                     >
                       <Check className={`w-3.5 h-3.5 transition-opacity ${on ? "opacity-100" : "opacity-0"}`} strokeWidth={2.6} />

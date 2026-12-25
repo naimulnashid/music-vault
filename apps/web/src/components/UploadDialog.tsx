@@ -298,7 +298,7 @@ export function UploadDialog() {
                   : `${uploadable.length} ready`}
           </span>
           {done > 0 && !running && (
-            <button onClick={clearFinished} className="h-10 px-4 rounded-full text-small font-semibold text-text-dim hover:text-text hover:bg-surface-hover transition-colors">
+            <button onClick={clearFinished} className="h-10 px-4 rounded-full text-small font-semibold text-text-dim hover:text-text hover:bg-hover-fill transition-colors">
               Clear finished
             </button>
           )}

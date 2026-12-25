@@ -111,7 +111,7 @@ export function AccountMenu() {
                   setOpen(false);
                   setExporting(true);
                 }}
-                className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+                className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
               >
                 <FileSpreadsheet className="w-4 h-4" /> Export (CSV)
               </button>
@@ -121,7 +121,7 @@ export function AccountMenu() {
                     setOpen(false);
                     void installApp();
                   }}
-                  className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+                  className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
                 >
                   <Download className="w-4 h-4" /> Install app
                 </button>
@@ -135,7 +135,7 @@ export function AccountMenu() {
                     setOpen(false);
                     void handleSignOut();
                   }}
-                  className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+                  className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
                 >
                   <LogOut className="w-4 h-4" /> Sign out
                 </button>
@@ -165,7 +165,7 @@ function MenuLink({
     <Link
       href={href}
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+      className="w-full flex items-center gap-3 px-4 h-11 text-small text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
     >
       {icon}
       {children}

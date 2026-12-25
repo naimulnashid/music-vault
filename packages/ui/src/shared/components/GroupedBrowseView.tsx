@@ -11,6 +11,7 @@ import {
   type SmartGroup,
   type SmartKey,
 } from "@musicvault/core";
+import { ListControls } from "./ListControls";
 import { TrackCollection } from "./TrackCollection";
 import { Hero, PlayShuffleButtons, ViewHeader } from "./ViewHeader";
 import { CardGrid, CardPlayButton, cardMotion } from "./AlbumCard";
@@ -63,6 +64,7 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
               <CollectionCoverButton collection={collectionKey(smartKey as CollectionKind, group.name)} />
             </>
           }
+          controls={<ListControls page={`group.${smartKey}`} sortId={`${smartKey}:${group.name}`} />}
         />
         <TrackCollection page={`group.${smartKey}`} tracks={group.tracks} sortId={`${smartKey}:${group.name}`} />
       </div>
@@ -97,7 +99,7 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
                       className="w-full aspect-square transition-transform duration-500 group-hover:scale-[1.04]"
                     />
                   </div>
-                  <div className="text-small font-semibold truncate">{group.name}</div>
+                  <div className="text-small font-semibold truncate group-hover:underline">{group.name}</div>
                   <div className="text-caption text-text-dim truncate mt-0.5">
                     {group.tracks.length} {group.tracks.length === 1 ? "song" : "songs"}
                   </div>

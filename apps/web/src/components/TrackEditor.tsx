@@ -219,7 +219,7 @@ export function TrackEditor() {
             </button>
           )}
           <div className="flex-1" />
-          <button onClick={close} disabled={busy} className="h-10 px-4 rounded-full text-small font-semibold text-text-dim hover:text-text hover:bg-surface-hover transition-colors">
+          <button onClick={close} disabled={busy} className="h-10 px-4 rounded-full text-small font-semibold text-text-dim hover:text-text hover:bg-hover-fill transition-colors">
             Cancel
           </button>
           <button

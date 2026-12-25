@@ -4,6 +4,7 @@ import { formatDurationLong } from "@musicvault/core";
 import { useLibraryStore } from "@app/store/libraryStore";
 import { useUploadStore } from "@app/store/uploadStore";
 import { useAuthStore } from "@app/store/authStore";
+import { ListControls } from "./ListControls";
 import { TrackCollection } from "./TrackCollection";
 import { PlayShuffleButtons, ViewHeader } from "./ViewHeader";
 import { Button } from "./ui/Button";
@@ -24,6 +25,9 @@ export function LibraryView() {
       >
         {tracks.length > 0 && (
           <div className="flex items-center gap-2">
+            <div className="mr-2">
+              <ListControls page="library" sortId={LIBRARY_SORT_ID} />
+            </div>
             <PlayShuffleButtons tracks={tracks} sortId={LIBRARY_SORT_ID} />
           </div>
         )}

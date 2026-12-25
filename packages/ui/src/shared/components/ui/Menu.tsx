@@ -192,8 +192,8 @@ function MenuRow({
           onClose();
         }}
         className={`w-full flex items-center gap-3 px-3 py-2 text-small text-left transition-colors disabled:opacity-40 ${
-          item.danger ? "text-danger hover:bg-danger/10" : "text-text hover:bg-surface-hover"
-        } ${subOpen ? "bg-surface-hover" : ""}`}
+          item.danger ? "text-danger hover:bg-danger/10" : "text-text hover:bg-hover-fill"
+        } ${subOpen ? "bg-hover-fill" : ""}`}
       >
         <span className="w-4 h-4 shrink-0 flex items-center justify-center text-text-dim [&>svg]:w-4 [&>svg]:h-4">
           {item.icon}

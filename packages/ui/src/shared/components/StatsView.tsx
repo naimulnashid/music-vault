@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Play } from "lucide-react";
 import { filterRange, rangeForPreset, rankTracks, systemZone, STATS_RANGE_PRESETS, type StatsRangePreset } from "@musicvault/core";
 import { useStatsStore } from "@app/store/statsStore";
+import { useStatsLoaded } from "../hooks/useStatsLoaded";
 import { useLibraryStore } from "@app/store/libraryStore";
 import { usePlayerStore } from "@app/store/playerStore";
 import { useUiStore } from "@app/store/uiStore";
@@ -22,15 +23,10 @@ export function StatsView() {
   const events = useStatsStore((s) => s.events);
   const metaById = useStatsStore((s) => s.metaById);
   const devices = useStatsStore((s) => s.devices);
-  const loaded = useStatsStore((s) => s.loaded);
-  const load = useStatsStore((s) => s.load);
+  const { loaded, className } = useStatsLoaded();
   const thisDevice = useAuthStore((s) => s.deviceId);
   const showRecap = useUiStore((s) => s.showRecap);
   const [preset, setPreset] = useState<StatsRangePreset>("last30Days");
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const nowMs = Date.now();
   const zone = useMemo(() => systemZone(), []);
@@ -67,12 +63,12 @@ export function StatsView() {
           onChange={setPreset}
         />
 
-        {loaded && events.length === 0 ? (
+        {!loaded ? null : events.length === 0 ? (
           <div className="rounded-card border border-border bg-surface p-6 text-small text-text-dim">
             No plays recorded yet. Statistics, streaks and the yearly recap build up as you listen, on every signed-in device.
           </div>
         ) : (
-          <>
+          <div className={`space-y-6 ${className}`}>
             <StatsCharts
               events={events}
               ranged={ranged}
@@ -95,7 +91,7 @@ export function StatsView() {
                       onClick={() => playTop(t.trackId)}
                       disabled={!libraryById.has(t.trackId)}
                       title={libraryById.has(t.trackId) ? "Play" : "No longer in your library"}
-                      className="group w-full flex items-center gap-3 px-2 py-2.5 text-small text-left rounded-control hover:bg-surface-hover transition-colors disabled:hover:bg-transparent"
+                      className="group w-full flex items-center gap-3 px-2 py-2.5 text-small text-left rounded-control hover:bg-hover-fill transition-colors disabled:hover:bg-transparent"
                     >
                       <span className="w-6 flex justify-end text-text-dim tabular-nums">
                         {libraryById.has(t.trackId) ? (
@@ -121,7 +117,7 @@ export function StatsView() {
                 </div>
               )}
             </Panel>
-          </>
+          </div>
         )}
       </div>
     </div>

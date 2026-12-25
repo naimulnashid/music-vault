@@ -332,7 +332,7 @@ export function DownloadsView() {
           {orphans.map((entry) => {
             const { title } = label(entry.fileId, entry.path);
             return (
-              <div key={entry.fileId} className="group flex items-center gap-3 mx-4 px-2 h-14 rounded-control hover:bg-surface-hover">
+              <div key={entry.fileId} className="group flex items-center gap-3 mx-6 md:mx-8 px-2 h-14 rounded-control hover:bg-hover-fill">
                 <span className="flex-1 truncate text-small text-text-dim">{title} (no longer in your vault)</span>
                 <span className="text-caption text-text-dim">{formatBytes(entry.size)}</span>
                 <button

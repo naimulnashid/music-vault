@@ -80,7 +80,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
               key={item.label}
               onClick={item.onClick}
               className={`w-16 flex flex-col items-center gap-1 py-3 rounded-control text-caption font-medium transition-colors ${
-                item.active ? "bg-surface-hover text-text" : "text-text-dim hover:bg-surface-hover/60 hover:text-text"
+                item.active ? "bg-selected-fill text-text" : "text-text-dim hover:bg-hover-fill hover:text-text"
               }`}
             >
               <item.icon
@@ -117,7 +117,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
         <Logo className="flex" />
         <button
           onClick={() => setSidebarOpen(false)}
-          className="w-9 h-9 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover"
+          className="w-9 h-9 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-hover-fill"
           aria-label="Close menu"
         >
           <X className="w-5 h-5" />
@@ -294,12 +294,12 @@ function NavItem({
       onClick={onClick}
       className={`relative w-full flex items-center gap-4 px-3 rounded-control text-small transition-colors duration-150 ${
         compact ? "h-9" : "h-11"
-      } ${active ? "text-text font-semibold" : "text-text-dim hover:text-text hover:bg-surface-hover/60"}`}
+      } ${active ? "text-text font-semibold" : "text-text-dim hover:text-text hover:bg-hover-fill"}`}
     >
       {active && (
         <motion.span
           layoutId="sidebar-active"
-          className="absolute inset-0 rounded-control bg-surface-hover"
+          className="absolute inset-0 rounded-control bg-selected-fill"
           transition={{ type: "spring", stiffness: 500, damping: 40 }}
         />
       )}
@@ -359,7 +359,7 @@ function RailPlaylist({ playlist, active, onClick }: { playlist: Playlist; activ
         onContextMenu={context.onContextMenu}
         title={playlist.name}
         aria-label={playlist.name}
-        className={`shrink-0 rounded-control p-1 transition-colors ${active ? "bg-surface-hover" : "hover:bg-surface-hover/60"}`}
+        className={`shrink-0 rounded-control p-1 transition-colors ${active ? "bg-selected-fill" : "hover:bg-hover-fill"}`}
       >
         <PlaylistCover playlist={playlist} className={`w-11 h-11 ${active ? "ring-2 ring-accent" : ""}`} />
       </button>
@@ -376,13 +376,13 @@ function PlaylistItem({ playlist, active, onClick }: { playlist: Playlist; activ
         onClick={onClick}
         onContextMenu={context.onContextMenu}
         className={`relative w-full flex items-center gap-3 h-12 px-2 rounded-control text-small text-left transition-colors duration-150 ${
-          active ? "text-text font-semibold" : "text-text-dim hover:text-text hover:bg-surface-hover/60"
+          active ? "text-text font-semibold" : "text-text-dim hover:text-text hover:bg-hover-fill"
         }`}
       >
         {active && (
           <motion.span
             layoutId="sidebar-active"
-            className="absolute inset-0 rounded-control bg-surface-hover"
+            className="absolute inset-0 rounded-control bg-selected-fill"
             transition={{ type: "spring", stiffness: 500, damping: 40 }}
           />
         )}

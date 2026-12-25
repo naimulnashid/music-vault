@@ -99,7 +99,7 @@ export function AccountMenu() {
                 setOpen(false);
                 showSettings();
               }}
-              className="w-full flex items-center gap-3 px-4 h-12 border-t border-border text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+              className="w-full flex items-center gap-3 px-4 h-12 border-t border-border text-small text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
             >
               <Settings className="w-4 h-4" /> Settings
             </button>
@@ -109,7 +109,7 @@ export function AccountMenu() {
                   setOpen(false);
                   void signOut();
                 }}
-                className="w-full flex items-center gap-3 px-4 h-12 border-t border-border text-small text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+                className="w-full flex items-center gap-3 px-4 h-12 border-t border-border text-small text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
               >
                 <LogOut className="w-4 h-4" /> Sign out
               </button>

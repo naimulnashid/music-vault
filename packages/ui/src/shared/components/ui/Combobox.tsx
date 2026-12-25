@@ -162,7 +162,7 @@ export function Combobox({
                 }}
                 onMouseEnter={() => setActive(i)}
                 className={`px-3 py-1.5 text-small cursor-pointer truncate ${
-                  i === active ? "bg-surface-hover text-text" : "text-text/90"
+                  i === active ? "bg-hover-fill text-text" : "text-text/90"
                 }`}
               >
                 {option}

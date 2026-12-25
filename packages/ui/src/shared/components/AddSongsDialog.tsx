@@ -39,7 +39,7 @@ export function AddSongsDialog({ playlist, open, onClose }: { playlist: Playlist
         {matches.slice(0, MAX_ROWS).map((t) => {
           const added = inPlaylist.has(t.id);
           return (
-            <li key={t.id} className="flex items-center gap-3 px-3 py-2 rounded-control hover:bg-surface-hover">
+            <li key={t.id} className="flex items-center gap-3 px-3 py-2 rounded-control hover:bg-hover-fill">
               <AlbumArt track={t} thumb className="w-10 h-10 rounded-md object-cover shrink-0" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-small font-medium">{t.title}</div>

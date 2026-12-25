@@ -59,7 +59,7 @@ export function SearchView() {
                     className="w-full aspect-square transition-transform duration-500 group-hover:scale-[1.05]"
                   />
                 </div>
-                <div className="text-small font-semibold truncate">{name}</div>
+                <div className="text-small font-semibold truncate group-hover:underline">{name}</div>
                 <div className="text-caption text-text-dim">Artist</div>
               </motion.button>
             ))}

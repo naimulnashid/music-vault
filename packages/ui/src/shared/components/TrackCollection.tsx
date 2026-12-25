@@ -1,62 +1,15 @@
 import { memo, useCallback, useEffect, useState, type ReactNode } from "react";
-import { LayoutGrid, List, ListRestart, MoreVertical, Pause, Play } from "lucide-react";
+import { MoreVertical, Pause, Play } from "lucide-react";
 import type { Track } from "@app/types";
 import { usePlayerStore } from "@app/store/playerStore";
 import { useVirtualRows } from "../hooks/useVirtualRows";
 import { AlbumArt } from "@app/components/AlbumArt";
+import { ListControls, useViewMode } from "./ListControls";
 import { NowPlayingBars } from "./NowPlayingBars";
 import { TrackList } from "./TrackList";
 import { useTrackMenu } from "./TrackMenu";
 import { anchorFromElement, type MenuAnchor } from "./ui/Menu";
-import { Button } from "./ui/Button";
-import { LIBRARY_SORT_ID, OWN_ORDER, RangeMenu, TRACK_COLUMNS, useSortedTracks } from "@musicvault/ui";
-
-export type ViewMode = "list" | "covers";
-
-/** The list/cover choice per page, remembered on this device only. */
-export function useViewMode(page: string): [ViewMode, (mode: ViewMode) => void] {
-  const key = `mv.view.${page}`;
-  const read = useCallback((): ViewMode => {
-    try {
-      return localStorage.getItem(key) === "covers" ? "covers" : "list";
-    } catch {
-      return "list";
-    }
-  }, [key]);
-  const [mode, setMode] = useState<ViewMode>(read);
-  useEffect(() => setMode(read()), [read]);
-  const set = (next: ViewMode) => {
-    setMode(next);
-    try {
-      localStorage.setItem(key, next);
-    } catch {
-      // Storage blocked: the choice lasts until the page closes.
-    }
-  };
-  return [mode, set];
-}
-
-export function ViewToggle({ mode, onChange }: { mode: ViewMode; onChange: (mode: ViewMode) => void }) {
-  const button = (value: ViewMode, title: string, icon: ReactNode) => (
-    <button
-      onClick={() => onChange(value)}
-      title={title}
-      aria-label={title}
-      aria-pressed={mode === value}
-      className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-        mode === value ? "bg-border-strong text-text" : "text-text-dim hover:text-text hover:bg-surface-hover"
-      }`}
-    >
-      {icon}
-    </button>
-  );
-  return (
-    <div className="flex items-center gap-1 shrink-0">
-      {button("list", "List view", <List className="w-4 h-4" />)}
-      {button("covers", "Cover view", <LayoutGrid className="w-4 h-4" />)}
-    </div>
-  );
-}
+import { useSortedTracks } from "@musicvault/ui";
 
 const MIN_CARD = 160;
 const GAP_X = 16;
@@ -180,7 +133,7 @@ const SongCard = memo(function SongCard({
         <button
           onClick={(e) => onMenu(anchorFromElement(e.currentTarget), track)}
           title="More"
-          className="shrink-0 w-7 h-7 -mr-1 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100 transition-opacity"
+          className="shrink-0 w-7 h-7 -mr-1 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-hover-fill opacity-0 group-hover:opacity-100 focus-visible:opacity-100 touch:opacity-100 transition-opacity"
         >
           <MoreVertical className="w-4 h-4" />
         </button>
@@ -190,61 +143,35 @@ const SongCard = memo(function SongCard({
 });
 
 /**
- * A page's songs as a list or as covers, with the toggle in a bar above.
- * `toolbar` sits at the bar's start (a heading). The list sorts by its column
- * headers and the covers by a menu, which share one sort; a list with an order
- * of its own gets a button back to it. The list keeps
- * every TrackList feature; covers are for browsing and playing.
+ * A page's songs as a list or as covers, which share one sort. Its controls
+ * (ListControls) sit in a bar above with `toolbar`, a heading, at the start;
+ * without one the page puts them in its header, so no row holds them alone.
+ * The list keeps every TrackList feature; covers are for browsing and playing.
  */
 export function TrackCollection({
   page,
   tracks,
   sortId,
-  orderLabel = "Original order",
   toolbar,
   draggable,
   ...listProps
 }: {
   page: string;
   tracks: Track[];
-  /** Names this list's sort; the page's Play button uses the same one. */
+  /** Names this list's sort; the page's Play button and ListControls use the same one. */
   sortId: string;
-  /** What the list's own order is called. */
-  orderLabel?: string;
   toolbar?: ReactNode;
 } & Omit<Parameters<typeof TrackList>[0], "tracks" | "sort" | "onSort" | "numbers">) {
-  const [mode, setMode] = useViewMode(page);
+  const [mode] = useViewMode(page);
   const { sort, sorted, setSort } = useSortedTracks(tracks, sortId);
-  const ownOrder = sortId !== LIBRARY_SORT_ID;
   return (
     <>
-      <div className="px-6 md:px-8 pb-3 flex items-center gap-3">
-        <div className="min-w-0 flex-1">{toolbar}</div>
-        <div className="flex items-center gap-1 shrink-0">
-          {mode === "covers" ? (
-            <label className="flex items-center gap-2 mr-2">
-              <span className="text-caption font-semibold text-text-faint">Sort by</span>
-              <RangeMenu
-                label="Sort songs by"
-                options={ownOrder ? [{ value: "order", label: orderLabel }, ...TRACK_COLUMNS] : TRACK_COLUMNS}
-                value={sort.key}
-                onChange={(value) => {
-                  const column = TRACK_COLUMNS.find((c) => c.value === value);
-                  setSort(column ? { key: column.value, dir: column.start } : OWN_ORDER);
-                }}
-              />
-            </label>
-          ) : (
-            ownOrder &&
-            sort.key !== "order" && (
-              <Button size="sm" variant="ghost" icon={<ListRestart className="w-4 h-4" />} onClick={() => setSort(OWN_ORDER)}>
-                {orderLabel}
-              </Button>
-            )
-          )}
-          <ViewToggle mode={mode} onChange={setMode} />
+      {toolbar && (
+        <div className="px-6 md:px-8 pb-3 flex items-center gap-3">
+          <div className="min-w-0 flex-1">{toolbar}</div>
+          <ListControls page={page} sortId={sortId} />
         </div>
-      </div>
+      )}
       {mode === "covers" ? (
         <SongGrid tracks={sorted} />
       ) : (

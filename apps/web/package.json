@@ -1,7 +1,7 @@
 {
   "name": "music-vault-web",
   "private": true,
-  "version": "1.14.2",
+  "version": "1.14.3",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

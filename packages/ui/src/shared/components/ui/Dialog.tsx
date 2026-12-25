@@ -55,7 +55,7 @@ export function Dialog({ open, onClose, title, widthClass = "max-w-md", children
                   <button
                     onClick={onClose}
                     aria-label="Close"
-                    className="w-8 h-8 -mr-1.5 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+                    className="w-8 h-8 -mr-1.5 rounded-full flex items-center justify-center text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
                   >
                     <X className="w-4 h-4" />
                   </button>

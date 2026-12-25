@@ -49,7 +49,7 @@ function QueueRow({ track, index, rowRef }: { track: Track; index: number; rowRe
       }}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`group flex items-center gap-3 mx-2 px-2 h-14 rounded-control transition-colors ${
-        isCurrent ? "bg-accent-dim" : "hover:bg-surface-hover"
+        isCurrent ? "bg-accent-dim" : "hover:bg-hover-fill"
       } ${isDragging ? "relative z-10 bg-border-strong shadow-xl" : ""} ${isPast ? "opacity-55 hover:opacity-100" : ""}`}
     >
       <button onClick={handleClick} className="relative shrink-0 rounded-md overflow-hidden">
@@ -131,7 +131,7 @@ export function QueuePanel({ variant = "panel" }: { variant?: "panel" | "stage" 
     <button
       onClick={clearQueue}
       title="Clear queue"
-      className="flex items-center gap-1.5 h-8 px-3 rounded-full text-caption font-semibold text-text-dim hover:text-text hover:bg-surface-hover transition-colors"
+      className="flex items-center gap-1.5 h-8 px-3 rounded-full text-caption font-semibold text-text-dim hover:text-text hover:bg-hover-fill transition-colors"
     >
       <BrushCleaning className="w-4 h-4" /> Clear
     </button>

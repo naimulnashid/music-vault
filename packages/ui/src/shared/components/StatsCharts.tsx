@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { CalendarDays, Clock, Disc3, Flame, Music2, Users } from "lucide-react";
+import { Clock, Disc3, Flame, ListMusic, Music2, Users } from "lucide-react";
 import {
   bucketize,
   computeStreaks,
@@ -284,10 +284,10 @@ export function StatsCharts({
   const cards = [
     { icon: Clock, label: "Listening time", value: formatDurationLong(summary.listenSeconds) },
     { icon: Music2, label: "Plays", value: summary.plays.toLocaleString("en-US") },
-    { icon: Flame, label: "Tracks", value: summary.uniqueTracks.toLocaleString("en-US") },
+    { icon: ListMusic, label: "Tracks", value: summary.uniqueTracks.toLocaleString("en-US") },
     { icon: Users, label: "Artists", value: summary.uniqueArtists.toLocaleString("en-US") },
     { icon: Disc3, label: "Albums", value: summary.uniqueAlbums.toLocaleString("en-US") },
-    { icon: CalendarDays, label: "Streak", value: days(streaks.current), hint: `Longest: ${days(streaks.longest)}` },
+    { icon: Flame, label: "Streak", value: days(streaks.current), hint: `Longest: ${days(streaks.longest)}` },
   ];
 
   // Group bars open the matching smart group; rankGroups names them the same way.

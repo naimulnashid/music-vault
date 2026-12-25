@@ -24,7 +24,7 @@ export function Toggle({
         {hint && <span className="block text-caption text-text-faint">{hint}</span>}
       </span>
       <span
-        className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${checked ? "bg-accent-fill" : "bg-border-strong"}`}
+        className={`relative w-10 h-6 shrink-0 rounded-full transition-colors duration-200 ${checked ? "bg-accent-fill" : "bg-border-input"}`}
       >
         <motion.span
           className="absolute top-1 left-1 w-4 h-4 rounded-full bg-white shadow"

@@ -14,12 +14,33 @@
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
-> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1` and `v1.14.2`, both 2026-12-25,
+> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2` and `v1.14.3`, all 2026-12-25,
 > published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.3] - 2026-12-25
+
+Polish: Statistics opens in one step, song lists start higher, and hovers are easier to see. Versions:
+1.14.3 everywhere; Android `versionCode 20`. No migration.
+
+### Changed
+- Web and Windows: the list and cover buttons sit beside Play and Shuffle, so songs start right under
+  the page's header instead of below an empty row.
+- Web and Windows: pointing at a song, a menu item, a sidebar entry or an icon changes its shade about
+  twice as much, in both themes. The page you are on stands out more in the sidebar, album, artist
+  and genre names underline, and a date range in Statistics shows a darker edge.
+- Web and Windows: song lists line up with the page title and the cards around them.
+
+### Fixed
+- Statistics no longer draws empty charts and then jumps when your plays arrive, in every app. On the
+  web and Windows the yearly recap and listening history open the same way, and pages slide in
+  smoothly while they are still drawing.
+- Web and Windows, light theme: an artist's round photo had a square shadow and backing, and a switch
+  that is off was too pale to see.
+- Statistics: the flame marks the streak instead of the number of tracks.
 
 ## [1.14.2] - 2026-12-25
 

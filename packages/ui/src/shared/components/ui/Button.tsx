@@ -7,7 +7,7 @@ type Size = "sm" | "md" | "lg";
 const VARIANTS: Record<Variant, string> = {
   primary: "bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)]",
   secondary: "bg-surface-hover border border-control-edge text-text hover:bg-border-strong",
-  ghost: "text-text-dim hover:text-text hover:bg-surface-hover",
+  ghost: "text-text-dim hover:text-text hover:bg-hover-fill",
   danger: "text-danger hover:bg-danger/10",
 };
 
@@ -67,7 +67,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       aria-label={label}
       aria-pressed={active || undefined}
       {...rest}
-      className={`relative inline-flex items-center justify-center rounded-full shrink-0 transition-[background-color,color,transform] duration-150 active:scale-90 disabled:opacity-35 disabled:active:scale-100 hover:bg-surface-hover ${
+      className={`relative inline-flex items-center justify-center rounded-full shrink-0 transition-[background-color,color,transform] duration-150 active:scale-90 disabled:opacity-35 disabled:active:scale-100 hover:bg-hover-fill ${
         active ? "text-accent" : "text-text-dim hover:text-text"
       } ${ICON_SIZES[size]} ${className}`}
     >

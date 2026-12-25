@@ -175,13 +175,7 @@ function App() {
             </div>
 
             <main className="mv-page relative flex-1 min-w-0">
-              <motion.div
-                key={viewKey}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full"
-              >
+              <div key={viewKey} className="h-full animate-page-in">
                 {mainView === "tracks" && <LibraryView />}
                 {mainView === "albums" && <AlbumGrid />}
                 {mainView === "album" && <AlbumPage />}
@@ -195,7 +189,7 @@ function App() {
                 {mainView === "search" && <SearchView />}
                 {mainView === "smart" && smartKey && smartIsGroup && <GroupedBrowseView smartKey={smartKey} />}
                 {mainView === "smart" && smartKey && !smartIsGroup && <SmartPlaylistView smartKey={smartKey} />}
-              </motion.div>
+              </div>
             </main>
 
             {/* Side panels float over the content's right edge. */}

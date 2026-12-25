@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { computeRecap, recapYears, systemZone } from "@musicvault/core";
 import { useStatsStore } from "@app/store/statsStore";
+import { useStatsLoaded } from "../hooks/useStatsLoaded";
 import { formatHours } from "./statsFormat";
 import { ViewHeader } from "./ViewHeader";
 import { Chips } from "./ui/Chips";
@@ -17,11 +18,7 @@ function hourLabel(hour: number): string {
 export function RecapView() {
   const events = useStatsStore((s) => s.events);
   const metaById = useStatsStore((s) => s.metaById);
-  const load = useStatsStore((s) => s.load);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const { loaded, className } = useStatsLoaded();
 
   const zone = useMemo(() => systemZone(), []);
   const years = useMemo(() => recapYears(events, zone), [events, zone]);
@@ -51,14 +48,14 @@ export function RecapView() {
       </ViewHeader>
 
       <div className="pb-8">
-        {recap.plays === 0 ? (
+        {!loaded ? null : recap.plays === 0 ? (
           <div className="p-6">
             <div className="rounded-card border border-border bg-surface shadow-(--shadow-card) p-6 text-small text-text-dim">
               No listening recorded in {activeYear} yet. Your recap grows as you play.
             </div>
           </div>
         ) : (
-          <div className="max-w-3xl mx-auto p-4 md:p-6 space-y-6">
+          <div className={`max-w-3xl mx-auto p-4 md:p-6 space-y-6 ${className}`}>
             {/* Hero */}
             <div
               className="rounded-card p-8 text-white"

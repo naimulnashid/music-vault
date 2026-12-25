@@ -44,6 +44,8 @@ export function Hero({
   cover,
   artTrack,
   actions,
+  controls,
+  round = false,
   children,
 }: {
   kind: string;
@@ -54,6 +56,10 @@ export function Hero({
   /** Song whose artwork the colour wash is taken from. */
   artTrack?: Track | null;
   actions?: ReactNode;
+  /** How the list below is shown (ListControls), at the far end of the actions. */
+  controls?: ReactNode;
+  /** The cover is a circle (artists), so its shadow is too. */
+  round?: boolean;
   children?: ReactNode;
 }) {
   return (
@@ -65,7 +71,7 @@ export function Hero({
         transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="relative flex flex-col sm:flex-row gap-6 sm:gap-8 items-center sm:items-end"
       >
-        <div className="shrink-0 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.6)] rounded-control">{cover}</div>
+        <div className={`shrink-0 shadow-[0_20px_50px_-15px_rgb(0_0_0/0.6)] ${round ? "rounded-full" : "rounded-control"}`}>{cover}</div>
         <div className="min-w-0 flex-1 text-center sm:text-left">
           <h1 className="text-h1 md:text-h1 xl:text-stat font-extrabold tracking-tight leading-[1.08] line-clamp-2 break-words">
             {title}
@@ -74,7 +80,12 @@ export function Hero({
             {kind}
             {meta && <> • {meta}</>}
           </div>
-          {actions && <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-2">{actions}</div>}
+          {actions && (
+            <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              {actions}
+              {controls && <div className="sm:ml-auto">{controls}</div>}
+            </div>
+          )}
         </div>
       </motion.div>
       {children}

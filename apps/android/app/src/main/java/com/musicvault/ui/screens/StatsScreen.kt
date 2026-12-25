@@ -54,8 +54,8 @@ import com.musicvault.domain.systemStatsZone
 import com.musicvault.ui.StatsViewModel
 import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.ViewHeader
+import com.musicvault.ui.icons.QueueMusic
 import com.musicvault.ui.icons.Album
-import com.musicvault.ui.icons.CalendarMonth
 import com.musicvault.ui.icons.LocalFireDepartment
 import com.musicvault.ui.icons.MusicNote
 import com.musicvault.ui.icons.People
@@ -200,7 +200,7 @@ fun StatsScreen(
                                 .padding(16.dp),
                         )
                     }
-                } else {
+                } else if (data.loaded) { // drawn before that, the page grew when the plays arrived
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             StatCard(Icons.Rounded.Schedule, "Listening Time", Format.formatDurationLong(summary.listenSeconds.toLong()), Modifier.weight(1f))
@@ -209,14 +209,14 @@ fun StatsScreen(
                     }
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StatCard(Icons.Rounded.LocalFireDepartment, "Tracks", summary.uniqueTracks.toString(), Modifier.weight(1f))
+                            StatCard(Icons.AutoMirrored.Rounded.QueueMusic, "Tracks", summary.uniqueTracks.toString(), Modifier.weight(1f))
                             StatCard(Icons.Rounded.People, "Artists", summary.uniqueArtists.toString(), Modifier.weight(1f))
                         }
                     }
                     item {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             StatCard(Icons.Rounded.Album, "Albums", summary.uniqueAlbums.toString(), Modifier.weight(1f))
-                            StatCard(Icons.Rounded.CalendarMonth, "Streak", "${streaks.current}d", Modifier.weight(1f))
+                            StatCard(Icons.Rounded.LocalFireDepartment, "Streak", "${streaks.current}d", Modifier.weight(1f))
                         }
                     }
 

@@ -61,7 +61,7 @@ export function SleepTimer() {
                   start(minutes);
                   setOpen(false);
                 }}
-                className="block w-full text-left px-3 py-2 text-small hover:bg-surface-hover transition-colors"
+                className="block w-full text-left px-3 py-2 text-small hover:bg-hover-fill transition-colors"
               >
                 {minutes} minutes
               </button>
