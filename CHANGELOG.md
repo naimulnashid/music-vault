@@ -14,12 +14,20 @@
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
-> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, 2026-12-25,
+> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1` and `v1.14.2`, both 2026-12-25,
 > published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.2] - 2026-12-25
+
+Text fields show focus in Windows high contrast mode. Versions: 1.14.2 everywhere; Android
+`versionCode 19`. The Android app is unchanged. No migration.
+
+### Fixed
+- Web and Windows: in Windows high contrast mode, the text field being typed in has a visible outline.
 
 ## [1.14.1] - 2026-12-25
 

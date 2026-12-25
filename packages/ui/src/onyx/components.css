@@ -50,7 +50,7 @@
   background: var(--surface-inset); border: 1px solid var(--border-input);
   border-radius: var(--radius-sm); padding: 0.3rem 0.5rem;
 }
-.pager-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.pager-input:focus { outline: 2px solid transparent; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
 
 /* ---------------------------------------------------------------- heat map */
 
@@ -271,7 +271,7 @@ a.donut-legend-entry:focus-visible { outline: 2px solid var(--focus-ring); outli
   font: inherit;
 }
 .field-input::placeholder { color: var(--text-faint); }
-.field-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+.field-input:focus { outline: 2px solid transparent; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
 .field-input[aria-invalid='true'] { border-color: var(--danger); }
 .field-error { font-size: var(--fs-small); color: var(--danger); }
 
@@ -448,8 +448,9 @@ a.donut-legend-entry:focus-visible { outline: 2px solid var(--focus-ring); outli
   border: 0; border-radius: 6px; background: none; color: var(--text-dim);
   font: inherit; font-size: var(--fs-small); text-align: left; white-space: nowrap; cursor: pointer;
 }
-.menu-item:hover:not(:disabled), .menu-item:focus-visible { background: var(--surface-hover); color: var(--text); outline: none; }
-.menu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--focus-ring); }
+.menu-item:hover:not(:disabled), .menu-item:focus-visible { background: var(--surface-hover); color: var(--text); }
+/* Windows high contrast drops shadows and paints the transparent outline instead. */
+.menu-item:focus-visible { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 0 0 2px var(--focus-ring); }
 .menu-item:disabled { opacity: 0.5; cursor: default; }
 .menu-item[data-danger='true'], .menu-item[data-danger='true']:hover:not(:disabled) { color: var(--danger); }
 .menu-item[aria-checked='true'] { color: var(--accent-bright); font-weight: 600; }

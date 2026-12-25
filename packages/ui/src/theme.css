@@ -255,11 +255,12 @@ button:disabled {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
-/* Text fields show focus with their own border instead. */
+/* Text fields show focus with their own border instead. The transparent outline is
+   for Windows high contrast, which drops shadows and border colours but paints it. */
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: none;
+  outline: 2px solid transparent;
 }
 
 /* Scrollbars that only show while the pointer is over the area (sidebar). */
@@ -316,7 +317,7 @@ input[type="range"] {
     box-shadow var(--dur-fast) var(--ease);
 }
 .mv-field:focus {
-  outline: none;
+  outline: 2px solid transparent;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-dim);
 }
