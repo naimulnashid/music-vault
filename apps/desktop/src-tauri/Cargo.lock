@@ -2685,7 +2685,7 @@ dependencies = [
 
 [[package]]
 name = "music-vault"
-version = "1.14.4"
+version = "1.14.5"
 dependencies = [
  "anyhow",
  "ape-decoder",

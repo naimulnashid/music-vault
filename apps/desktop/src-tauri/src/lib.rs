@@ -68,6 +68,8 @@ pub fn run() {
             let db = db::open(&data_dir.join("library.db"))?;
             let db_ms = setup_started.elapsed().as_millis() as u64;
             let custom_downloads = vault::cache::custom_downloads_dir(&db.0.lock().expect("db lock"));
+            // Before the page loads, so the title bar does not open in the other theme.
+            commands::window::apply_saved_theme(app.handle(), &db);
             app.manage(db);
 
             let default_downloads_dir = data_dir.join("downloads");
@@ -201,6 +203,7 @@ pub fn run() {
             commands::smtc_update,
             commands::smtc_playback,
             commands::window::mini_toggle,
+            commands::window::window_theme,
         ])
         .on_window_event(|window, event| match (window.label(), event) {
             // Closing the main window keeps the app (and the music) running

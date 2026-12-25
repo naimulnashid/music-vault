@@ -30,6 +30,7 @@ import { useAuthStore } from "./store/authStore";
 import { useAudioEngine } from "./hooks/useAudioEngine";
 import { useMiniBridge } from "./hooks/useMiniBridge";
 import { useTheme } from "@shared/hooks/useTheme";
+import { useWindowTheme } from "./hooks/useWindowTheme";
 import { useKeyboardShortcuts } from "@shared/hooks/useKeyboardShortcuts";
 import { useZoom } from "./hooks/useZoom";
 import { useSmtc } from "./hooks/useSmtc";
@@ -61,6 +62,7 @@ function App() {
 
   useAudioEngine();
   useTheme();
+  useWindowTheme();
   useMiniBridge();
   useKeyboardShortcuts();
   useZoom();

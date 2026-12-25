@@ -15,11 +15,20 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way.
+> published the same way; `v1.14.5`, 2026-12-26, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.5] - 2026-12-26
+
+The Windows title bar follows the app's theme. Versions: 1.14.5 everywhere; Android
+`versionCode 22`. The Android app is unchanged. No migration.
+
+### Fixed
+- Windows: the title bar follows the app's light or dark theme and takes the top bar's colour. It kept
+  Windows' own theme whatever the app showed.
 
 ### Changed
 - The hover shade comes from Onyx (`hover-fill`) instead of a mix made here. It looks the same, and the
