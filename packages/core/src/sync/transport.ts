@@ -19,6 +19,13 @@ import type {
  * pull* methods return rows with `updated_at` (`created_at` for play_events)
  * strictly greater than `since`, ascending; `since = null` means everything.
  */
+/** What a Realtime event says about the row that changed. */
+export interface RealtimeHint {
+  table: string;
+  /** The row's pull-cursor value (`updated_at`, `created_at` for play_events); null when the event has none (a delete). */
+  stamp: string | null;
+}
+
 export interface SyncTransport {
   pullTracks(since: string | null): Promise<TrackRow[]>;
   pullPlaylists(since: string | null): Promise<PlaylistRow[]>;
@@ -61,10 +68,11 @@ export interface SyncTransport {
 
   /**
    * Realtime "pull sooner" hint. Calls onChange on any change to the synced
-   * tables for this user; returns an unsubscribe. Optional (fake transports
-   * may trigger it manually).
+   * tables for this user, with the changed row's stamp so the engine can skip
+   * rows it already has; returns an unsubscribe. Optional (fake transports may
+   * trigger it manually).
    */
-  subscribe(onChange: () => void): () => void;
+  subscribe(onChange: (hint: RealtimeHint) => void): () => void;
 }
 
 export interface TrackInsertMinimal {
@@ -380,13 +388,17 @@ export class SupabaseTransport implements SyncTransport {
     if (error) throw classify(error);
   }
 
-  subscribe(onChange: () => void): () => void {
+  subscribe(onChange: (hint: RealtimeHint) => void): () => void {
     const channel = this.client.channel(`sync-${this.userId}`);
     for (const table of SYNCED_TABLES) {
+      const column = table === "play_events" ? "created_at" : "updated_at";
       channel.on(
         "postgres_changes",
         { event: "*", schema: "public", table, filter: `user_id=eq.${this.userId}` },
-        onChange,
+        (payload) => {
+          const stamp = (payload.new as Record<string, unknown> | undefined)?.[column];
+          onChange({ table, stamp: typeof stamp === "string" ? stamp : null });
+        },
       );
     }
     channel.subscribe();

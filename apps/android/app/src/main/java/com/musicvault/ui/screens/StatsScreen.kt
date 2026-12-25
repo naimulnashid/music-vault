@@ -22,12 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.People
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +54,12 @@ import com.musicvault.domain.systemStatsZone
 import com.musicvault.ui.StatsViewModel
 import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.ViewHeader
+import com.musicvault.ui.icons.Album
+import com.musicvault.ui.icons.CalendarMonth
+import com.musicvault.ui.icons.LocalFireDepartment
+import com.musicvault.ui.icons.MusicNote
+import com.musicvault.ui.icons.People
+import com.musicvault.ui.icons.Schedule
 import com.musicvault.ui.theme.LocalOnyx
 import java.time.LocalDate
 

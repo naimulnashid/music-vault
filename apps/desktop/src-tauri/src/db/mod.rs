@@ -406,4 +406,21 @@ mod tests {
         assert_eq!(queries::get_setting(&conn, "drive_account_email").unwrap(), None);
         assert_eq!(queries::get_setting(&conn, "settings").unwrap().as_deref(), Some(r#"{"theme":"dark"}"#));
     }
+
+    #[test]
+    fn many_shadow_rows_are_written_and_replaced() {
+        let (_dir, path) = temp_db("putmany");
+        let db = open(&path).unwrap();
+        let mut conn = db.0.lock().unwrap();
+        let row = |entity: &str, id: &str, payload: &str| models::SyncShadowPut {
+            entity: entity.into(),
+            id: id.into(),
+            payload: payload.into(),
+        };
+        queries::sync_shadow_put_many(&mut conn, &[row("tracks", "a", "1"), row("tracks", "b", "1")]).unwrap();
+        queries::sync_shadow_put_many(&mut conn, &[row("tracks", "a", "2"), row("favorites", "a", "3")]).unwrap();
+        assert_eq!(queries::sync_shadow_get(&conn, "tracks", "a").unwrap().as_deref(), Some("2"));
+        assert_eq!(queries::sync_shadow_all(&conn, "tracks").unwrap().len(), 2);
+        assert_eq!(queries::sync_shadow_all(&conn, "favorites").unwrap().len(), 1);
+    }
 }

@@ -1,5 +1,5 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
-import type { OutboxEntry, SyncOp, SyncStorage } from "@musicvault/core";
+import type { OutboxEntry, ShadowPut, SyncOp, SyncStorage } from "@musicvault/core";
 
 interface SyncDB extends DBSchema {
   outbox: {
@@ -92,6 +92,14 @@ export class IdbSyncStorage implements SyncStorage {
   async shadowPut(entity: string, id: string, payload: string): Promise<void> {
     const db = await getDb();
     await db.put("shadow", { entity, id, payload });
+  }
+
+  async shadowPutMany(rows: ShadowPut[]): Promise<void> {
+    if (rows.length === 0) return;
+    const db = await getDb();
+    const tx = db.transaction("shadow", "readwrite");
+    for (const { entity, id, payload } of rows) void tx.store.put({ entity, id, payload });
+    await tx.done;
   }
 
   async shadowDelete(entity: string, id: string): Promise<void> {

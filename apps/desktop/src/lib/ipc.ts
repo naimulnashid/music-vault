@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { ShadowPut } from "@musicvault/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 
 export interface PlaylistRow {
@@ -227,6 +228,7 @@ export const syncShadowGet = (entity: string, id: string) =>
   invoke<string | null>("sync_shadow_get", { entity, id });
 export const syncShadowPut = (entity: string, id: string, payload: string) =>
   invoke<void>("sync_shadow_put", { entity, id, payload });
+export const syncShadowPutMany = (rows: ShadowPut[]) => invoke<void>("sync_shadow_put_many", { rows });
 export const syncShadowDelete = (entity: string, id: string) =>
   invoke<void>("sync_shadow_delete", { entity, id });
 /** This PC's name (Windows COMPUTERNAME), or null when it can't be read. */

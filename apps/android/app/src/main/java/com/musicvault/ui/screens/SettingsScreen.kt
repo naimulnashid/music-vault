@@ -18,10 +18,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Notifications
-import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +43,8 @@ import com.musicvault.domain.model.ThemeMode
 import com.musicvault.ui.MainViewModel
 import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.PillButton
+import com.musicvault.ui.icons.Download
+import com.musicvault.ui.icons.Palette
 import com.musicvault.ui.theme.LocalOnyx
 
 /**

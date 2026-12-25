@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -41,6 +39,8 @@ import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.PillButton
 import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.TrackList
+import com.musicvault.ui.icons.CloudUpload
+import com.musicvault.ui.icons.QueueMusic
 import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.control

@@ -26,6 +26,7 @@ import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import timber.log.Timber
@@ -59,7 +60,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val IMPORTED_TREES = stringPreferencesKey("importedTrees")
     }
 
-    val settings: Flow<Settings> = context.dataStore.data.map { prefs -> prefs.toSettings() }
+    // The same file holds the playback position, saved every second while playing;
+    // without distinct each save reapplied every setting to the player.
+    val settings: Flow<Settings> = context.dataStore.data.map { prefs -> prefs.toSettings() }.distinctUntilChanged()
 
     suspend fun current(): Settings = settings.first()
 

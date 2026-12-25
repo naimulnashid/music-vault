@@ -30,14 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.LibraryMusic
-import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -79,6 +71,11 @@ import com.musicvault.domain.SmartKey
 import com.musicvault.domain.model.ThemeMode
 import com.musicvault.ui.components.LocalTrackActions
 import com.musicvault.ui.components.TrackActions
+import com.musicvault.ui.icons.BarChart
+import com.musicvault.ui.icons.DarkMode
+import com.musicvault.ui.icons.GridView
+import com.musicvault.ui.icons.LibraryMusic
+import com.musicvault.ui.icons.LightMode
 import com.musicvault.ui.player.MiniPlayerBar
 import com.musicvault.ui.player.NowPlayingScreen
 import com.musicvault.ui.player.PanelKey

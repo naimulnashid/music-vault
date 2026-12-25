@@ -163,6 +163,10 @@ interface SyncDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun shadowPut(row: SyncShadowEntity)
 
+    /** One transaction, so observers of the shadow re-read once per table, not once per row. */
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun shadowPutAll(rows: List<SyncShadowEntity>)
+
     @Query("DELETE FROM sync_shadow WHERE entity = :entity AND id = :id")
     suspend fun shadowDelete(entity: String, id: String)
 

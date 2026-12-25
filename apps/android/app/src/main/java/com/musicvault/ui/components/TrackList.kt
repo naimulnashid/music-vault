@@ -29,8 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudOff
-import androidx.compose.material.icons.rounded.DragHandle
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.MoreVert
@@ -59,6 +57,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.musicvault.domain.model.Playlist
 import com.musicvault.domain.model.Track
+import com.musicvault.ui.icons.CloudOff
+import com.musicvault.ui.icons.DragHandle
 import com.musicvault.ui.theme.LocalOnyx
 
 val TRACK_ROW_HEIGHT = 64.dp

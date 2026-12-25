@@ -10,8 +10,9 @@ import type {
 import { isValidTrackPatch } from "../trackFields";
 import type { RepeatMode } from "../types";
 import { keyBetween, nKeysBetween } from "./fractional";
-import type { OutboxEntry, SyncStorage } from "./storage";
-import { SyncAuthError, SyncNetworkError, type SyncTransport } from "./transport";
+import { stampCovers } from "./stamps";
+import type { OutboxEntry, ShadowPut, SyncStorage } from "./storage";
+import { SyncAuthError, SyncNetworkError, type RealtimeHint, type SyncTransport } from "./transport";
 import {
   opEditedAt,
   opEntityKey,
@@ -68,6 +69,14 @@ function emptyChanges(): RemoteChanges {
   };
 }
 
+function itemPut(playlistId: string, trackId: string, position: string, editedAt: string, deletedAt: string | null): ShadowPut {
+  return {
+    entity: `playlist_items/${playlistId}`,
+    id: trackId,
+    payload: JSON.stringify({ track_id: trackId, position, edited_at: editedAt, deleted_at: deletedAt }),
+  };
+}
+
 function defaultUuid(): string {
   return crypto.randomUUID();
 }
@@ -97,6 +106,8 @@ export class SyncEngine {
   private cycleQueuedFull = false;
   private realtimeUnsub: (() => void) | null = null;
   private realtimeTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Rows Realtime reported since the last hint was handled. */
+  private hints: RealtimeHint[] = [];
   private disposed = false;
 
   private readonly transport: SyncTransport;
@@ -138,7 +149,7 @@ export class SyncEngine {
 
   /** Starts the Realtime subscription (pull-sooner hints). */
   start(): void {
-    this.realtimeUnsub ??= this.transport.subscribe(() => this.schedulePull());
+    this.realtimeUnsub ??= this.transport.subscribe((hint) => this.schedulePull(hint));
   }
 
   stop(): void {
@@ -194,14 +205,48 @@ export class SyncEngine {
     void this.syncNow();
   }
 
-  private schedulePull(): void {
+  private schedulePull(hint: RealtimeHint): void {
     if (this.disposed) return;
+    this.hints.push(hint);
     if (this.realtimeTimer) clearTimeout(this.realtimeTimer);
     else this.crumb("realtime.hint");
     this.realtimeTimer = setTimeout(() => {
       this.realtimeTimer = null;
-      void this.syncNow();
+      void this.pullForHints();
     }, REALTIME_DEBOUNCE_MS);
+  }
+
+  /** Pulls for the reported rows, unless they are all here already: mostly the echo of this device's own push. */
+  private async pullForHints(): Promise<void> {
+    // The running cycle may be the one bringing these rows in.
+    await this.cycleRunning?.catch(() => {});
+    if (this.disposed) return;
+    const hints = this.hints;
+    this.hints = [];
+    if (await this.alreadyPulled(hints)) {
+      this.crumb("realtime.skipped", { rows: hints.length });
+      return;
+    }
+    await this.syncNow();
+  }
+
+  /**
+   * True when a pull could not return any of these rows: pulls ask for rows past
+   * the cursor, and each stamp is at or before it. Anything unclear (a delete, an
+   * unknown timestamp format) pulls, and so does anything left to push or retry.
+   */
+  private async alreadyPulled(hints: RealtimeHint[]): Promise<boolean> {
+    if (this.status.phase !== "idle" || this.status.pendingOps > 0) return false;
+    for (const { table, stamp } of hints) {
+      if (stamp === null) return false;
+      // queue_state is one row without a cursor; its shadow is the last one seen.
+      const seen =
+        table === "queue_state"
+          ? (await this.queueShadow())?.updated_at
+          : await this.storage.cursorGet(table);
+      if (!seen || !stampCovers(seen, stamp)) return false;
+    }
+    return true;
   }
 
   private async runCycle(fullPull: boolean): Promise<void> {
@@ -348,7 +393,7 @@ export class SyncEngine {
         const remote = await this.transport.getFavorite(trackId);
         if (remote && remote.edited_at > p.editedAt) {
           this.crumb("flush.conflictLost", { kind: p.kind, entity: trackId });
-          await this.applyFavoriteRow(remote, changes);
+          await this.applyFavoriteRows([remote], changes);
           return;
         }
         await this.transport.upsertFavorite({ track_id: trackId, favorite: p.favorite, edited_at: p.editedAt });
@@ -366,7 +411,7 @@ export class SyncEngine {
         const remote = await this.transport.getRating(trackId);
         if (remote && remote.edited_at > p.editedAt) {
           this.crumb("flush.conflictLost", { kind: p.kind, entity: trackId });
-          await this.applyRatingRow(remote, changes);
+          await this.applyRatingRows([remote], changes);
           return;
         }
         await this.transport.upsertRating({ track_id: trackId, rating: p.rating, edited_at: p.editedAt });
@@ -382,7 +427,7 @@ export class SyncEngine {
         const remote = await this.transport.getPlaylist(p.playlist.id);
         if (remote && remote.edited_at > p.editedAt) {
           this.crumb("flush.conflictLost", { kind: p.kind, entity: p.playlist.id });
-          await this.applyPlaylistRow(remote, changes);
+          await this.applyPlaylistRows([remote], changes);
           return;
         }
         await this.transport.upsertPlaylist({
@@ -404,7 +449,7 @@ export class SyncEngine {
         if (!remote) return; // never synced — nothing to tombstone
         if (remote.edited_at > p.editedAt) {
           this.crumb("flush.conflictLost", { kind: p.kind, entity: p.playlistId });
-          await this.applyPlaylistRow(remote, changes);
+          await this.applyPlaylistRows([remote], changes);
           return;
         }
         await this.transport.upsertPlaylist({
@@ -524,7 +569,7 @@ export class SyncEngine {
         const remote = await this.transport.getSetting(p.scope, p.key);
         if (remote && remote.edited_at > p.editedAt) {
           this.crumb("flush.conflictLost", { kind: p.kind, entity: `${p.scope}/${p.key}` });
-          await this.applySettingRow(remote, changes);
+          await this.applySettingRows([remote], changes);
           return;
         }
         await this.transport.upsertSetting({ scope: p.scope, key: p.key, value: p.value, edited_at: p.editedAt });
@@ -639,11 +684,7 @@ export class SyncEngine {
     editedAt: string,
     deletedAt: string | null,
   ): Promise<void> {
-    await this.storage.shadowPut(
-      `playlist_items/${playlistId}`,
-      trackId,
-      JSON.stringify({ track_id: trackId, position, edited_at: editedAt, deleted_at: deletedAt }),
-    );
+    await this.storage.shadowPutMany([itemPut(playlistId, trackId, position, editedAt, deletedAt)]);
   }
 
   // ---- track ref resolution ---------------------------------------------------
@@ -759,11 +800,13 @@ export class SyncEngine {
     };
 
     const cursorOf = async (name: string) => (full ? null : await this.storage.cursorGet(name));
+    const t = this.transport;
 
     // tracks — first, so every later table can resolve track ids.
     {
-      const rows = await this.transport.pullTracks(await cursorOf("tracks"));
-      for (const row of rows) await this.cacheTrack(row);
+      const rows = await t.pullTracks(await cursorOf("tracks"));
+      await this.storage.shadowPutMany(rows.map((row) => ({ entity: "tracks", id: row.id, payload: JSON.stringify(row) })));
+      for (const row of rows) this.indexTrack(row);
       if (rows.length > 0) {
         changes.tracksChanged = true;
         await this.storage.cursorSet("tracks", rows[rows.length - 1].updated_at);
@@ -781,30 +824,47 @@ export class SyncEngine {
       }
     }
 
+    // The other tables are fetched together, which saves a round trip each, but
+    // applied one by one in the documented order. A failed fetch is reported when
+    // its turn comes, so the tables before it are kept as in a one-by-one pull.
+    const fetch = <T>(name: string, get: (since: string | null) => Promise<T>): Promise<T> => {
+      const result = cursorOf(name).then(get);
+      result.catch(() => {});
+      return result;
+    };
+    const fetched = {
+      playlists: fetch("playlists", (since) => t.pullPlaylists(since)),
+      items: fetch("playlist_items", (since) => t.pullPlaylistItems(since)),
+      favorites: fetch("favorites", (since) => t.pullFavorites(since)),
+      ratings: fetch("ratings", (since) => t.pullRatings(since)),
+      settings: fetch("settings", (since) => t.pullSettings(since)),
+      queue: fetch("queue_state", () => t.pullQueueState()),
+      playEvents: fetch("play_events", (since) => t.pullPlayEvents(since)),
+    };
+
     // playlists
     {
-      const rows = await this.transport.pullPlaylists(await cursorOf("playlists"));
-      for (const row of rows) {
-        if (!pendingWins([`playlist/${row.id}`], row.edited_at)) {
-          await this.applyPlaylistRow(row, changes);
-        }
-      }
+      const rows = await fetched.playlists;
+      const wins = rows.filter((row) => !pendingWins([`playlist/${row.id}`], row.edited_at));
+      await this.applyPlaylistRows(wins, changes);
       if (rows.length > 0) await this.storage.cursorSet("playlists", rows[rows.length - 1].updated_at);
     }
 
     // playlist_items
     {
-      const rows = await this.transport.pullPlaylistItems(await cursorOf("playlist_items"));
+      const rows = await fetched.items;
       const touched = new Set<string>();
+      const puts: ShadowPut[] = [];
       for (const row of rows) {
         const keys = [
           ...keysFor(`playlistItem/${row.playlist_id}`, row.track_id),
           `playlistReorder/${row.playlist_id}`,
         ];
         if (pendingWins(keys, row.edited_at)) continue;
-        await this.shadowPutItem(row.playlist_id, row.track_id, row.position, row.edited_at, row.deleted_at);
+        puts.push(itemPut(row.playlist_id, row.track_id, row.position, row.edited_at, row.deleted_at));
         touched.add(row.playlist_id);
       }
+      await this.storage.shadowPutMany(puts);
       for (const playlistId of touched) {
         changes.playlistItems.push(await this.orderedItems(playlistId));
       }
@@ -813,43 +873,33 @@ export class SyncEngine {
 
     // favorites
     {
-      const rows = await this.transport.pullFavorites(await cursorOf("favorites"));
-      for (const row of rows) {
-        if (!pendingWins(keysFor("favorite", row.track_id), row.edited_at)) {
-          await this.applyFavoriteRow(row, changes);
-        }
-      }
+      const rows = await fetched.favorites;
+      const wins = rows.filter((row) => !pendingWins(keysFor("favorite", row.track_id), row.edited_at));
+      await this.applyFavoriteRows(wins, changes);
       if (rows.length > 0) await this.storage.cursorSet("favorites", rows[rows.length - 1].updated_at);
     }
 
     // ratings
     {
-      const rows = await this.transport.pullRatings(await cursorOf("ratings"));
-      for (const row of rows) {
-        if (!pendingWins(keysFor("rating", row.track_id), row.edited_at)) {
-          await this.applyRatingRow(row, changes);
-        }
-      }
+      const rows = await fetched.ratings;
+      const wins = rows.filter((row) => !pendingWins(keysFor("rating", row.track_id), row.edited_at));
+      await this.applyRatingRows(wins, changes);
       if (rows.length > 0) await this.storage.cursorSet("ratings", rows[rows.length - 1].updated_at);
     }
 
     // settings
     {
-      const rows = await this.transport.pullSettings(await cursorOf("settings"));
-      for (const row of rows) {
-        if (!pendingWins([`setting/${row.scope}/${row.key}`], row.edited_at)) {
-          await this.applySettingRow(row, changes);
-        }
-      }
+      const rows = await fetched.settings;
+      const wins = rows.filter((row) => !pendingWins([`setting/${row.scope}/${row.key}`], row.edited_at));
+      await this.applySettingRows(wins, changes);
       if (rows.length > 0) await this.storage.cursorSet("settings", rows[rows.length - 1].updated_at);
     }
 
     // queue_state — one row; emit only when it changed since last seen.
     {
-      const row = await this.transport.pullQueueState();
+      const row = await fetched.queue;
       if (row) {
-        const seen = await this.storage.shadowGet("queue", "singleton");
-        const seenEditedAt = seen ? (JSON.parse(seen) as { edited_at: string }).edited_at : null;
+        const seenEditedAt = (await this.queueShadow())?.edited_at ?? null;
         if (seenEditedAt !== row.edited_at && !pendingWins(["queue"], row.edited_at)) {
           await this.applyQueueRow(row, changes);
         }
@@ -858,10 +908,8 @@ export class SyncEngine {
 
     // play_events — append-only stream into the shadow (Phase 7 consumes it).
     {
-      const rows = await this.transport.pullPlayEvents(await cursorOf("play_events"));
-      for (const row of rows) {
-        await this.storage.shadowPut("play_events", row.id, JSON.stringify(row));
-      }
+      const rows = await fetched.playEvents;
+      await this.storage.shadowPutMany(rows.map((row) => ({ entity: "play_events", id: row.id, payload: JSON.stringify(row) })));
       changes.playEventsAdded += rows.length;
       if (rows.length > 0) await this.storage.cursorSet("play_events", rows[rows.length - 1].created_at);
     }
@@ -881,34 +929,44 @@ export class SyncEngine {
 
   // ---- row application (shared by pull and lost-conflict paths) ----------------
 
-  private async applyFavoriteRow(row: Pick<FavoriteRow, "track_id" | "favorite" | "edited_at">, changes: RemoteChanges): Promise<void> {
-    await this.storage.shadowPut("favorites", row.track_id, JSON.stringify(row));
-    changes.favorites.push({ track: this.identity(row.track_id), favorite: row.favorite, editedAt: row.edited_at });
+  private async applyFavoriteRows(rows: FavoriteRow[], changes: RemoteChanges): Promise<void> {
+    await this.storage.shadowPutMany(rows.map((row) => ({ entity: "favorites", id: row.track_id, payload: JSON.stringify(row) })));
+    for (const row of rows) {
+      changes.favorites.push({ track: this.identity(row.track_id), favorite: row.favorite, editedAt: row.edited_at });
+    }
   }
 
-  private async applyRatingRow(row: Pick<RatingRow, "track_id" | "rating" | "edited_at">, changes: RemoteChanges): Promise<void> {
-    await this.storage.shadowPut("ratings", row.track_id, JSON.stringify(row));
-    changes.ratings.push({ track: this.identity(row.track_id), rating: row.rating, editedAt: row.edited_at });
+  private async applyRatingRows(rows: RatingRow[], changes: RemoteChanges): Promise<void> {
+    await this.storage.shadowPutMany(rows.map((row) => ({ entity: "ratings", id: row.track_id, payload: JSON.stringify(row) })));
+    for (const row of rows) {
+      changes.ratings.push({ track: this.identity(row.track_id), rating: row.rating, editedAt: row.edited_at });
+    }
   }
 
-  private async applyPlaylistRow(row: PlaylistRow, changes: RemoteChanges): Promise<void> {
-    await this.storage.shadowPut("playlists", row.id, JSON.stringify(row));
-    changes.playlists.push({
-      id: row.id,
-      parentId: row.parent_id,
-      name: row.name,
-      isFolder: row.is_folder,
-      isSmart: row.is_smart,
-      smartRules: row.smart_rules as never,
-      position: row.position,
-      deleted: row.deleted_at !== null,
-      editedAt: row.edited_at,
-    });
+  private async applyPlaylistRows(rows: PlaylistRow[], changes: RemoteChanges): Promise<void> {
+    await this.storage.shadowPutMany(rows.map((row) => ({ entity: "playlists", id: row.id, payload: JSON.stringify(row) })));
+    for (const row of rows) {
+      changes.playlists.push({
+        id: row.id,
+        parentId: row.parent_id,
+        name: row.name,
+        isFolder: row.is_folder,
+        isSmart: row.is_smart,
+        smartRules: row.smart_rules as never,
+        position: row.position,
+        deleted: row.deleted_at !== null,
+        editedAt: row.edited_at,
+      });
+    }
   }
 
-  private async applySettingRow(row: SettingRow, changes: RemoteChanges): Promise<void> {
-    await this.storage.shadowPut("settings", `${row.scope}/${row.key}`, JSON.stringify(row));
-    changes.settings.push({ scope: row.scope, key: row.key, value: row.value as never, editedAt: row.edited_at });
+  private async applySettingRows(rows: SettingRow[], changes: RemoteChanges): Promise<void> {
+    await this.storage.shadowPutMany(
+      rows.map((row) => ({ entity: "settings", id: `${row.scope}/${row.key}`, payload: JSON.stringify(row) })),
+    );
+    for (const row of rows) {
+      changes.settings.push({ scope: row.scope, key: row.key, value: row.value as never, editedAt: row.edited_at });
+    }
   }
 
   private async applyQueueRow(row: QueueStateRow, changes: RemoteChanges): Promise<void> {
@@ -921,8 +979,13 @@ export class SyncEngine {
    * a queue that changed since the last one seen, so the startup handoff reads it here.
    */
   async queueSnapshot(): Promise<QueueChange | null> {
+    const row = await this.queueShadow();
+    return row ? this.queueChangeOf(row) : null;
+  }
+
+  private async queueShadow(): Promise<QueueStateRow | null> {
     const raw = await this.storage.shadowGet("queue", "singleton");
-    return raw ? this.queueChangeOf(JSON.parse(raw) as QueueStateRow) : null;
+    return raw ? (JSON.parse(raw) as QueueStateRow) : null;
   }
 
   private queueChangeOf(row: QueueStateRow): QueueChange {

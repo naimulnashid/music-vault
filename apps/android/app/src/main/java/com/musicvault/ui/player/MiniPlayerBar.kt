@@ -22,9 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -49,6 +47,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.ui.components.AlbumArt
 import com.musicvault.ui.components.rememberArtworkColor
+import com.musicvault.ui.icons.Pause
+import com.musicvault.ui.icons.SkipNext
 import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.isDark
 import kotlinx.coroutines.launch

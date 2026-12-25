@@ -9,6 +9,8 @@ use crate::error::{AppError, AppResult};
 
 /// Ring capacity in seconds — the engine's control latency ceiling.
 const RING_SECONDS: f64 = 0.15;
+/// Pause before trying a full ring again: a thirtieth of its length.
+const FULL_WAIT: std::time::Duration = std::time::Duration::from_millis(5);
 
 /// Internal notifications from the realtime callback back to the engine loop.
 pub enum OutputEvent {
@@ -120,14 +122,37 @@ impl Output {
         ))
     }
 
+    /// Queues samples, waiting while the ring is full. The callback frees a device
+    /// period at a time, so polling in steps far below the ring's length keeps it
+    /// nearly full without waking every millisecond.
+    pub fn push_all(&mut self, samples: &[f32]) {
+        push_blocking(&mut self.producer, samples);
+    }
+
     /// Ask the callback to discard queued audio (snappy seeks/track changes).
     pub fn request_flush(&self) {
         self.flush.store(true, Ordering::Release);
     }
 }
 
+/// Gives up once the consumer is gone: when the device disappears, cpal reports the
+/// error and then drops the callback that owns it, so a full ring would never drain.
+/// The error is already queued by then, and the engine rebuilds the stream from it.
+fn push_blocking(producer: &mut Producer<f32>, samples: &[f32]) {
+    for &s in samples {
+        while producer.push(s).is_err() {
+            if producer.is_abandoned() {
+                return;
+            }
+            std::thread::sleep(FULL_WAIT);
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use std::time::Duration;
+
     use super::*;
     use crate::audio::decoder::{tests::write_test_wav, DecodedStream};
 
@@ -164,5 +189,58 @@ mod tests {
         assert!(pushed >= target / 2, "pushed {pushed} frames");
         // Let the callback drain the ring before dropping the stream.
         std::thread::sleep(std::time::Duration::from_millis(300));
+    }
+
+    /// Pushes more than the ring holds from another thread, as the engine does.
+    /// The receiver gets a message once the push returns.
+    fn push_in_background(mut producer: Producer<f32>) -> crossbeam_channel::Receiver<()> {
+        let (done_tx, done_rx) = crossbeam_channel::bounded(1);
+        std::thread::spawn(move || {
+            push_blocking(&mut producer, &[0.5; 64]);
+            let _ = done_tx.send(());
+        });
+        done_rx
+    }
+
+    /// Device loss as cpal's WASAPI thread does it: report the error, then exit,
+    /// which drops the data callback and the consumer inside it.
+    #[test]
+    fn push_gives_up_when_the_stream_dies() {
+        let (producer, consumer) = RingBuffer::new(16);
+        let (events_tx, events_rx) = crossbeam_channel::unbounded();
+        let done = push_in_background(producer);
+        assert!(
+            done.recv_timeout(Duration::from_millis(100)).is_err(),
+            "push must wait while the stream is alive"
+        );
+
+        std::thread::spawn(move || {
+            let _consumer = consumer;
+            let _ = events_tx.send(OutputEvent::StreamError("device lost".into()));
+        });
+
+        done.recv_timeout(Duration::from_secs(2))
+            .expect("push still blocked after the stream died");
+        // The engine checks for this right after the push, so it must be there.
+        assert!(events_rx.try_recv().is_ok());
+    }
+
+    #[test]
+    fn push_delivers_every_sample_in_order_through_a_full_ring() {
+        let (mut producer, mut consumer) = RingBuffer::new(16);
+        let samples: Vec<f32> = (0..200).map(|i| i as f32).collect();
+        let expected = samples.clone();
+        let reader = std::thread::spawn(move || {
+            let mut got = Vec::new();
+            while got.len() < expected.len() {
+                match consumer.pop() {
+                    Ok(s) => got.push(s),
+                    Err(_) => std::thread::sleep(Duration::from_millis(1)),
+                }
+            }
+            assert_eq!(got, expected);
+        });
+        push_blocking(&mut producer, &samples);
+        reader.join().unwrap();
     }
 }

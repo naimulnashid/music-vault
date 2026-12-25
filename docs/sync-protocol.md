@@ -197,6 +197,10 @@ later table's `track_id` can resolve against the track shadow:
 `tracks → playlists → playlist_items → favorites → ratings → settings →
 queue_state → play_events`
 
+`tracks` is fetched and applied on its own. The rest are fetched together, to
+save a round trip each, and applied in that order. When one fetch fails, the
+tables before it are kept and the ones after it wait for the next cycle.
+
 Apply rules:
 
 - A pulled row is skipped (not applied locally) when a **pending outbox op**
@@ -228,6 +232,13 @@ table filtered on `user_id` and reacts to any event by scheduling a debounced
 pull — Realtime is purely a *hint to pull sooner*; the pull/cursor path stays
 the single way state enters a client, so a missed Realtime event costs
 latency, never correctness.
+
+Most events are the echo of the device's own push, which the same cycle's pull
+already brought back. A hint carries the row's cursor value, and the pull is
+skipped when every reported row is at or before its table's cursor (for
+`queue_state`, the shadowed row's `updated_at`), since a pull only asks for rows
+past it. A delete, a timestamp in another format, a queued op or a last cycle
+that didn't end `idle` always pulls.
 
 Coming back online is the other hint: web and desktop listen for the browser's
 `online` event, Android for its default network becoming validated after a
@@ -288,7 +299,7 @@ attach to it, and the two implementations mirror events, not byte-identical
 detail. Events: `cycle.start` / `cycle.end` (outcome, pending ops, duration),
 `flush.coalesced`, `flush.opFailed` (kind, attempts, error), `flush.conflictLost`
 (a local edit lost LWW), `pull.applied` (per-table counts), `enqueue.dropped`
-(identity-less ref) and `realtime.hint`; session renewal adds `auth.renewed` /
+(identity-less ref), `realtime.hint` and `realtime.skipped`; session renewal adds `auth.renewed` /
 `auth.renewFailed` in core and `auth.rejected` / `auth.refreshed` on Android. The engine keeps the last 200 in a
 ring buffer (`getBreadcrumbs()`); desktop also writes them to the rotating
 appdata log (target `sync`), Android to logcat (`MVSync`), web to the console.

@@ -22,11 +22,6 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudUpload
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material.icons.rounded.Link
-import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,6 +49,11 @@ import com.musicvault.data.vault.UploadItem
 import com.musicvault.data.vault.UploadStatus
 import com.musicvault.domain.Format
 import com.musicvault.ui.components.PillButton
+import com.musicvault.ui.icons.CloudUpload
+import com.musicvault.ui.icons.ContentPaste
+import com.musicvault.ui.icons.ErrorOutline
+import com.musicvault.ui.icons.Link
+import com.musicvault.ui.icons.SwapHoriz
 import com.musicvault.ui.theme.LocalOnyx
 
 /**

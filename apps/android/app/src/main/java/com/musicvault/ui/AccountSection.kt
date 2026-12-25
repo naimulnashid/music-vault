@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.rounded.Sync
-import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -20,8 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Login
-import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -42,6 +37,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.data.cloud.AuthState
 import com.musicvault.data.sync.SyncPhase
 import com.musicvault.data.sync.describeSyncStatus
+import com.musicvault.ui.icons.CloudOff
+import com.musicvault.ui.icons.Login
+import com.musicvault.ui.icons.Sync
+import com.musicvault.ui.icons.WarningAmber
+import com.musicvault.ui.icons.WifiOff
 import com.musicvault.ui.theme.LocalOnyx
 
 /**

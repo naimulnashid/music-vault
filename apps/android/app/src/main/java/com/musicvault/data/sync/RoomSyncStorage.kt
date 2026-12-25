@@ -50,6 +50,10 @@ class RoomSyncStorage @Inject constructor(private val dao: SyncDao) : SyncStorag
         dao.shadowPut(SyncShadowEntity(entity, id, payload))
     }
 
+    override suspend fun shadowPutMany(rows: List<ShadowPut>) {
+        if (rows.isNotEmpty()) dao.shadowPutAll(rows.map { SyncShadowEntity(it.entity, it.id, it.payload) })
+    }
+
     override suspend fun shadowDelete(entity: String, id: String) {
         dao.shadowDelete(entity, id)
     }

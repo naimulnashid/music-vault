@@ -238,6 +238,7 @@ export interface SyncBreadcrumb {
     | "pull.applied"
     | "enqueue.dropped"
     | "realtime.hint"
+    | "realtime.skipped"
     | "auth.renewed"
     | "auth.renewFailed";
   detail?: Record<string, string | number | boolean | null>;

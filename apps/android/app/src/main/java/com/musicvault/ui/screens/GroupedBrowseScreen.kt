@@ -19,10 +19,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -57,6 +54,9 @@ import com.musicvault.ui.components.EmptyMessage
 import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.components.mosaicArts
+import com.musicvault.ui.icons.AddPhotoAlternate
+import com.musicvault.ui.icons.QueueMusic
+import com.musicvault.ui.icons.RestartAlt
 import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.theme.LocalOnyx
 

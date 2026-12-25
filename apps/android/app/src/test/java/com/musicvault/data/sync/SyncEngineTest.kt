@@ -1,7 +1,9 @@
 package com.musicvault.data.sync
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -97,31 +99,37 @@ class SyncEngineTest {
 
         override suspend fun pullTracks(since: String?): List<TrackRow> {
             guard()
+            trackPulls++
             return pulled(server.tracks.values.toList(), { it.updatedAt }, since)
         }
 
         override suspend fun pullPlaylists(since: String?): List<PlaylistRow> {
             guard()
+            beforePull("playlists")
             return pulled(server.playlists.values.toList(), { it.updatedAt }, since)
         }
 
         override suspend fun pullPlaylistItems(since: String?): List<PlaylistItemRow> {
             guard()
+            beforePull("playlist_items")
             return pulled(server.items.values.toList(), { it.updatedAt }, since)
         }
 
         override suspend fun pullFavorites(since: String?): List<FavoriteRow> {
             guard()
+            beforePull("favorites")
             return pulled(server.favorites.values.toList(), { it.updatedAt }, since)
         }
 
         override suspend fun pullRatings(since: String?): List<RatingRow> {
             guard()
+            beforePull("ratings")
             return pulled(server.ratings.values.toList(), { it.updatedAt }, since)
         }
 
         override suspend fun pullSettings(since: String?): List<SettingRow> {
             guard()
+            beforePull("settings")
             return pulled(server.settings.values.toList(), { it.updatedAt }, since)
         }
 
@@ -132,6 +140,7 @@ class SyncEngineTest {
 
         override suspend fun pullPlayEvents(since: String?): List<PlayEventRow> {
             guard()
+            beforePull("play_events")
             return pulled(server.playEvents.values.toList(), { it.createdAt }, since)
         }
 
@@ -285,7 +294,15 @@ class SyncEngineTest {
             )
         }
 
-        override fun subscribe(onChange: () -> Unit): () -> Unit = {}
+        var onChange: (RealtimeHint) -> Unit = {}
+        var trackPulls = 0
+        /** Runs at the start of every pull except tracks, by table. */
+        var beforePull: suspend (table: String) -> Unit = {}
+
+        override fun subscribe(onChange: (RealtimeHint) -> Unit): () -> Unit {
+            this.onChange = onChange
+            return {}
+        }
     }
 
     // ---- device harness ---------------------------------------------------------
@@ -943,5 +960,71 @@ class SyncEngineTest {
         b.engine.enqueue(edit(hashRef(2), """{"genre": "Again"}""", ts(60)))
         b.engine.syncNow()
         assertThat(server.tracks.values.first { it.contentHash == "hash-2" }.id).isNotEqualTo(gone.id)
+    }
+
+    // ---- pulling and Realtime hints ----------------------------------------------
+
+    @Test
+    fun `the tables after tracks are fetched together, and those before a failed one are kept`() = syncTest {
+        a.engine.enqueue(SyncOpPayload.FavoriteSet(hashRef(1), favorite = true, editedAt = ts(1)))
+        a.engine.enqueue(SyncOpPayload.SettingSet("global", "theme", JsonPrimitive("dark"), ts(2)))
+        a.engine.syncNow()
+
+        val asked = mutableListOf<String>()
+        val allAsked = CompletableDeferred<Unit>()
+        b.transport.beforePull = { table ->
+            asked += table
+            if (table == "play_events") allAsked.complete(Unit)
+            allAsked.await() // only opens once the last one has been asked for
+            if (table == "settings") throw SyncNetworkException("fetch failed")
+        }
+        b.engine.syncNow()
+
+        assertThat(asked).hasSize(6)
+        assertThat(b.engine.getStatus().phase).isEqualTo(SyncPhase.OFFLINE)
+        assertThat(b.favoriteChanges()).hasSize(1)
+        assertThat(b.storage.cursorGet("favorites")).isNotNull()
+        assertThat(b.storage.cursorGet("settings")).isNull()
+        assertThat(b.changes.flatMap { it.settings }).isEmpty()
+    }
+
+    @Test
+    fun `an echo of rows already pulled is skipped, anything else pulls`() = syncTest {
+        a.engine.enqueue(SyncOpPayload.FavoriteSet(hashRef(1), favorite = true, editedAt = ts(1)))
+        a.engine.syncNow()
+        a.engine.start()
+        val stamp = server.favorites.values.first().updatedAt
+        suspend fun pullsAfter(vararg hints: RealtimeHint): Int {
+            val before = a.transport.trackPulls
+            hints.forEach { a.transport.onChange(it) }
+            delay(1_000)
+            return a.transport.trackPulls - before
+        }
+
+        val echo = RealtimeHint("favorites", stamp)
+        assertThat(pullsAfter(echo)).isEqualTo(0)
+        assertThat(pullsAfter(echo, RealtimeHint("favorites", server.tick()))).isEqualTo(1)
+        assertThat(pullsAfter(echo, RealtimeHint("play_events", null))).isEqualTo(1) // a delete
+        assertThat(pullsAfter(RealtimeHint("favorites", stamp.replace("T", " ")))).isEqualTo(1)
+        assertThat(pullsAfter(RealtimeHint("playlists", stamp))).isEqualTo(1) // no playlist pulled yet
+
+        // An edit still queued is retried even on an echo.
+        a.transport.favoriteError = "rejected"
+        a.engine.enqueue(SyncOpPayload.FavoriteSet(hashRef(1), favorite = false, editedAt = ts(9)))
+        a.engine.syncNow()
+        a.transport.favoriteError = null
+        assertThat(pullsAfter(echo)).isEqualTo(1)
+        assertThat(server.favorites.values.first().favorite).isFalse()
+    }
+
+    @Test
+    fun `stamps compare to the microsecond, with or without trailing zeros`() {
+        fun at(f: String) = "2026-01-02T03:04:05$f+00:00"
+        assertThat(stampCovers(at(".123456"), at(".123456"))).isTrue()
+        assertThat(stampCovers(at(".123456"), at(".123457"))).isFalse()
+        assertThat(stampCovers(at(".12"), at(".120000"))).isTrue()
+        assertThat(stampCovers(at(""), at(".000001"))).isFalse()
+        assertThat(stampCovers("2026-01-02T03:04:05Z", at(""))).isTrue()
+        assertThat(stampCovers(at(""), "2026-01-02T09:04:05+06:00")).isFalse()
     }
 }

@@ -17,10 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DragHandle
-import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +47,9 @@ import com.musicvault.domain.Format
 import com.musicvault.ui.LibraryViewModel
 import com.musicvault.ui.components.AlbumArt
 import com.musicvault.ui.components.HorizontalBorder
+import com.musicvault.ui.icons.CleaningServices
+import com.musicvault.ui.icons.DragHandle
+import com.musicvault.ui.icons.Pause
 import com.musicvault.ui.theme.LocalOnyx
 
 /** The visualizer is not a sheet: it takes the cover's place in the full player. */

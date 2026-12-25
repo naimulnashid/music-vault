@@ -1,4 +1,4 @@
-import type { OutboxEntry, SyncOp, SyncStorage } from "@musicvault/core";
+import type { OutboxEntry, ShadowPut, SyncOp, SyncStorage } from "@musicvault/core";
 import {
   syncClearAll,
   syncCursorGet,
@@ -11,6 +11,7 @@ import {
   syncShadowDelete,
   syncShadowGet,
   syncShadowPut,
+  syncShadowPutMany,
 } from "./ipc";
 
 /**
@@ -49,6 +50,10 @@ export class TauriSyncStorage implements SyncStorage {
 
   async shadowPut(entity: string, id: string, payload: string): Promise<void> {
     await syncShadowPut(entity, id, payload);
+  }
+
+  async shadowPutMany(rows: ShadowPut[]): Promise<void> {
+    if (rows.length > 0) await syncShadowPutMany(rows);
   }
 
   async shadowDelete(entity: string, id: string): Promise<void> {

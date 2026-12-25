@@ -5,6 +5,13 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 
+/** What a Realtime event says about the row that changed. */
+data class RealtimeHint(
+    val table: String,
+    /** The row's pull-cursor value (`updated_at`, `created_at` for play_events); null when the event has none (a delete). */
+    val stamp: String?,
+)
+
 /**
  * Server I/O boundary of the sync engine — Kotlin port of
  * packages/core/src/sync/transport.ts. The production implementation is
@@ -58,9 +65,10 @@ interface SyncTransport {
 
     /**
      * Realtime "pull sooner" hint. Calls onChange on any change to the synced
-     * tables for this user; returns an unsubscribe.
+     * tables for this user, with the changed row's stamp so the engine can skip
+     * rows it already has; returns an unsubscribe.
      */
-    fun subscribe(onChange: () -> Unit): () -> Unit
+    fun subscribe(onChange: (RealtimeHint) -> Unit): () -> Unit
 
     /**
      * Asks the auth layer for a fresh access token after a [SyncAuthException].

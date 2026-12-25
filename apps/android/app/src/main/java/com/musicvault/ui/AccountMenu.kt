@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.CloudUpload
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.DropdownMenu
@@ -37,6 +35,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.musicvault.data.cloud.AuthState
 import com.musicvault.ui.components.Hairline
+import com.musicvault.ui.icons.CloudUpload
+import com.musicvault.ui.icons.Logout
 import com.musicvault.ui.theme.LocalOnyx
 
 /** Initial on a violet disc when signed in, a person glyph otherwise. */

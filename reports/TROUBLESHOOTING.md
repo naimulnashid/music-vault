@@ -15,7 +15,7 @@
 | Android | logcat (Timber) |
 | Web | browser console; `[startup]` lines in the renderer |
 | Vault | Supabase dashboard → Edge Functions → `vault` → Logs; the client error carries the function's `code` |
-| Sync (all) | **Breadcrumbs** — `cycle.start`, `cycle.end`, `flush.coalesced`, `flush.opFailed`, `flush.conflictLost`, `pull.applied`, `enqueue.dropped`, `realtime.hint` ([core/sync/types.ts:213-230](../packages/core/src/sync/types.ts)); see [docs/sync-protocol.md](../docs/sync-protocol.md) § Diagnostics |
+| Sync (all) | **Breadcrumbs** — `cycle.start`, `cycle.end`, `flush.coalesced`, `flush.opFailed`, `flush.conflictLost`, `pull.applied`, `enqueue.dropped`, `realtime.hint`, `realtime.skipped` ([core/sync/types.ts:213-230](../packages/core/src/sync/types.ts)); see [docs/sync-protocol.md](../docs/sync-protocol.md) § Diagnostics |
 
 `%APPDATA%\com.naimul.music-vault\` holds `library.db`, `logs/`, `artwork/`, `audio-cache/`,
 `downloads/` (unless Downloads → Download folder moved the downloads elsewhere).

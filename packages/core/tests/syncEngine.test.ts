@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   MemorySyncStorage,
   SIGN_IN_AGAIN,
@@ -9,10 +9,12 @@ import {
   type PlaylistItemUpsert,
   type PlaylistUpsert,
   type QueueStateUpsert,
+  type RealtimeHint,
   type RemoteChanges,
   type SyncTransport,
   type TrackInsertMinimal,
 } from "../src/sync";
+import { stampCovers } from "../src/sync/stamps";
 import type {
   FavoriteRow,
   PlayEventRow,
@@ -75,7 +77,7 @@ class FakeTransport implements SyncTransport {
   sessionExpired = false;
   /** When set, favorite pushes fail with this non-network error (a rejected write). */
   favoriteError: string | null = null;
-  onChangeCbs: Array<() => void> = [];
+  onChangeCbs: Array<(hint: RealtimeHint) => void> = [];
 
   constructor(private readonly server: FakeServer) {}
 
@@ -310,7 +312,7 @@ class FakeTransport implements SyncTransport {
     });
   }
 
-  subscribe(onChange: () => void): () => void {
+  subscribe(onChange: (hint: RealtimeHint) => void): () => void {
     this.onChangeCbs.push(onChange);
     return () => {
       this.onChangeCbs = this.onChangeCbs.filter((cb) => cb !== onChange);
@@ -1018,5 +1020,109 @@ describe("SyncEngine — track.edit", () => {
     await b.engine.syncNow();
     const again = [...server.tracks.values()].find((t) => t.content_hash === "hash-2");
     expect(again?.id).not.toBe(gone.id);
+  });
+});
+
+describe("pulling", () => {
+  const favorite = (n: number, at: number) =>
+    ({ kind: "favorite.set", track: HASH_REF(n), favorite: true, editedAt: ts(at) }) as const;
+
+  it("fetches the tables after tracks together, and keeps those before a failed one", async () => {
+    const server = new FakeServer();
+    const a = makeDevice(server, "A");
+    const b = makeDevice(server, "B");
+    await a.engine.enqueue(favorite(1, 1));
+    await a.engine.enqueue({ kind: "setting.set", scope: "global", key: "theme", value: "dark", editedAt: ts(2) });
+    await a.engine.syncNow();
+
+    const order: string[] = [];
+    let release = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    for (const name of ["pullTracks", "pullPlaylists", "pullPlaylistItems", "pullFavorites", "pullRatings", "pullSettings", "pullPlayEvents"] as const) {
+      const real = b.transport[name].bind(b.transport) as (s: string | null) => Promise<never[]>;
+      b.transport[name] = (async (since: string | null) => {
+        order.push(name);
+        if (name === "pullPlayEvents") release();
+        if (name !== "pullTracks") await gate; // only opens once the last one has been asked for
+        if (name === "pullSettings") throw new SyncNetworkError("fetch failed");
+        return real(since);
+      }) as never;
+    }
+    await b.engine.syncNow();
+
+    expect(order[0]).toBe("pullTracks");
+    expect(order).toHaveLength(7);
+    expect(b.engine.getStatus().phase).toBe("offline");
+    expect(favoriteChanges(b)).toHaveLength(1);
+    expect(await b.storage.cursorGet("favorites")).not.toBeNull();
+    expect(await b.storage.cursorGet("settings")).toBeNull();
+    expect(b.changes.flatMap((c) => c.settings)).toHaveLength(0);
+  });
+});
+
+describe("realtime hints", () => {
+  let server: FakeServer;
+  let a: Device;
+  let pulls: number;
+
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    server = new FakeServer();
+    a = makeDevice(server, "A");
+    await a.engine.enqueue({ kind: "favorite.set", track: HASH_REF(1), favorite: true, editedAt: ts(1) });
+    await a.engine.enqueue({ kind: "queue.set", tracks: [HASH_REF(1)], currentIndex: 0, positionSeconds: 0, shuffle: false, repeat: "off", editedAt: ts(2) });
+    await a.engine.syncNow();
+    pulls = 0;
+    const real = a.transport.pullTracks.bind(a.transport);
+    a.transport.pullTracks = (since) => (pulls++, real(since));
+    a.engine.start();
+  });
+  afterEach(() => {
+    a.engine.stop();
+    vi.useRealTimers();
+  });
+
+  const hint = async (...hints: RealtimeHint[]) => {
+    for (const h of hints) a.transport.onChangeCbs.forEach((cb) => cb(h));
+    await vi.advanceTimersByTimeAsync(1000);
+  };
+  const favoriteStamp = () => [...server.favorites.values()][0].updated_at;
+
+  it("skips the echo of rows this device already pulled", async () => {
+    await hint({ table: "favorites", stamp: favoriteStamp() }, { table: "queue_state", stamp: server.queue!.updated_at });
+    expect(pulls).toBe(0);
+    expect(a.engine.getBreadcrumbs().at(-1)?.event).toBe("realtime.skipped");
+  });
+
+  it("pulls when any reported row is new, was deleted, or has an unknown stamp", async () => {
+    const echo = { table: "favorites", stamp: favoriteStamp() };
+    await hint(echo, { table: "favorites", stamp: server.tick() });
+    expect(pulls).toBe(1);
+    await hint(echo, { table: "play_events", stamp: null });
+    expect(pulls).toBe(2);
+    await hint({ table: "favorites", stamp: favoriteStamp().replace("T", " ") });
+    expect(pulls).toBe(3);
+    await hint({ table: "playlists", stamp: favoriteStamp() }); // no playlist pulled yet
+    expect(pulls).toBe(4);
+  });
+
+  it("still retries queued edits on an echo", async () => {
+    a.transport.favoriteError = "rejected";
+    await a.engine.enqueue({ kind: "favorite.set", track: HASH_REF(1), favorite: false, editedAt: ts(9) });
+    await a.engine.syncNow();
+    a.transport.favoriteError = null;
+    await hint({ table: "queue_state", stamp: server.queue!.updated_at });
+    expect([...server.favorites.values()][0].favorite).toBe(false);
+    expect(a.engine.getStatus().pendingOps).toBe(0);
+  });
+
+  it("compares stamps to the microsecond, with or without trailing zeros", () => {
+    const at = (f: string) => `2026-01-02T03:04:05${f}+00:00`;
+    expect(stampCovers(at(".123456"), at(".123456"))).toBe(true);
+    expect(stampCovers(at(".123456"), at(".123457"))).toBe(false);
+    expect(stampCovers(at(".12"), at(".120000"))).toBe(true);
+    expect(stampCovers(at(""), at(".000001"))).toBe(false);
+    expect(stampCovers("2026-01-02T03:04:05Z", at(""))).toBe(true);
+    expect(stampCovers(at(""), "2026-01-02T09:04:05+06:00")).toBe(false);
   });
 });

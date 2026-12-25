@@ -14,9 +14,11 @@ import com.musicvault.data.vault.VaultApi
 import com.musicvault.data.vault.VaultMerge
 import com.musicvault.domain.model.Playlist
 import com.musicvault.domain.model.Track
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -37,13 +39,17 @@ class LibraryRepository @Inject constructor(
     private val remoteTrackIndex: RemoteTrackIndex,
     private val vaultApi: VaultApi,
 ) {
-    private data class Overlay(
+    private class Overlay(
         val rows: List<com.musicvault.data.sync.TrackRow>,
         val pending: List<PendingEdit>,
         val favorites: Map<String, Boolean>,
         val ratings: Map<String, Int>,
         val art: Map<String, String>,
-    )
+    ) {
+        /** By reference: the index replaces a value when it changes, never edits it. */
+        fun sameAs(o: Overlay) =
+            rows === o.rows && pending === o.pending && favorites === o.favorites && ratings === o.ratings && art === o.art
+    }
 
     private val overlay: Flow<Overlay> = combine(
         remoteTrackIndex.tracks,
@@ -53,9 +59,15 @@ class LibraryRepository @Inject constructor(
         remoteTrackIndex.art,
     ) { rows, pending, favorites, ratings, art -> Overlay(rows, pending, favorites, ratings, art) }
 
-    val tracks: Flow<List<Track>> = overlay.map { o ->
-        VaultMerge.merge(o.rows, o.pending, o.favorites, o.ratings, o.art)
+    /** The last merge and what it was made from: every screen and one-off lookup asks for the same one. */
+    @Volatile private var lastMerge: Pair<Overlay, List<Track>>? = null
+
+    private fun merge(o: Overlay): List<Track> {
+        lastMerge?.let { (from, tracks) -> if (from.sameAs(o)) return tracks }
+        return VaultMerge.merge(o.rows, o.pending, o.favorites, o.ratings, o.art).also { lastMerge = o to it }
     }
+
+    val tracks: Flow<List<Track>> = overlay.map(::merge).flowOn(Dispatchers.Default)
 
     /** True once the library has been loaded for the signed-in account. */
     val hydrated: Flow<Boolean> = remoteTrackIndex.loaded

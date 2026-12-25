@@ -1,6 +1,6 @@
 use std::time::{Duration, Instant};
 
-use crossbeam_channel::{Receiver, Sender};
+use crossbeam_channel::{select, Receiver, Sender};
 use tauri::AppHandle;
 
 use super::analyzer::Analyzer;
@@ -50,6 +50,17 @@ impl StreamState {
             rg_gain,
             finished: false,
         })
+    }
+
+    /// Feed an output running at `out_rate` from here on, dropping audio already
+    /// converted for the previous one.
+    fn adapt_to(&mut self, out_rate: u32) {
+        self.out_pending.clear();
+        self.resampler = if self.dec.sample_rate != out_rate {
+            StereoResampler::new(self.dec.sample_rate, out_rate).ok()
+        } else {
+            None
+        };
     }
 
     fn remaining_secs(&self) -> f64 {
@@ -170,11 +181,17 @@ impl Engine {
                 self.maybe_emit_position(false);
                 self.maybe_emit_spectrum();
             } else {
-                // Idle: block briefly on the command channel instead of spinning.
-                match self.rx.recv_timeout(Duration::from_millis(30)) {
-                    Ok(Cmd::Shutdown) => return,
-                    Ok(cmd) => self.handle(cmd),
-                    Err(_) => {}
+                // Idle: sleep until a command or a device error arrives.
+                select! {
+                    recv(self.rx) -> cmd => match cmd {
+                        Ok(Cmd::Shutdown) | Err(_) => return,
+                        Ok(cmd) => self.handle(cmd),
+                    },
+                    recv(self.out_events_rx) -> event => {
+                        if let Ok(OutputEvent::StreamError(msg)) = event {
+                            self.recover_output(&msg);
+                        }
+                    }
                 }
             }
         }
@@ -190,8 +207,10 @@ impl Engine {
             Cmd::PreloadNext { path, rg_db } => self.preload(path, rg_linear(rg_db)),
             Cmd::Play => {
                 if self.current.is_some() {
-                    self.playing = true;
-                    events::emit_state(&self.app, true);
+                    // The output is gone if the last device was unplugged; one
+                    // may be back by now.
+                    self.playing = self.out.is_some() || self.reopen_output();
+                    events::emit_state(&self.app, self.playing);
                 }
             }
             Cmd::Pause => {
@@ -249,10 +268,10 @@ impl Engine {
         let duration = dec.duration_secs;
         let rate = dec.sample_rate;
 
-        if !self.ensure_output(rate) {
-            return;
-        }
-        let out_rate = self.out.as_ref().expect("output exists").sample_rate;
+        // With no output the track still loads, paused, so that Play starts this
+        // one and not its predecessor once a device is back.
+        let autoplay = self.ensure_output(rate) && autoplay;
+        let out_rate = self.out.as_ref().map_or(rate, |out| out.sample_rate);
 
         match StreamState::new(dec, out_rate, rg_gain) {
             Ok(state) => {
@@ -336,6 +355,7 @@ impl Engine {
                 true
             }
             Err(e) => {
+                self.out = None;
                 events::emit_error(&self.app, &e.to_string(), None);
                 false
             }
@@ -346,28 +366,30 @@ impl Engine {
     fn recover_output(&mut self, reason: &str) {
         tracing::warn!(reason, "output stream error; rebuilding");
         self.out = None;
+        if !self.reopen_output() {
+            self.playing = false;
+            events::emit_state(&self.app, false);
+        }
+    }
+
+    /// Open the default device and point the loaded tracks at it.
+    fn reopen_output(&mut self) -> bool {
         let desired = self
             .current
             .as_ref()
             .map(|c| c.dec.sample_rate)
             .unwrap_or(48_000);
         if !self.ensure_output(desired) {
-            self.playing = false;
-            events::emit_state(&self.app, false);
-            return;
+            return false;
         }
         // Streams resample relative to the output rate; rebuild adapters.
         let out_rate = self.out.as_ref().expect("output exists").sample_rate;
         for slot in [&mut self.current, &mut self.preloaded, &mut self.fading_out] {
             if let Some(state) = slot.as_mut() {
-                state.out_pending.clear();
-                state.resampler = if state.dec.sample_rate != out_rate {
-                    StereoResampler::new(state.dec.sample_rate, out_rate).ok()
-                } else {
-                    None
-                };
+                state.adapt_to(out_rate);
             }
         }
+        true
     }
 
     // ---- mixing ---------------------------------------------------------------
@@ -478,14 +500,7 @@ impl Engine {
         }
 
         if let Some(out) = self.out.as_mut() {
-            for &s in &self.mix_buf {
-                loop {
-                    match out.producer.push(s) {
-                        Ok(()) => break,
-                        Err(_) => std::thread::sleep(Duration::from_millis(1)),
-                    }
-                }
-            }
+            out.push_all(&self.mix_buf);
         }
     }
 
@@ -522,5 +537,36 @@ impl Engine {
         self.last_spectrum_emit = Instant::now();
         let (freq, wave) = self.analyzer.frame();
         events::emit_spectrum(&self.app, freq, wave);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::audio::decoder::tests::write_test_wav;
+
+    /// A track loaded with no device, or moved to a new one, plays at the new
+    /// output's rate: half a second in must be half a second out.
+    #[test]
+    fn a_loaded_track_adapts_to_the_output_it_ends_up_on() {
+        let path = write_test_wav(0.5, 32_000);
+        let dec = DecodedStream::open(path.to_str().unwrap()).unwrap();
+        let mut state = StreamState::new(dec, 32_000, 1.0).unwrap();
+        assert!(state.resampler.is_none());
+
+        state.adapt_to(48_000);
+        let (mut frames, mut out) = (0, Vec::new());
+        loop {
+            out.clear();
+            let got = state.pull(BLOCK_FRAMES, &mut out).unwrap();
+            frames += got;
+            if got < BLOCK_FRAMES {
+                break;
+            }
+        }
+        assert!((23_000..=25_500).contains(&frames), "got {frames} frames");
+
+        state.adapt_to(32_000);
+        assert!(state.resampler.is_none());
     }
 }

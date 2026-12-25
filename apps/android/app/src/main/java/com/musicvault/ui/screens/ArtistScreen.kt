@@ -40,7 +40,6 @@ import com.musicvault.ui.components.EmptyMessage
 import com.musicvault.domain.SmartPlaylists
 import com.musicvault.ui.components.TrackList
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.rounded.AddPhotoAlternate
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.CircularProgressIndicator
@@ -50,6 +49,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.musicvault.ui.icons.AddPhotoAlternate
 import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.theme.LocalOnyx
 

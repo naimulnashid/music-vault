@@ -14,11 +14,34 @@
 > same way; `v1.3.0`, `v1.3.1` and `v1.4.0`, all 2026-10-21, published the same way; `v1.5.0`, 2026-10-27,
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
-> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way.
+> `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, 2026-12-25,
+> published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.1] - 2026-12-25
+
+Faster sync, a smaller Android app, less work in the background, and Windows playback that survives
+unplugging the headphones. Versions: 1.14.1 everywhere; Android `versionCode 18`. No migration.
+
+### Changed
+- Every app: sync fetches its tables together instead of one after another, and saves each in one
+  write. The app no longer syncs again just because its own change came back from the server.
+- Android: the app is a third smaller (the release APK went from 63 MB to 40 MB). It carries only
+  the icons it uses.
+- Android: playing a song no longer reapplies every setting each second, and the library and
+  Statistics are put together off the screen's thread.
+- Windows: the audio engine sleeps while nothing plays, and wakes about 190 times a second instead
+  of 670 while something does.
+
+### Fixed
+- Windows: playback no longer freezes when the output device disappears mid-song, such as when
+  headphones are unplugged. It carries on through the new default device.
+- Windows: Play works again after the only output device is unplugged and reconnected. It showed the
+  song as playing with no sound. A song picked while no device is connected now waits, paused.
+- Windows: covers prepared for an upload are cleared at the next start. They were never deleted.
 
 ## [1.14.0] - 2026-12-23
 

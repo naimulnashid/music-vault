@@ -24,6 +24,8 @@ interface SyncStorage {
 
     suspend fun shadowGet(entity: String, id: String): String?
     suspend fun shadowPut(entity: String, id: String, payload: String)
+    /** Writes many rows at once: a pull saves a table in one call instead of one per row. */
+    suspend fun shadowPutMany(rows: List<ShadowPut>)
     suspend fun shadowDelete(entity: String, id: String)
     suspend fun shadowAll(entity: String): List<ShadowRow>
 
@@ -32,6 +34,9 @@ interface SyncStorage {
 }
 
 data class OutboxEntry(val op: SyncOp, val attempts: Int)
+
+/** One shadow row to write. */
+data class ShadowPut(val entity: String, val id: String, val payload: String)
 
 data class ShadowRow(val id: String, val payload: String)
 
@@ -69,6 +74,10 @@ class MemorySyncStorage : SyncStorage {
 
     override suspend fun shadowPut(entity: String, id: String, payload: String) {
         shadow["$entity $id"] = payload
+    }
+
+    override suspend fun shadowPutMany(rows: List<ShadowPut>) {
+        for (row in rows) shadowPut(row.entity, row.id, row.payload)
     }
 
     override suspend fun shadowDelete(entity: String, id: String) {

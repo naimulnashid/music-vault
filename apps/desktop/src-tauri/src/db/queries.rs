@@ -266,7 +266,7 @@ pub fn cache_lru_entries(conn: &Connection) -> AppResult<Vec<super::models::Cach
 
 // ---- sync engine storage (Phase 4) -----------------------------------------
 
-use super::models::{SyncOutboxRow, SyncShadowRow};
+use super::models::{SyncOutboxRow, SyncShadowPut, SyncShadowRow};
 
 pub fn sync_outbox_all(conn: &Connection) -> AppResult<Vec<SyncOutboxRow>> {
     let mut stmt = conn.prepare(
@@ -343,6 +343,16 @@ pub fn sync_shadow_put(conn: &Connection, entity: &str, id: &str, payload: &str)
          ON CONFLICT(entity, id) DO UPDATE SET payload = ?3",
         params![entity, id, payload],
     )?;
+    Ok(())
+}
+
+/// Writes a pulled table's rows in one transaction.
+pub fn sync_shadow_put_many(conn: &mut Connection, rows: &[SyncShadowPut]) -> AppResult<()> {
+    let tx = conn.transaction()?;
+    for row in rows {
+        sync_shadow_put(&tx, &row.entity, &row.id, &row.payload)?;
+    }
+    tx.commit()?;
     Ok(())
 }
 

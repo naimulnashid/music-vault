@@ -13,10 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AddPhotoAlternate
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -49,6 +46,9 @@ import com.musicvault.data.vault.TrackForm
 import com.musicvault.ui.components.ComboField
 import com.musicvault.ui.components.FieldOptions
 import com.musicvault.ui.components.LocalFieldOptions
+import com.musicvault.ui.icons.AddPhotoAlternate
+import com.musicvault.ui.icons.CalendarMonth
+import com.musicvault.ui.icons.MusicNote
 import com.musicvault.ui.theme.LocalOnyx
 import java.io.File
 

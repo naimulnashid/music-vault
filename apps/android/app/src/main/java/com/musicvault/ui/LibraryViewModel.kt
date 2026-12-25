@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -80,7 +81,7 @@ class LibraryViewModel @Inject constructor(
     /** All tracks sorted by the active sort key (libraryStore.sortTracks). */
     val tracks: StateFlow<List<Track>> = combine(libraryRepository.tracks, sortKey) { tracks, key ->
         sortTracks(tracks, key)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Search filter over title/artist/album (LibraryView.tsx). */
     val filteredTracks: StateFlow<List<Track>> = combine(tracks, search) { tracks, query ->

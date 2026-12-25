@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -44,6 +43,7 @@ import com.musicvault.data.vault.PreparedCover
 import com.musicvault.data.vault.TrackForm
 import com.musicvault.domain.Format
 import com.musicvault.domain.model.Track
+import com.musicvault.ui.icons.CloudOff
 import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.frame
 

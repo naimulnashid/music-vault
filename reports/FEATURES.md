@@ -461,7 +461,7 @@ play events return a per-op key and never coalesce
 `current_index`, `position_seconds`, `shuffle`, `repeat`.
 
 **Diagnostics** — breadcrumbs (`cycle.start`, `cycle.end`, `flush.coalesced`, `flush.opFailed`,
-`flush.conflictLost`, `pull.applied`, `enqueue.dropped`, `realtime.hint`) at
+`flush.conflictLost`, `pull.applied`, `enqueue.dropped`, `realtime.hint`, `realtime.skipped`) at
 [core/sync/types.ts:213-230](../packages/core/src/sync/types.ts); they are "observability only —
 they carry no sync semantics, and the Kotlin port mirrors the emit points loosely". Desktop routes
 them through the `sync_breadcrumb` command

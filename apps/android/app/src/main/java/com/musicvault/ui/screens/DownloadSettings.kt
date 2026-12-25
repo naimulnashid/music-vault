@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -33,6 +31,8 @@ import com.musicvault.ui.components.ChipRow
 import com.musicvault.ui.components.Hairline
 import com.musicvault.ui.components.PillButton
 import com.musicvault.ui.components.ProgressRing
+import com.musicvault.ui.icons.DeleteOutline
+import com.musicvault.ui.icons.ErrorOutline
 import com.musicvault.ui.theme.LocalOnyx
 
 /**

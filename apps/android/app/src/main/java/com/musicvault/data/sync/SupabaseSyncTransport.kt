@@ -23,7 +23,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.put
 import timber.log.Timber
 import java.io.IOException
@@ -302,7 +304,7 @@ class SupabaseSyncTransport(
         }
     }
 
-    override fun subscribe(onChange: () -> Unit): () -> Unit {
+    override fun subscribe(onChange: (RealtimeHint) -> Unit): () -> Unit {
         val channel = client.channel("sync-$userId")
         val subScope = scope + SupervisorJob(scope.coroutineContext[Job])
         for (table in SYNCED_TABLES) {
@@ -310,7 +312,17 @@ class SupabaseSyncTransport(
                 this.table = table
                 filter("user_id", FilterOperator.EQ, userId)
             }
-            subScope.launch { flow.collect { onChange() } }
+            val column = if (table == "play_events") "created_at" else "updated_at"
+            subScope.launch {
+                flow.collect { action ->
+                    val row = when (action) {
+                        is PostgresAction.Insert -> action.record
+                        is PostgresAction.Update -> action.record
+                        else -> null
+                    }
+                    onChange(RealtimeHint(table, (row?.get(column) as? JsonPrimitive)?.contentOrNull))
+                }
+            }
         }
         subScope.launch {
             try {

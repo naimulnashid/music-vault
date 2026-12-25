@@ -1,6 +1,6 @@
 use tauri::State;
 
-use crate::db::models::{SyncOutboxRow, SyncShadowRow};
+use crate::db::models::{SyncOutboxRow, SyncShadowPut, SyncShadowRow};
 use crate::db::{queries, Db};
 
 /// Persistence for the TypeScript sync engine (packages/core/src/sync): the
@@ -63,6 +63,12 @@ pub fn sync_shadow_put(
 ) -> Result<(), String> {
     let conn = db.0.lock().expect("db lock");
     queries::sync_shadow_put(&conn, &entity, &id, &payload).map_err(String::from)
+}
+
+#[tauri::command]
+pub fn sync_shadow_put_many(db: State<'_, Db>, rows: Vec<SyncShadowPut>) -> Result<(), String> {
+    let mut conn = db.0.lock().expect("db lock");
+    queries::sync_shadow_put_many(&mut conn, &rows).map_err(String::from)
 }
 
 #[tauri::command]

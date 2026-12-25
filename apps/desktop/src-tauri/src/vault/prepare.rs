@@ -152,6 +152,24 @@ pub fn prepare_file(path: &Path, staging_dir: &Path) -> Result<PreparedFile> {
     })
 }
 
+/// Deletes the covers staged by an earlier run, in the background. The folder is
+/// renamed first, so a cover staged meanwhile lands in a new one and is safe.
+/// Returns the deleting thread, or None when there was nothing to clear.
+pub fn clear_staging(staging_dir: &Path) -> Option<std::thread::JoinHandle<()>> {
+    let old = staging_dir.with_extension("old");
+    // `old` is still there when the app closed before a previous clear finished.
+    if !old.exists() && std::fs::rename(staging_dir, &old).is_err() {
+        return None;
+    }
+    std::thread::Builder::new()
+        .name("clear-staging".into())
+        .spawn(move || match std::fs::remove_dir_all(&old) {
+            Ok(()) => tracing::info!("cleared covers staged by an earlier run"),
+            Err(e) => tracing::warn!(error = %e, "couldn't clear old staged covers"),
+        })
+        .ok()
+}
+
 /// Square-crops, resizes and JPEG-encodes an image into the vault's cover
 /// format, staging `<sha256>.jpg` and `<sha256>.thumb.jpg` in `staging_dir`.
 pub fn prepare_cover(bytes: &[u8], staging_dir: &Path) -> Result<PreparedCover> {
@@ -322,6 +340,21 @@ mod tests {
         let wide = prepare_cover_shaped(&png(900, 300), &dir, FLAG_ASPECT).unwrap();
         let full = image::open(&wide.full_path).unwrap();
         assert_eq!((full.width(), full.height()), (450, 300));
+    }
+
+    #[test]
+    fn clearing_staging_spares_covers_staged_afterwards() {
+        let dir = temp_dir("clear");
+        let staging = dir.join("upload-staging");
+        assert!(clear_staging(&staging).is_none()); // nothing staged yet
+        std::fs::create_dir_all(&staging).unwrap();
+        std::fs::write(staging.join("old.jpg"), b"old").unwrap();
+        let clearing = clear_staging(&staging).unwrap();
+        std::fs::create_dir_all(&staging).unwrap();
+        std::fs::write(staging.join("new.jpg"), b"new").unwrap();
+        clearing.join().unwrap();
+        assert!(staging.join("new.jpg").exists() && !staging.join("old.jpg").exists());
+        assert!(!dir.join("upload-staging.old").exists());
     }
 
     #[test]

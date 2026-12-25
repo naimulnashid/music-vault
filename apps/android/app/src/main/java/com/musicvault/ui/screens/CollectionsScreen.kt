@@ -23,21 +23,9 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Mic
-import androidx.compose.material.icons.rounded.Public
-import androidx.compose.material.icons.rounded.LibraryAdd
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.People
-import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -75,6 +63,18 @@ import com.musicvault.ui.components.mosaicArts
 import com.musicvault.ui.components.PillButton
 import com.musicvault.ui.components.ScreenTitle
 import com.musicvault.ui.components.SectionTitle
+import com.musicvault.ui.icons.Block
+import com.musicvault.ui.icons.CalendarMonth
+import com.musicvault.ui.icons.FilterList
+import com.musicvault.ui.icons.History
+import com.musicvault.ui.icons.Language
+import com.musicvault.ui.icons.LibraryAdd
+import com.musicvault.ui.icons.LocalFireDepartment
+import com.musicvault.ui.icons.Mic
+import com.musicvault.ui.icons.People
+import com.musicvault.ui.icons.Public
+import com.musicvault.ui.icons.QueueMusic
+import com.musicvault.ui.icons.Sell
 import com.musicvault.ui.theme.LocalOnyx
 
 val SMART_ICONS: Map<SmartKey, ImageVector> = mapOf(

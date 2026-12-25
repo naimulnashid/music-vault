@@ -92,6 +92,9 @@ pub fn run() {
             // No transfer runs before setup finishes, so any .part here was cut
             // off by a crash or kill and is unreachable; clear it.
             vault::transfer::remove_stale_partials(&[&paths.audio_cache_dir, &default_downloads_dir, &downloads_dir]);
+            // The upload list doesn't outlive a run, so covers staged for an earlier one
+            // are unreachable.
+            vault::prepare::clear_staging(&paths.artwork_dir.join(commands::vault::STAGING_SUBDIR));
             app.manage(paths);
 
             let engine_started = std::time::Instant::now();
@@ -163,6 +166,7 @@ pub fn run() {
             commands::sync::sync_cursor_set,
             commands::sync::sync_shadow_get,
             commands::sync::sync_shadow_put,
+            commands::sync::sync_shadow_put_many,
             commands::sync::sync_shadow_delete,
             commands::sync::sync_shadow_all,
             commands::sync::sync_clear_all,

@@ -12,8 +12,10 @@ import com.musicvault.data.sync.TrackRow
 import com.musicvault.domain.Stats
 import com.musicvault.domain.StatsEvent
 import com.musicvault.domain.StatsTrackMeta
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import java.time.Instant
@@ -106,7 +108,7 @@ class StatsRepository @Inject constructor(
 
         // Local first: this device's copy of an event wins the dedupe.
         StatsData(Stats.dedupeEvents(localEvents, shadowEvents), metaById, loaded = true)
-    }
+    }.flowOn(Dispatchers.Default) // decodes the whole shadow: not on the UI thread
 
     /**
      * Closes out one listening session: the full event always lands in the

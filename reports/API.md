@@ -90,6 +90,7 @@ runs in TypeScript.
 | `sync_cursor_set` | `name: String, value: String` | `Result<(), String>` |
 | `sync_shadow_get` | `entity: String, id: String` | `Result<Option<String>, String>` |
 | `sync_shadow_put` | `entity, id, payload` | `Result<(), String>` |
+| `sync_shadow_put_many` | `rows: [{ entity, id, payload }]` | `Result<(), String>` |
 | `sync_shadow_delete` | `entity: String, id: String` | `Result<(), String>` |
 | `sync_shadow_all` | `entity: String` | `Result<Vec<SyncShadowRow>, String>` |
 | `sync_clear_all` | — | `Result<(), String>` — sign-out wipe (**does not touch `play_events`**) |
@@ -267,7 +268,7 @@ insert-without-read.
 ```
 outboxAll() · outboxPut(op) · outboxDelete(ids) · outboxBumpAttempts(ids)
 cursorGet(name) · cursorSet(name, value)
-shadowGet(entity, id) · shadowPut(entity, id, payload) · shadowDelete(entity, id) · shadowAll(entity)
+shadowGet(entity, id) · shadowPut(entity, id, payload) · shadowPutMany(rows) · shadowDelete(entity, id) · shadowAll(entity)
 clearAll()   // sign-out / account switch
 ```
 

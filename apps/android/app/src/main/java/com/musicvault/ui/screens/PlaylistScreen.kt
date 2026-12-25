@@ -13,13 +13,11 @@ import com.musicvault.ui.components.CollectionHeader
 import com.musicvault.ui.components.IconCover
 import com.musicvault.domain.Format
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
@@ -45,6 +43,8 @@ import com.musicvault.ui.components.EmptyMessage
 import com.musicvault.ui.components.SmartRulesEditorDialog
 import com.musicvault.ui.components.TrackList
 import com.musicvault.ui.components.ViewHeader
+import com.musicvault.ui.icons.FilterList
+import com.musicvault.ui.icons.QueueMusic
 import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.theme.LocalOnyx
 

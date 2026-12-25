@@ -2,10 +2,13 @@ package com.musicvault.data.sync
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.serialization.KSerializer
 import java.time.Instant
 import java.util.UUID
 
@@ -55,6 +58,8 @@ class SyncEngine(
     private val cycleMutex = Mutex()
     private var realtimeUnsub: (() -> Unit)? = null
     private var realtimeJob: Job? = null
+    /** Rows Realtime reported since the last hint was handled. */
+    private val hints = mutableListOf<RealtimeHint>()
     private var disposed = false
     /** Set while there is no usable session; cycles are skipped so nothing goes out with only the anon key. */
     @Volatile private var paused = false
@@ -87,7 +92,7 @@ class SyncEngine(
     /** Starts the Realtime subscription (pull-sooner hints). */
     fun start() {
         if (realtimeUnsub == null) {
-            realtimeUnsub = transport.subscribe { schedulePull() }
+            realtimeUnsub = transport.subscribe { hint -> schedulePull(hint) }
         }
     }
 
@@ -140,13 +145,43 @@ class SyncEngine(
         options.scope.launch { syncNow() }
     }
 
-    private fun schedulePull() {
+    private fun schedulePull(hint: RealtimeHint) {
         if (disposed) return
+        synchronized(hints) { hints += hint }
         if (realtimeJob?.isActive != true) crumb("realtime.hint")
         realtimeJob?.cancel()
         realtimeJob = options.scope.launch {
             delay(REALTIME_DEBOUNCE_MS)
-            syncNow()
+            pullForHints()
+        }
+    }
+
+    /** Pulls for the reported rows, unless they are all here already: mostly the echo of this device's own push. */
+    private suspend fun pullForHints() {
+        // Behind the running cycle, which may be the one bringing these rows in.
+        val skip = cycleMutex.withLock {
+            val reported = synchronized(hints) { hints.toList() }
+            val here = alreadyPulled(reported)
+            synchronized(hints) { hints.subList(0, reported.size).clear() }
+            if (here) crumb("realtime.skipped", mapOf("rows" to reported.size))
+            here
+        }
+        // Its own job: the next hint cancels this one, and these rows are already ticked off.
+        if (!skip) options.scope.launch { syncNow() }
+    }
+
+    /**
+     * True when a pull could not return any of these rows: pulls ask for rows past
+     * the cursor, and each stamp is at or before it. Anything unclear (a delete, an
+     * unknown timestamp format) pulls, and so does anything left to push or retry.
+     */
+    private suspend fun alreadyPulled(hints: List<RealtimeHint>): Boolean {
+        if (status.phase != SyncPhase.IDLE || status.pendingOps > 0) return false
+        return hints.all { (table, stamp) ->
+            if (stamp == null) return@all false
+            // queue_state is one row without a cursor; its shadow is the last one seen.
+            val seen = if (table == "queue_state") queueShadow()?.updatedAt else storage.cursorGet(table)
+            seen != null && stampCovers(seen, stamp)
         }
     }
 
@@ -301,7 +336,7 @@ class SyncEngine(
                 val remote = transport.getFavorite(trackId)
                 if (remote != null && remote.editedAt > p.editedAt) {
                     crumb("flush.conflictLost", mapOf("kind" to p.kind(), "entity" to trackId))
-                    applyFavoriteRow(remote, changes)
+                    applyFavoriteRows(listOf(remote), changes)
                     return
                 }
                 transport.upsertFavorite(trackId, p.favorite, p.editedAt)
@@ -320,7 +355,7 @@ class SyncEngine(
                 val remote = transport.getRating(trackId)
                 if (remote != null && remote.editedAt > p.editedAt) {
                     crumb("flush.conflictLost", mapOf("kind" to p.kind(), "entity" to trackId))
-                    applyRatingRow(remote, changes)
+                    applyRatingRows(listOf(remote), changes)
                     return
                 }
                 transport.upsertRating(trackId, p.rating, p.editedAt)
@@ -338,7 +373,7 @@ class SyncEngine(
                 val remote = transport.getPlaylist(p.playlist.id)
                 if (remote != null && remote.editedAt > p.editedAt) {
                     crumb("flush.conflictLost", mapOf("kind" to p.kind(), "entity" to p.playlist.id))
-                    applyPlaylistRow(remote, changes)
+                    applyPlaylistRows(listOf(remote), changes)
                     return
                 }
                 transport.upsertPlaylist(
@@ -360,7 +395,7 @@ class SyncEngine(
                 val remote = transport.getPlaylist(p.playlistId) ?: return // never synced
                 if (remote.editedAt > p.editedAt) {
                     crumb("flush.conflictLost", mapOf("kind" to p.kind(), "entity" to p.playlistId))
-                    applyPlaylistRow(remote, changes)
+                    applyPlaylistRows(listOf(remote), changes)
                     return
                 }
                 transport.upsertPlaylist(
@@ -460,7 +495,7 @@ class SyncEngine(
                 val remote = transport.getSetting(p.scope, p.key)
                 if (remote != null && remote.editedAt > p.editedAt) {
                     crumb("flush.conflictLost", mapOf("kind" to p.kind(), "entity" to "${p.scope}/${p.key}"))
-                    applySettingRow(remote, changes)
+                    applySettingRows(listOf(remote), changes)
                     return
                 }
                 transport.upsertSetting(p.scope, p.key, p.value, p.editedAt)
@@ -576,7 +611,11 @@ class SyncEngine(
         editedAt: String,
         deletedAt: String?,
     ) {
-        storage.shadowPut(
+        storage.shadowPutMany(listOf(itemPut(playlistId, trackId, position, editedAt, deletedAt)))
+    }
+
+    private fun itemPut(playlistId: String, trackId: String, position: String, editedAt: String, deletedAt: String?) =
+        ShadowPut(
             "playlist_items/$playlistId",
             trackId,
             SyncJson.encodeToString(
@@ -584,7 +623,6 @@ class SyncEngine(
                 PlaylistItemRow(playlistId, trackId, position, editedAt, deletedAt),
             ),
         )
-    }
 
     // ---- track ref resolution ---------------------------------------------------
 
@@ -699,7 +737,8 @@ class SyncEngine(
         // tracks — first, so every later table can resolve track ids.
         run {
             val rows = transport.pullTracks(cursorOf("tracks"))
-            for (row in rows) cacheTrack(row)
+            storage.shadowPutMany(puts("tracks", rows, TrackRow.serializer()) { it.id })
+            for (row in rows) indexTrack(row)
             if (rows.isNotEmpty()) {
                 changes.tracksChanged = true
                 storage.cursorSet("tracks", rows.last().updatedAt)
@@ -717,87 +756,84 @@ class SyncEngine(
             }
         }
 
-        // playlists
-        run {
-            val rows = transport.pullPlaylists(cursorOf("playlists"))
-            for (row in rows) {
-                if (!pendingWins(listOf("playlist/${row.id}"), row.editedAt)) {
-                    applyPlaylistRow(row, changes)
+        // The other tables are fetched together, which saves a round trip each, but
+        // applied one by one in the documented order. A failed fetch is reported when
+        // its turn comes (supervisorScope), so the tables before it are kept as in a
+        // one-by-one pull.
+        supervisorScope {
+            val playlistRows = async { transport.pullPlaylists(cursorOf("playlists")) }
+            val itemRows = async { transport.pullPlaylistItems(cursorOf("playlist_items")) }
+            val favoriteRows = async { transport.pullFavorites(cursorOf("favorites")) }
+            val ratingRows = async { transport.pullRatings(cursorOf("ratings")) }
+            val settingRows = async { transport.pullSettings(cursorOf("settings")) }
+            val queueRow = async { transport.pullQueueState() }
+            val playEventRows = async { transport.pullPlayEvents(cursorOf("play_events")) }
+
+            // playlists
+            run {
+                val rows = playlistRows.await()
+                applyPlaylistRows(rows.filterNot { pendingWins(listOf("playlist/${it.id}"), it.editedAt) }, changes)
+                if (rows.isNotEmpty()) storage.cursorSet("playlists", rows.last().updatedAt)
+            }
+
+            // playlist_items
+            run {
+                val rows = itemRows.await()
+                val items = mutableListOf<ShadowPut>()
+                val touched = mutableSetOf<String>()
+                for (row in rows) {
+                    val keys = keysFor("playlistItem/${row.playlistId}", row.trackId) +
+                        "playlistReorder/${row.playlistId}"
+                    if (pendingWins(keys, row.editedAt)) continue
+                    items += itemPut(row.playlistId, row.trackId, row.position, row.editedAt, row.deletedAt)
+                    touched.add(row.playlistId)
+                }
+                storage.shadowPutMany(items)
+                for (playlistId in touched) {
+                    changes.playlistItems.add(orderedItems(playlistId))
+                }
+                if (rows.isNotEmpty()) storage.cursorSet("playlist_items", rows.last().updatedAt)
+            }
+
+            // favorites
+            run {
+                val rows = favoriteRows.await()
+                applyFavoriteRows(rows.filterNot { pendingWins(keysFor("favorite", it.trackId), it.editedAt) }, changes)
+                if (rows.isNotEmpty()) storage.cursorSet("favorites", rows.last().updatedAt)
+            }
+
+            // ratings
+            run {
+                val rows = ratingRows.await()
+                applyRatingRows(rows.filterNot { pendingWins(keysFor("rating", it.trackId), it.editedAt) }, changes)
+                if (rows.isNotEmpty()) storage.cursorSet("ratings", rows.last().updatedAt)
+            }
+
+            // settings
+            run {
+                val rows = settingRows.await()
+                applySettingRows(rows.filterNot { pendingWins(listOf("setting/${it.scope}/${it.key}"), it.editedAt) }, changes)
+                if (rows.isNotEmpty()) storage.cursorSet("settings", rows.last().updatedAt)
+            }
+
+            // queue_state — one row; emit only when it changed since last seen.
+            run {
+                val row = queueRow.await()
+                if (row != null) {
+                    val seenEditedAt = queueShadow()?.editedAt
+                    if (seenEditedAt != row.editedAt && !pendingWins(listOf("queue"), row.editedAt)) {
+                        applyQueueRow(row, changes)
+                    }
                 }
             }
-            if (rows.isNotEmpty()) storage.cursorSet("playlists", rows.last().updatedAt)
-        }
 
-        // playlist_items
-        run {
-            val rows = transport.pullPlaylistItems(cursorOf("playlist_items"))
-            val touched = mutableSetOf<String>()
-            for (row in rows) {
-                val keys = keysFor("playlistItem/${row.playlistId}", row.trackId) +
-                    "playlistReorder/${row.playlistId}"
-                if (pendingWins(keys, row.editedAt)) continue
-                shadowPutItem(row.playlistId, row.trackId, row.position, row.editedAt, row.deletedAt)
-                touched.add(row.playlistId)
+            // play_events — append-only stream into the shadow (Phase 7 consumes it).
+            run {
+                val rows = playEventRows.await()
+                storage.shadowPutMany(puts("play_events", rows, PlayEventRow.serializer()) { it.id })
+                changes.playEventsAdded += rows.size
+                if (rows.isNotEmpty()) storage.cursorSet("play_events", rows.last().createdAt)
             }
-            for (playlistId in touched) {
-                changes.playlistItems.add(orderedItems(playlistId))
-            }
-            if (rows.isNotEmpty()) storage.cursorSet("playlist_items", rows.last().updatedAt)
-        }
-
-        // favorites
-        run {
-            val rows = transport.pullFavorites(cursorOf("favorites"))
-            for (row in rows) {
-                if (!pendingWins(keysFor("favorite", row.trackId), row.editedAt)) {
-                    applyFavoriteRow(row, changes)
-                }
-            }
-            if (rows.isNotEmpty()) storage.cursorSet("favorites", rows.last().updatedAt)
-        }
-
-        // ratings
-        run {
-            val rows = transport.pullRatings(cursorOf("ratings"))
-            for (row in rows) {
-                if (!pendingWins(keysFor("rating", row.trackId), row.editedAt)) {
-                    applyRatingRow(row, changes)
-                }
-            }
-            if (rows.isNotEmpty()) storage.cursorSet("ratings", rows.last().updatedAt)
-        }
-
-        // settings
-        run {
-            val rows = transport.pullSettings(cursorOf("settings"))
-            for (row in rows) {
-                if (!pendingWins(listOf("setting/${row.scope}/${row.key}"), row.editedAt)) {
-                    applySettingRow(row, changes)
-                }
-            }
-            if (rows.isNotEmpty()) storage.cursorSet("settings", rows.last().updatedAt)
-        }
-
-        // queue_state — one row; emit only when it changed since last seen.
-        run {
-            val row = transport.pullQueueState()
-            if (row != null) {
-                val seen = storage.shadowGet("queue", "singleton")
-                val seenEditedAt = seen?.let { SyncJson.decodeFromString(QueueStateRow.serializer(), it).editedAt }
-                if (seenEditedAt != row.editedAt && !pendingWins(listOf("queue"), row.editedAt)) {
-                    applyQueueRow(row, changes)
-                }
-            }
-        }
-
-        // play_events — append-only stream into the shadow (Phase 7 consumes it).
-        run {
-            val rows = transport.pullPlayEvents(cursorOf("play_events"))
-            for (row in rows) {
-                storage.shadowPut("play_events", row.id, SyncJson.encodeToString(PlayEventRow.serializer(), row))
-            }
-            changes.playEventsAdded += rows.size
-            if (rows.isNotEmpty()) storage.cursorSet("play_events", rows.last().createdAt)
         }
     }
 
@@ -814,36 +850,41 @@ class SyncEngine(
 
     // ---- row application (shared by pull and lost-conflict paths) ----------------
 
-    private suspend fun applyFavoriteRow(row: FavoriteRow, changes: RemoteChanges) {
-        storage.shadowPut("favorites", row.trackId, SyncJson.encodeToString(FavoriteRow.serializer(), row))
-        changes.favorites.add(FavoriteChange(identity(row.trackId), row.favorite, row.editedAt))
+    private fun <T> puts(entity: String, rows: List<T>, serializer: KSerializer<T>, id: (T) -> String) =
+        rows.map { ShadowPut(entity, id(it), SyncJson.encodeToString(serializer, it)) }
+
+    private suspend fun applyFavoriteRows(rows: List<FavoriteRow>, changes: RemoteChanges) {
+        storage.shadowPutMany(puts("favorites", rows, FavoriteRow.serializer()) { it.trackId })
+        for (row in rows) changes.favorites.add(FavoriteChange(identity(row.trackId), row.favorite, row.editedAt))
     }
 
-    private suspend fun applyRatingRow(row: RatingRow, changes: RemoteChanges) {
-        storage.shadowPut("ratings", row.trackId, SyncJson.encodeToString(RatingRow.serializer(), row))
-        changes.ratings.add(RatingChange(identity(row.trackId), row.rating, row.editedAt))
+    private suspend fun applyRatingRows(rows: List<RatingRow>, changes: RemoteChanges) {
+        storage.shadowPutMany(puts("ratings", rows, RatingRow.serializer()) { it.trackId })
+        for (row in rows) changes.ratings.add(RatingChange(identity(row.trackId), row.rating, row.editedAt))
     }
 
-    private suspend fun applyPlaylistRow(row: PlaylistRow, changes: RemoteChanges) {
-        storage.shadowPut("playlists", row.id, SyncJson.encodeToString(PlaylistRow.serializer(), row))
-        changes.playlists.add(
-            PlaylistChange(
-                id = row.id,
-                parentId = row.parentId,
-                name = row.name,
-                isFolder = row.isFolder,
-                isSmart = row.isSmart,
-                smartRules = row.smartRules,
-                position = row.position,
-                deleted = row.deletedAt != null,
-                editedAt = row.editedAt,
-            ),
-        )
+    private suspend fun applyPlaylistRows(rows: List<PlaylistRow>, changes: RemoteChanges) {
+        storage.shadowPutMany(puts("playlists", rows, PlaylistRow.serializer()) { it.id })
+        for (row in rows) {
+            changes.playlists.add(
+                PlaylistChange(
+                    id = row.id,
+                    parentId = row.parentId,
+                    name = row.name,
+                    isFolder = row.isFolder,
+                    isSmart = row.isSmart,
+                    smartRules = row.smartRules,
+                    position = row.position,
+                    deleted = row.deletedAt != null,
+                    editedAt = row.editedAt,
+                ),
+            )
+        }
     }
 
-    private suspend fun applySettingRow(row: SettingRow, changes: RemoteChanges) {
-        storage.shadowPut("settings", "${row.scope}/${row.key}", SyncJson.encodeToString(SettingRow.serializer(), row))
-        changes.settings.add(SettingChange(row.scope, row.key, row.value, row.editedAt))
+    private suspend fun applySettingRows(rows: List<SettingRow>, changes: RemoteChanges) {
+        storage.shadowPutMany(puts("settings", rows, SettingRow.serializer()) { "${it.scope}/${it.key}" })
+        for (row in rows) changes.settings.add(SettingChange(row.scope, row.key, row.value, row.editedAt))
     }
 
     /**
@@ -851,8 +892,7 @@ class SyncEngine(
      * a queue that changed since the last one seen, so startup reads it here instead.
      */
     suspend fun queueSnapshot(): QueueChange? {
-        val row = storage.shadowGet("queue", "singleton")
-            ?.let { SyncJson.decodeFromString(QueueStateRow.serializer(), it) } ?: return null
+        val row = queueShadow() ?: return null
         return QueueChange(
             tracks = row.trackIds.map { identity(it) },
             currentIndex = row.currentIndex,
@@ -863,6 +903,9 @@ class SyncEngine(
             editedAt = row.editedAt,
         )
     }
+
+    private suspend fun queueShadow(): QueueStateRow? =
+        storage.shadowGet("queue", "singleton")?.let { SyncJson.decodeFromString(QueueStateRow.serializer(), it) }
 
     private suspend fun applyQueueRow(row: QueueStateRow, changes: RemoteChanges) {
         storage.shadowPut("queue", "singleton", SyncJson.encodeToString(QueueStateRow.serializer(), row))

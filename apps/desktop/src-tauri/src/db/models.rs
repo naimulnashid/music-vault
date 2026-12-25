@@ -59,6 +59,14 @@ pub struct SyncShadowRow {
     pub payload: String,
 }
 
+/// One shadow row to write, from the sync engine.
+#[derive(serde::Deserialize, Clone, Debug)]
+pub struct SyncShadowPut {
+    pub entity: String,
+    pub id: String,
+    pub payload: String,
+}
+
 /// One locally recorded play event (Phase 7 statistics source).
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
