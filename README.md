@@ -15,6 +15,12 @@ music you own, from any of the three apps, and play it anywhere, online or off.
 
 > **Status:** in active development, built for my own setup. There are no ready-made installers: you need your own Supabase project and Cloudflare R2 bucket, and you build the apps yourself (see [Run your own](#run-your-own)). Updates can add database migrations, so apply them before installing a new build.
 
+## Tour and screenshots
+
+[![Watch the tour: the full player on Windows, a sunset album cover beside its lyrics, under a play button](docs/tour.webp)](https://music-vault-site.vercel.app/#tour)
+
+**[Watch the tour](https://music-vault-site.vercel.app/#tour)** (1:59, narrated, with captions).
+
 The library, with the player bar along the bottom. Windows and the web share these screens.
 
 <picture>
@@ -85,7 +91,7 @@ On Android: an album and Settings.
 
 </details>
 
-> **Every song, cover and number in these images is invented.** The Windows and web screens
+> **Every song, cover and number in the tour and these images is invented.** For the images, the Windows and web screens
 > come from `npm run demo:shots -w music-vault-web`, which builds the web app with a made-up
 > library ([apps/web/src/lib/demo.ts](apps/web/src/lib/demo.ts)) and no account. The Android
 > screens come from `npm run android:demo-shots`, which builds a separate demo app with the

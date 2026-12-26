@@ -5,6 +5,7 @@ import ThemeToggle from './ThemeToggle.astro';
 import { LINKS } from '../lib/site';
 
 const nav = [
+  { href: '#tour', label: 'Tour' },
   { href: '#features', label: 'Features' },
   { href: '#statistics', label: 'Statistics' },
   { href: '#screens', label: 'Screens' },
@@ -103,6 +104,7 @@ const nav = [
     font-weight: 650;
     letter-spacing: -0.02em;
     text-decoration: none;
+    white-space: nowrap;
   }
 
   ul {
@@ -119,7 +121,8 @@ const nav = [
 
   .nav-wide ul {
     display: flex;
-    gap: 26px;
+    gap: 15px;
+    white-space: nowrap;
   }
 
   .nav-wide ul a {
@@ -201,7 +204,8 @@ const nav = [
     height: 18px;
   }
 
-  @media (min-width: 960px) {
+  /* Phones get a 1024px page, which has to hold every link on one line. */
+  @media (min-width: 1000px) {
     .nav-wide {
       display: flex;
     }
@@ -212,6 +216,12 @@ const nav = [
 
     .nav-narrow {
       display: none;
+    }
+  }
+
+  @media (min-width: 1120px) {
+    .nav-wide ul {
+      gap: 26px;
     }
   }
 </style>

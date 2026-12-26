@@ -8,7 +8,7 @@ private player, so its home page cannot be a public page.
 It makes no third-party requests: the font is self-hosted, the
 screenshots are the README's own (`docs/screenshots/`, imported at build time), and there is no
 analytics. The page itself needs almost no JavaScript: closing the phone menu after a link is
-chosen, and the light/dark toggle in the header; without it, the menu still works, and the page follows the system theme with the toggle hidden.
+chosen, the light/dark toggle in the header, and the big play button over the tour film; without it, the menu still works, the page follows the system theme with the toggle hidden, and the film shows the browser's own controls.
 
 The Statistics section is the exception. It runs the app's own chart components
 (`packages/ui/src/shared/components/StatsCharts.tsx`) on the demo library
@@ -84,6 +84,7 @@ Avoid `style="…"` attributes in the markup: the hashed policy blocks them. Use
 | Section text | `apps/site/src/components/*.astro`, one file per section |
 | Links to the repository and its docs | `apps/site/src/lib/site.ts` |
 | Colours, type, spacing | Onyx's tokens, from the apps' own copy in `packages/ui/src/onyx/onyx.css`; `apps/site/src/styles/global.css` holds the page's layout and uses only those tokens |
+| Tour film | `Tour.astro` plays `apps/site/src/assets/tour/` (1080p, captions, poster). Self-hosted, so the page still makes no third-party requests; only the poster loads until it is played. If its length changes, change it in `Tour.astro` and the README |
 | Live charts | `apps/site/src/charts/LiveCharts.tsx`, which ranges and rankings show; `charts.css` lists the components Tailwind scans |
 | Name and icons of the installed page | `apps/site/src/pages/manifest.webmanifest.ts` (icons from `apps/web/public/icons`) |
 | Title, description, social card | `apps/site/src/layouts/Base.astro` and `SITE` in `site.ts` |

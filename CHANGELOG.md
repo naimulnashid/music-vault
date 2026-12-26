@@ -21,6 +21,10 @@
 
 ## [Unreleased]
 
+### Added
+- Landing page and README: a narrated tour of the app, 1:59 with captions. The page loads only its poster until
+  it is played.
+
 ### Fixed
 - README and landing page: the dark library picture shows the demo songs again instead of an empty library.
   `npm run demo:shots` now fails, and leaves the pictures as they were, when a page doesn't show the demo's
