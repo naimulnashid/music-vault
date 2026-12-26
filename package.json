@@ -11,7 +11,6 @@
     "apps/site"
   ],
   "scripts": {
-    "health": "node scripts/health-check.mjs",
     "core:test": "npm run test -w @musicvault/core",
     "core:typecheck": "npm run typecheck -w @musicvault/core",
     "desktop:dev": "npm run tauri dev -w music-vault-desktop",
