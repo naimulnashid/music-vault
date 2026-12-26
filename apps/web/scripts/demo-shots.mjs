@@ -5,13 +5,17 @@
  *    instead of an account (demo-server.mjs).
  * 2. Starts that build on port 3300, captures each page in the dark and the
  *    light theme with Playwright, and stops the server it started.
- * 3. Writes WebP files to docs/screenshots/ at the repo root.
+ * 3. Writes WebP files to docs/screenshots/ at the repo root, once every shot
+ *    has shown the demo's own content. If one doesn't, the script fails and
+ *    the pictures already there stay.
+ *
+ * `-- --no-build` reuses the last demo build (.next-demo).
  *
  * Nothing here can show a real library: the demo build has no account to
  * reach. Chromium comes from Playwright's own download (`npx playwright
  * install chromium`); set MV_SHOTS_BROWSER to use another Chromium build.
  */
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 import sharp from "sharp";
@@ -19,14 +23,16 @@ import { BASE, buildDemo, startDemo, WEB } from "./demo-server.mjs";
 
 const OUT = resolve(WEB, "..", "..", "docs", "screenshots");
 
+// `shows`: text only the loaded demo puts on that page. A heading is not enough:
+// an empty library has the same one.
 const SHOTS = [
-  { name: "library", path: "/", wait: "main h1" },
-  { name: "album", path: "/albums", click: "main >> text=Saltwater Hours", wait: "main h1" },
+  { name: "library", path: "/", shows: (page) => page.locator("main").getByText(/^41 songs/) },
+  { name: "album", path: "/albums", click: "main >> text=Saltwater Hours", shows: (page) => page.locator("main").getByText("Static Bloom", { exact: true }) },
   // A smaller window, so the dialog is large enough to read where the image is scaled down.
-  { name: "smart-playlist", path: "/", wait: "main h1", open: openSmartPlaylist, close: closeDialog, width: 1120, height: 700 },
-  { name: "now-playing", path: "/", openPlayer: true },
-  { name: "statistics", path: "/stats", wait: "text=Last 6 months", height: 1240 },
-  { name: "downloads", path: "/downloads", wait: "main h1" },
+  { name: "smart-playlist", path: "/", open: openSmartPlaylist, width: 1120, height: 700, shows: (page) => page.getByRole("dialog").getByText(/^[1-9]\d* songs match/) },
+  { name: "now-playing", path: "/", openPlayer: true, shows: (page) => page.getByText(/^[1-9]\d* up next/) },
+  { name: "statistics", path: "/stats", height: 1240, shows: (page) => page.locator("main").getByText(/^Busiest day [1-9]/) },
+  { name: "downloads", path: "/downloads", shows: (page) => page.locator("main").getByText(/^7 songs in this browser/) },
 ];
 
 /** The New smart playlist dialog with a few rules filled in. Nothing is saved. */
@@ -60,26 +66,17 @@ async function openSmartPlaylist(page) {
   await dialog.locator("h2").click(); // no focus ring in the picture
 }
 
-async function closeDialog(page) {
-  await page.getByRole("dialog").getByRole("button", { name: "Cancel" }).click();
-}
-
+/** Every shot as [file name, WebP bytes]; throws if one doesn't show the demo. */
 async function capture(browser) {
-  mkdirSync(OUT, { recursive: true });
-  // The Android shots (android-*.webp) come from apps/android/scripts/demo-shots.mjs.
-  for (const f of readdirSync(OUT)) if (f.endsWith(".webp") && !f.startsWith("android-")) rmSync(join(OUT, f));
-  // One page for every shot: the demo loads once (the first visit may also run
-  // the one-time fresh start and reload), then views change in the app.
+  const files = [];
+  // One browser profile for every shot, so the theme stays set. Each shot opens
+  // its own address, as a visitor would; the demo loads again each time, and
+  // until it has, the page shows an empty library with the usual heading.
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
   const page = await context.newPage();
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   const bar = page.locator("div.backdrop-blur-2xl.border-t").first();
   await bar.locator("text=Saltwater Hours").first().waitFor({ timeout: 120_000 });
-  const go = (path) =>
-    page.evaluate((p) => {
-      window.history.pushState(null, "", p);
-      window.dispatchEvent(new PopStateEvent("popstate", { state: { mvIndex: 1 } }));
-    }, path);
 
   // The theme is a setting the app re-applies, so switch it the way a user does:
   // the top bar button flips dark and light, so click it until the page shows the one wanted.
@@ -93,38 +90,62 @@ async function capture(browser) {
   };
   const title = bar.locator("text=Saltwater Hours").first();
 
+  /** Waits for the demo on this page: its own content, the loaded song, every cover and the theme in place. */
+  const demoShown = async (shot, theme) => {
+    await shot.shows(page).first().waitFor({ timeout: 15_000 });
+    await title.waitFor({ timeout: 15_000 });
+    await page.waitForFunction(
+      (t) =>
+        document.documentElement.getAttribute("data-theme") === t &&
+        [...document.images].every((i) => i.loading === "lazy" || (i.complete && i.naturalWidth > 0)),
+      theme,
+      { timeout: 15_000 },
+    );
+  };
+
   for (const theme of ["dark", "light"]) {
     await setTheme(theme);
     for (const shot of SHOTS) {
       await page.setViewportSize({ width: shot.width ?? 1440, height: shot.height ?? 900 });
-      await go(shot.path);
-      if (shot.click) await page.click(shot.click);
-      if (shot.wait) await page.waitForSelector(shot.wait);
-      if (shot.open) await shot.open(page);
-      // A click on the bar outside its controls opens the full player.
-      if (shot.openPlayer) await title.click();
-      await page.mouse.move(1, 1);
-      await page.waitForTimeout(1500);
-      const png = await page.screenshot();
-      const file = join(OUT, theme === "dark" ? `${shot.name}.webp` : `${shot.name}-light.webp`);
-      await sharp(png).webp({ quality: 82 }).toFile(file);
-      console.log("wrote", file);
-      if (shot.close) await shot.close(page);
-      if (shot.openPlayer) {
-        await title.click();
-        await page.waitForTimeout(600);
+      const name = theme === "dark" ? `${shot.name}.webp` : `${shot.name}-light.webp`;
+      let png;
+      try {
+        await page.goto(BASE + shot.path);
+        await title.waitFor({ timeout: 15_000 });
+        if (shot.click) await page.click(shot.click);
+        if (shot.open) await shot.open(page);
+        // A click on the bar outside its controls opens the full player.
+        if (shot.openPlayer) await title.click();
+        await page.mouse.move(1, 1);
+        await demoShown(shot, theme);
+        await page.waitForTimeout(1500); // animations
+        png = await page.screenshot();
+        await demoShown(shot, theme); // still there, so it is what the picture shows
+      } catch (e) {
+        throw new Error(`${name}: the demo is not on the page, nothing was saved`, { cause: e });
       }
+      files.push([name, await sharp(png).webp({ quality: 82 }).toBuffer()]);
+      console.log("captured", name);
     }
   }
   await context.close();
+  return files;
 }
 
-buildDemo();
+/** Replaces the web pictures. The Android ones (android-*.webp) come from apps/android/scripts/demo-shots.mjs. */
+function save(files) {
+  mkdirSync(OUT, { recursive: true });
+  for (const f of readdirSync(OUT)) if (f.endsWith(".webp") && !f.startsWith("android-")) rmSync(join(OUT, f));
+  for (const [name, bytes] of files) writeFileSync(join(OUT, name), bytes);
+  console.log(`wrote ${files.length} pictures to ${OUT}`);
+}
+
+if (!process.argv.includes("--no-build")) buildDemo();
 const stop = await startDemo();
 try {
   const browser = await chromium.launch({ executablePath: process.env.MV_SHOTS_BROWSER || undefined });
   try {
-    await capture(browser);
+    save(await capture(browser));
   } finally {
     await browser.close();
   }
