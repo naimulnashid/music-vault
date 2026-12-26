@@ -1,12 +1,6 @@
 package com.musicvault.demo
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.LinearGradient
-import android.graphics.Paint
-import android.graphics.Shader
 import com.musicvault.data.db.DownloadDao
 import com.musicvault.data.db.DownloadEntity
 import com.musicvault.data.db.PlayEventDao
@@ -58,19 +52,18 @@ class DemoLibrary @Inject constructor(
         val language: String,
         val country: String,
         val releaseDate: String,
-        val colors: Pair<String, String>,
         val titles: List<String>,
     )
 
     private val albums = listOf(
-        DemoAlbum("Northbound Lights", "Paper Lanterns", "Indie Pop", "English", "Canada", "2021-04-16", "#f59e0b" to "#db2777", listOf("Paper Lanterns", "Summer in Reverse", "Glass Harbour", "Kite Season", "Small Hours")),
-        DemoAlbum("Mira Sol", "Saltwater Hours", "Electronic", "English", "Portugal", "2023-02-03", "#22d3ee" to "#4f46e5", listOf("Saltwater Hours", "Tidal", "Blue Room", "Afterglow Drive", "Coastline", "Static Bloom")),
-        DemoAlbum("The Quiet Harbour", "Low Tide Letters", "Folk", "English", "Ireland", "2019-09-27", "#a3e635" to "#0f766e", listOf("Low Tide Letters", "Rowan Street", "Lamplight", "The Long Way Home", "Weathervane")),
-        DemoAlbum("Arjo Rahman", "Megher Chithi", "Rock", "Bangla", "Bangladesh", "2020-06-12", "#fb7185" to "#7c2d12", listOf("Megher Chithi", "Nodir Opare", "Shohor", "Brishti Rater Gaan", "Alo")),
-        DemoAlbum("Kavya Rao", "Saawan Notes", "Pop", "Hindi", "India", "2022-07-22", "#c084fc" to "#be185d", listOf("Saawan", "Raat Ki Baat", "Khidki", "Chai Aur Baarish", "Safar")),
-        DemoAlbum("Lumen Drift", "Glass Orbit", "Ambient", "Instrumental", "Norway", "2024-01-19", "#93c5fd" to "#1e1b4b", listOf("Glass Orbit", "Aurora Field", "Slow Satellite", "Polar Night", "Driftwood")),
-        DemoAlbum("Velvet Static", "Night Bus Radio", "Synthwave", "English", "United Kingdom", "2022-11-04", "#f472b6" to "#312e81", listOf("Night Bus Radio", "Neon Rain", "Last Train Out", "Overpass", "Midnight Mile")),
-        DemoAlbum("Ana Ferreira", "Casa Azul", "Bossa Nova", "Portuguese", "Brazil", "2018-03-09", "#2dd4bf" to "#1d4ed8", listOf("Casa Azul", "Manhã de Sal", "Varanda", "Samba Lento", "Céu de Abril")),
+        DemoAlbum("Northbound Lights", "Paper Lanterns", "Indie Pop", "English", "Canada", "2021-04-16", listOf("Paper Lanterns", "Summer in Reverse", "Glass Harbour", "Kite Season", "Small Hours")),
+        DemoAlbum("Mira Sol", "Saltwater Hours", "Electronic", "English", "Portugal", "2023-02-03", listOf("Saltwater Hours", "Tidal", "Blue Room", "Afterglow Drive", "Coastline", "Static Bloom")),
+        DemoAlbum("The Quiet Harbour", "Low Tide Letters", "Folk", "English", "Ireland", "2019-09-27", listOf("Low Tide Letters", "Rowan Street", "Lamplight", "The Long Way Home", "Weathervane")),
+        DemoAlbum("Arjo Rahman", "Megher Chithi", "Rock", "Bangla", "Bangladesh", "2020-06-12", listOf("Megher Chithi", "Nodir Opare", "Shohor", "Brishti Rater Gaan", "Alo")),
+        DemoAlbum("Kavya Rao", "Saawan Notes", "Pop", "Hindi", "India", "2022-07-22", listOf("Saawan", "Raat Ki Baat", "Khidki", "Chai Aur Baarish", "Safar")),
+        DemoAlbum("Lumen Drift", "Glass Orbit", "Ambient", "Instrumental", "Norway", "2024-01-19", listOf("Glass Orbit", "Aurora Field", "Slow Satellite", "Polar Night", "Driftwood")),
+        DemoAlbum("Velvet Static", "Night Bus Radio", "Synthwave", "English", "United Kingdom", "2022-11-04", listOf("Night Bus Radio", "Neon Rain", "Last Train Out", "Overpass", "Midnight Mile")),
+        DemoAlbum("Ana Ferreira", "Casa Azul", "Bossa Nova", "Portuguese", "Brazil", "2018-03-09", listOf("Casa Azul", "Manhã de Sal", "Varanda", "Samba Lento", "Céu de Abril")),
     )
 
     /** Park–Miller: the same sequence on every run (and the same as the web demo's). */
@@ -85,37 +78,10 @@ class DemoLibrary @Inject constructor(
     private fun sha256(text: String): String =
         MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
 
-    /** An abstract square cover: a gradient with soft shapes and rings. */
-    private fun drawCover(colors: Pair<String, String>, seed: Long, file: File) {
-        val rand = seeded(seed)
-        val size = 512f
-        val bitmap = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        paint.shader = LinearGradient(0f, 0f, size, size, Color.parseColor(colors.first), Color.parseColor(colors.second), Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, 0f, size, size, paint)
-        paint.shader = null
-        repeat(6) {
-            val alpha = 0.08 + rand() * 0.18
-            paint.color = if (rand() > 0.5) Color.WHITE else Color.BLACK
-            paint.alpha = (alpha * 255).toInt()
-            val x = rand() * size
-            val y = rand() * size
-            canvas.drawCircle(x.toFloat(), y.toFloat(), (40 + rand() * 180).toFloat(), paint)
-        }
-        paint.style = Paint.Style.STROKE
-        paint.color = Color.WHITE
-        paint.alpha = (0.35 * 255).toInt()
-        paint.strokeWidth = 3f
-        val cx = size * (0.3 + rand() * 0.4)
-        val cy = size * (0.3 + rand() * 0.4)
-        var r = 30.0
-        while (r < 260) {
-            canvas.drawCircle(cx.toFloat(), cy.toFloat(), r.toFloat(), paint)
-            r += 28 + rand() * 20
-        }
-        file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-        bitmap.recycle()
+    /** An album's cover, from the files the web demo shows; only the `demo` build type packs them. */
+    private fun copyCover(album: String, file: File) {
+        val name = album.lowercase().replace(' ', '-') + ".jpg"
+        context.assets.open(name).use { cover -> file.outputStream().use { cover.copyTo(it) } }
     }
 
     /** Silent 8 kHz mono WAV, so a loaded song resolves locally instead of erroring. */
@@ -147,7 +113,7 @@ class DemoLibrary @Inject constructor(
             val artHash = sha256("demo-art-$ai")
             val artworkKey = "demo/art/$artHash.jpg"
             val cover = File(artDir, "vault-$artHash.jpg")
-            drawCover(a.colors, 1000L + ai * 37, cover)
+            copyCover(a.album, cover)
             art[artworkKey] = cover.absolutePath
             a.titles.forEachIndexed { ti, title ->
                 val duration = Math.round(150 + rand() * 180)

@@ -15,21 +15,33 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5`, 2026-12-26, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.6] - 2026-12-26
+
+The Yearly recap shows its month bars. Versions: 1.14.6 everywhere; Android
+`versionCode 23`. The Android app is unchanged. No migration.
 
 ### Added
 - Landing page and README: a narrated tour of the app, 1:59 with captions. The page loads only its poster until
   it is played.
 
 ### Fixed
+- Windows and web: the Yearly recap's "Your year, month by month" card draws its bars. They had no height, so
+  only the month names showed.
 - README and landing page: the dark library picture shows the demo songs again instead of an empty library.
   `npm run demo:shots` now fails, and leaves the pictures as they were, when a page doesn't show the demo's
   own content; `-- --no-build` reuses the last demo build.
   `npm run android:demo-shots` checks its screens the same way, and starts the `Pixel_9` emulator by default.
+
+### Changed
+- The demo library has real-looking album covers, drawn in code (`packages/ui/src/shared/lib/demo-covers/`), in
+  place of plain patterns, and every README and landing page picture is retaken with them. The web and Android
+  demos share the files; no other build carries them.
 
 ## [1.14.5] - 2026-12-26
 

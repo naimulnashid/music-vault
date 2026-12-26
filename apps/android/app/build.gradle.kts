@@ -51,8 +51,8 @@ android {
         applicationId = "com.musicvault"
         minSdk = 28
         targetSdk = 35
-        versionCode = 22
-        versionName = "1.14.5"
+        versionCode = 23
+        versionName = "1.14.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -99,6 +99,8 @@ android {
             buildConfigField("String", "SUPABASE_ANON_KEY", "\"\"")
         }
     }
+    // The demo's album covers, the same files the web demo shows. No other build packs them.
+    sourceSets.getByName("demo").assets.srcDir("../../../packages/ui/src/shared/lib/demo-covers")
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

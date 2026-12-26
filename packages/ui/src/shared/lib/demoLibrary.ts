@@ -5,6 +5,7 @@ import type { StatsEvent, Track } from "@musicvault/core";
  * history generated from fixed seeds, so it is the same on every run and
  * nobody's. The web app's demo build shows it (apps/web/src/lib/demo.ts) and
  * the landing page draws its live charts from it (apps/site).
+ * The covers are in demo-covers/, drawn in code; only demo builds carry them.
  */
 interface DemoAlbum {
   artist: string;
@@ -13,20 +14,22 @@ interface DemoAlbum {
   language: string;
   country: string;
   releaseDate: string;
-  colors: [string, string];
   titles: string[];
 }
 
 export const DEMO_ALBUMS: DemoAlbum[] = [
-  { artist: "Northbound Lights", album: "Paper Lanterns", genre: "Indie Pop", language: "English", country: "Canada", releaseDate: "2021-04-16", colors: ["#f59e0b", "#db2777"], titles: ["Paper Lanterns", "Summer in Reverse", "Glass Harbour", "Kite Season", "Small Hours"] },
-  { artist: "Mira Sol", album: "Saltwater Hours", genre: "Electronic", language: "English", country: "Portugal", releaseDate: "2023-02-03", colors: ["#22d3ee", "#4f46e5"], titles: ["Saltwater Hours", "Tidal", "Blue Room", "Afterglow Drive", "Coastline", "Static Bloom"] },
-  { artist: "The Quiet Harbour", album: "Low Tide Letters", genre: "Folk", language: "English", country: "Ireland", releaseDate: "2019-09-27", colors: ["#a3e635", "#0f766e"], titles: ["Low Tide Letters", "Rowan Street", "Lamplight", "The Long Way Home", "Weathervane"] },
-  { artist: "Arjo Rahman", album: "Megher Chithi", genre: "Rock", language: "Bangla", country: "Bangladesh", releaseDate: "2020-06-12", colors: ["#fb7185", "#7c2d12"], titles: ["Megher Chithi", "Nodir Opare", "Shohor", "Brishti Rater Gaan", "Alo"] },
-  { artist: "Kavya Rao", album: "Saawan Notes", genre: "Pop", language: "Hindi", country: "India", releaseDate: "2022-07-22", colors: ["#c084fc", "#be185d"], titles: ["Saawan", "Raat Ki Baat", "Khidki", "Chai Aur Baarish", "Safar"] },
-  { artist: "Lumen Drift", album: "Glass Orbit", genre: "Ambient", language: "Instrumental", country: "Norway", releaseDate: "2024-01-19", colors: ["#93c5fd", "#1e1b4b"], titles: ["Glass Orbit", "Aurora Field", "Slow Satellite", "Polar Night", "Driftwood"] },
-  { artist: "Velvet Static", album: "Night Bus Radio", genre: "Synthwave", language: "English", country: "United Kingdom", releaseDate: "2022-11-04", colors: ["#f472b6", "#312e81"], titles: ["Night Bus Radio", "Neon Rain", "Last Train Out", "Overpass", "Midnight Mile"] },
-  { artist: "Ana Ferreira", album: "Casa Azul", genre: "Bossa Nova", language: "Portuguese", country: "Brazil", releaseDate: "2018-03-09", colors: ["#2dd4bf", "#1d4ed8"], titles: ["Casa Azul", "Manhã de Sal", "Varanda", "Samba Lento", "Céu de Abril"] },
+  { artist: "Northbound Lights", album: "Paper Lanterns", genre: "Indie Pop", language: "English", country: "Canada", releaseDate: "2021-04-16", titles: ["Paper Lanterns", "Summer in Reverse", "Glass Harbour", "Kite Season", "Small Hours"] },
+  { artist: "Mira Sol", album: "Saltwater Hours", genre: "Electronic", language: "English", country: "Portugal", releaseDate: "2023-02-03", titles: ["Saltwater Hours", "Tidal", "Blue Room", "Afterglow Drive", "Coastline", "Static Bloom"] },
+  { artist: "The Quiet Harbour", album: "Low Tide Letters", genre: "Folk", language: "English", country: "Ireland", releaseDate: "2019-09-27", titles: ["Low Tide Letters", "Rowan Street", "Lamplight", "The Long Way Home", "Weathervane"] },
+  { artist: "Arjo Rahman", album: "Megher Chithi", genre: "Rock", language: "Bangla", country: "Bangladesh", releaseDate: "2020-06-12", titles: ["Megher Chithi", "Nodir Opare", "Shohor", "Brishti Rater Gaan", "Alo"] },
+  { artist: "Kavya Rao", album: "Saawan Notes", genre: "Pop", language: "Hindi", country: "India", releaseDate: "2022-07-22", titles: ["Saawan", "Raat Ki Baat", "Khidki", "Chai Aur Baarish", "Safar"] },
+  { artist: "Lumen Drift", album: "Glass Orbit", genre: "Ambient", language: "Instrumental", country: "Norway", releaseDate: "2024-01-19", titles: ["Glass Orbit", "Aurora Field", "Slow Satellite", "Polar Night", "Driftwood"] },
+  { artist: "Velvet Static", album: "Night Bus Radio", genre: "Synthwave", language: "English", country: "United Kingdom", releaseDate: "2022-11-04", titles: ["Night Bus Radio", "Neon Rain", "Last Train Out", "Overpass", "Midnight Mile"] },
+  { artist: "Ana Ferreira", album: "Casa Azul", genre: "Bossa Nova", language: "Portuguese", country: "Brazil", releaseDate: "2018-03-09", titles: ["Casa Azul", "Manhã de Sal", "Varanda", "Samba Lento", "Céu de Abril"] },
 ];
+
+/** An album's file in demo-covers/ (DemoLibrary.kt names them the same way). */
+export const coverFile = (album: string) => `${album.toLowerCase().replaceAll(" ", "-")}.jpg`;
 
 /** Park–Miller: the same sequence on every run. */
 export function seeded(seed: number) {

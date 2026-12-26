@@ -8,7 +8,7 @@ import { useAuthStore } from "../store/authStore";
 import { useDownloadStore } from "../store/downloadStore";
 import { useStatsStore } from "../store/statsStore";
 import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
-import { DEMO_ALBUMS, DEMO_DEVICES, DEMO_PC, demoEvents, demoTracks, seeded } from "@shared/lib/demoLibrary";
+import { DEMO_ALBUMS, DEMO_DEVICES, DEMO_PC, coverFile, demoEvents, demoTracks } from "@shared/lib/demoLibrary";
 
 /**
  * Screenshot demo: an invented library for the README's screenshots, so no
@@ -17,7 +17,7 @@ import { DEMO_ALBUMS, DEMO_DEVICES, DEMO_PC, demoEvents, demoTracks, seeded } fr
  * Only a build made with NEXT_PUBLIC_MV_DEMO=1 and no Supabase settings runs
  * it (`npm run demo:shots -w music-vault-web`); in every other build `DEMO` is
  * false and this module is dead code. Artists, albums and titles are made up,
- * covers are drawn from a fixed seed, and the play history is generated, so
+ * covers are drawn in code, and the play history is generated, so
  * every capture shows the same thing.
  */
 export const DEMO = process.env.NEXT_PUBLIC_MV_DEMO === "1";
@@ -40,36 +40,11 @@ const DEMO_LYRICS: Record<string, string> = {
   ].join("\n"),
 };
 
-/** An abstract square cover: a gradient with soft shapes and rings. */
-async function drawCover(colors: [string, string], seed: number): Promise<Blob> {
-  const rand = seeded(seed);
-  const size = 512;
-  const canvas = new OffscreenCanvas(size, size);
-  const ctx = canvas.getContext("2d")!;
-  const grad = ctx.createLinearGradient(0, 0, size, size);
-  grad.addColorStop(0, colors[0]);
-  grad.addColorStop(1, colors[1]);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, size, size);
-  for (let i = 0; i < 6; i++) {
-    ctx.beginPath();
-    ctx.globalAlpha = 0.08 + rand() * 0.18;
-    ctx.fillStyle = rand() > 0.5 ? "#ffffff" : "#000000";
-    ctx.arc(rand() * size, rand() * size, 40 + rand() * 180, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 0.35;
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 3;
-  const cx = size * (0.3 + rand() * 0.4);
-  const cy = size * (0.3 + rand() * 0.4);
-  for (let r = 30; r < 260; r += 28 + rand() * 20) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  return canvas.convertToBlob({ type: "image/jpeg", quality: 0.9 });
+/** A picture from demo-covers/, which the demo server puts beside the build's own files (demo-server.mjs). */
+async function demoPicture(file: string): Promise<Blob> {
+  const res = await fetch(`/_next/static/demo-covers/${file}`);
+  if (!res.ok) throw new Error(`demo cover ${file}: ${res.status}`);
+  return res.blob();
 }
 
 /** Silent 8 kHz mono WAV, so a loaded song resolves locally instead of erroring. */
@@ -137,7 +112,7 @@ export async function loadDemo(): Promise<void> {
 
   // Covers: one per album, cached the way fetched vault covers are.
   for (const [ai, a] of DEMO_ALBUMS.entries()) {
-    const blob = await drawCover(a.colors, 1000 + ai * 37);
+    const blob = await demoPicture(coverFile(a.album));
     for (const t of tracks.filter((x) => x.album === a.album)) await putArtwork(t.id, blob);
     await putArtwork(`vault:${coverKey(ai + 1)}`, blob);
     await putArtwork(`vault:${thumbKeyOf(coverKey(ai + 1))}`, blob);
@@ -145,7 +120,7 @@ export async function loadDemo(): Promise<void> {
 
   // One artist with a photo of their own, cached the way a fetched vault cover is.
   const photoKey = `users/00000000-0000-0000-0000-000000000000/art/${"d".repeat(64)}.jpg`;
-  const photo = await drawCover(["#fde68a", "#0e7490"], 4242);
+  const photo = await demoPicture("mira-sol.jpg");
   await putArtwork(`vault:${photoKey}`, photo);
   await putArtwork(`vault:${thumbKeyOf(photoKey)}`, photo);
   useArtistPhotoStore.setState({ photos: { "Mira Sol": photoKey } });

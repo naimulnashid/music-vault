@@ -127,14 +127,17 @@ export function RecapView() {
                 {recap.monthlySeconds.map((seconds, i) => (
                   <div
                     key={i}
-                    className="group flex-1 flex flex-col items-center gap-1"
+                    className="group h-full flex-1 flex flex-col items-center gap-1"
                     {...tip.bind(`${MONTHS[i]} · ${seconds > 0 ? formatHours(seconds) : "no listening"}`)}
                   >
-                    <div
-                      data-tip-anchor
-                      className="w-full rounded-t bg-accent-fill/70 group-hover:bg-accent-fill transition-colors"
-                      style={{ height: `${Math.max(seconds > 0 ? 4 : 0, (seconds / maxMonth) * 100)}%` }}
-                    />
+                    {/* The bar's percentage is of this box: the column less its label. */}
+                    <div className="flex w-full min-h-0 flex-1 items-end">
+                      <div
+                        data-tip-anchor
+                        className="w-full rounded-t bg-accent-fill/70 group-hover:bg-accent-fill transition-colors"
+                        style={{ height: `${Math.max(seconds > 0 ? 4 : 0, (seconds / maxMonth) * 100)}%` }}
+                      />
+                    </div>
                     <span className="text-caption text-text-dim">{MONTHS[i]}</span>
                   </div>
                 ))}
