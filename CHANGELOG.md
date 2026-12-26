@@ -21,6 +21,10 @@
 
 ## [Unreleased]
 
+### Changed
+- Link preview (`docs/social-preview.png`): it shows the demo library's covers in place of plain gradients.
+- Landing page: the tour film has a border that shows against the page, in both themes.
+
 ## [1.14.6] - 2026-12-26
 
 The Yearly recap shows its month bars. Versions: 1.14.6 everywhere; Android
