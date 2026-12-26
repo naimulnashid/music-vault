@@ -25,7 +25,7 @@
 - README and landing page: the dark library picture shows the demo songs again instead of an empty library.
   `npm run demo:shots` now fails, and leaves the pictures as they were, when a page doesn't show the demo's
   own content; `-- --no-build` reuses the last demo build.
-  `npm run android:demo-shots` checks its screens the same way.
+  `npm run android:demo-shots` checks its screens the same way, and starts the `Pixel_9` emulator by default.
 
 ## [1.14.5] - 2026-12-26
 

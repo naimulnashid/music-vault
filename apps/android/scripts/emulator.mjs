@@ -71,9 +71,12 @@ export function runningEmulators() {
     .map(([serial]) => serial);
 }
 
+// The published pictures come from this one; another phone changes their size.
+const DEFAULT_AVD = "Pixel_9";
+
 export async function startEmulator() {
   const avds = spawnSync(EMULATOR, ["-list-avds"], { encoding: "utf8" }).stdout.split(/\r?\n/).filter(Boolean);
-  const avd = process.env.MV_SHOTS_AVD || avds[0];
+  const avd = process.env.MV_SHOTS_AVD || (avds.includes(DEFAULT_AVD) ? DEFAULT_AVD : avds[0]);
   if (!avd) throw new Error("No emulator is running and no AVD exists to start");
   const before = new Set(runningEmulators());
   const proc = spawn(EMULATOR, ["-avd", avd, "-no-snapshot-load", "-no-snapshot-save", "-no-audio", "-no-boot-anim"], { stdio: "ignore", detached: true });

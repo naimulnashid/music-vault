@@ -3,7 +3,7 @@
  *   node apps/android/scripts/demo-video.mjs      (or: npm run android:demo-video)
  *
  * 1. Builds the demo app and installs it on an emulator, never a phone
- *    (emulator.mjs): a running one, or the first AVD, started and stopped here.
+ *    (emulator.mjs): a running one, or Pixel_9 (else the first AVD), started and stopped here.
  * 2. Plays the phone shot with taps and swipes found through the
  *    accessibility tree and records it with screenrecord, logging every touch
  *    so the Remotion project can draw it (a tap is too brief for Android's own

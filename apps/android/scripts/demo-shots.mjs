@@ -7,7 +7,7 @@
  *    the web demo shows. Its own application id keeps it apart from a real
  *    install on the same device.
  * 2. Installs it on an emulator (a running one, or the AVD named by
- *    MV_SHOTS_AVD / the first AVD, started and stopped by this script) and
+ *    MV_SHOTS_AVD, else Pixel_9, else the first AVD, started and stopped by this script) and
  *    never on a phone: only serials starting with "emulator-" are used.
  * 3. Opens each screen in the dark and the light theme, captures it with
  *    screencap, crops off the status bar and writes android-*.webp to
