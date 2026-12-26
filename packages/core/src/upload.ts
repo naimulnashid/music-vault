@@ -29,17 +29,6 @@ export function audioExtOf(fileName: string): string | null {
   return ext && AUDIO_EXTS.includes(ext) ? ext : null;
 }
 
-/** The centred square to crop from a w×h image. */
-export function squareCrop(width: number, height: number): { sx: number; sy: number; size: number } {
-  const size = Math.min(width, height);
-  return { sx: Math.floor((width - size) / 2), sy: Math.floor((height - size) / 2), size };
-}
-
-/** Output edge length for a square of `size` px, never upscaling. */
-export function coverEdge(size: number, max: number): number {
-  return Math.max(1, Math.min(size, max));
-}
-
 /**
  * A cover is square, or "flag": 3:2, the most common flag proportion, for
  * By Country groups. Flags keep the long edge within COVER_MAX_PX and the

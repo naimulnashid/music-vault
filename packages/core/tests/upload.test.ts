@@ -8,7 +8,6 @@ import {
   AUDIO_EXTS,
   audioExtOf,
   COVER_ASPECT,
-  coverEdge,
   coverOutputSize,
   describeAudioFormat,
   draftFromSource,
@@ -16,7 +15,6 @@ import {
   replacementProblem,
   replaceTrackAudio,
   type PreparedCover,
-  squareCrop,
   type UploadDeps,
   type UploadDraft,
   type UploadSource,
@@ -56,13 +54,6 @@ describe("upload helpers", () => {
     expect(audioExtOf("track.m4a")).toBe("m4a");
     expect(audioExtOf("notes.txt")).toBeNull();
     expect(audioExtOf("noext")).toBeNull();
-  });
-
-  it("crops covers to a centred square and never upscales", () => {
-    expect(squareCrop(1600, 1200)).toEqual({ sx: 200, sy: 0, size: 1200 });
-    expect(squareCrop(500, 701)).toEqual({ sx: 0, sy: 100, size: 500 });
-    expect(coverEdge(3000, 1200)).toBe(1200);
-    expect(coverEdge(300, 1200)).toBe(300);
   });
 
   it("cuts flag covers 3:2 and sizes them by the long edge (full) and short edge (thumb)", () => {
