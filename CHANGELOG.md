@@ -15,11 +15,19 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7`, 2026-12-27, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.7] - 2026-12-27
+
+Security updates in the parts the apps are built on. Versions: 1.14.7 everywhere; Android `versionCode 24`. The
+Android app is unchanged. No migration.
+
+### Security
+- Windows: rustls 0.23.49 (encrypted connections) and cookie 0.18.4.
 
 ### Changed
 - Link preview (`docs/social-preview.png`): it shows the demo library's covers in place of plain gradients.
