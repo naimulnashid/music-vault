@@ -51,8 +51,8 @@ android {
         applicationId = "com.musicvault"
         minSdk = 28
         targetSdk = 35
-        versionCode = 25
-        versionName = "1.14.8"
+        versionCode = 26
+        versionName = "1.14.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

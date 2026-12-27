@@ -123,7 +123,7 @@ export function TopBar() {
           <button
             onClick={() => openUpload()}
             title="Upload music to your vault"
-            className="hidden sm:inline-flex items-center gap-2 h-9 px-4 rounded-full text-small font-semibold text-text bg-surface-hover border border-control-edge hover:bg-border-strong active:scale-[0.97] transition-[background-color,transform]"
+            className="hidden sm:inline-flex items-center gap-2 h-10 px-4 rounded-[var(--radius-sm)] text-small font-semibold text-text bg-surface-hover border border-control-edge hover:bg-border-strong active:scale-[0.97] transition-[background-color,transform]"
           >
             <UploadCloud className={`w-4 h-4 ${uploading ? "text-accent animate-pulse" : ""}`} />
             {uploading ? "Uploading…" : "Upload"}

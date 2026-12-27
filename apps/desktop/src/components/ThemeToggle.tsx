@@ -11,7 +11,7 @@ import { useSettingsStore } from "../store/settingsStore";
  * settings store, because the theme syncs between devices.
  *
  * The icon is chosen by CSS from `data-theme` (`.theme-icon` in Onyx's
- * components.css), so it is right on first paint: moon in dark, sun in light.
+ * components.css), so it is right on first paint: the theme a click switches to.
  */
 export function ThemeToggle() {
   const setTheme = useSettingsStore((s) => s.setTheme);
@@ -26,8 +26,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      // Onyx's bordered icon button, round and at the Upload button's height like its neighbours.
-      className="icon-btn icon-btn--bordered w-9 h-9 rounded-full"
+      className="icon-btn icon-btn--bordered"
       aria-label="Switch theme"
       title="Switch between dark and light"
       onClick={flip}
