@@ -6,6 +6,7 @@ import { useLibraryStore } from "../store/libraryStore";
 import { usePlayerStore } from "../store/playerStore";
 import { useAuthStore } from "../store/authStore";
 import { useDownloadStore } from "../store/downloadStore";
+import { useSettingsStore } from "../store/settingsStore";
 import { useStatsStore } from "../store/statsStore";
 import { useArtistPhotoStore } from "@shared/store/artistPhotoStore";
 import { DEMO_ALBUMS, DEMO_DEVICES, DEMO_PC, coverFile, demoEvents, demoTracks } from "@shared/lib/demoLibrary";
@@ -84,7 +85,17 @@ async function writeAudio(track: Track, seconds: number, tier: "pin" | "cache"):
 /** A vault cover key of the real shape; no such account or file exists. */
 const coverKey = (n: number) => `users/00000000-0000-0000-0000-000000000000/art/${n.toString(16).padStart(64, "0")}.jpg`;
 
+/** ?theme=dark|light, so a script can photograph either (Media Vault's demo takes it too). */
+async function applyAskedTheme(): Promise<void> {
+  const theme = new URLSearchParams(window.location.search).get("theme");
+  if (theme !== "dark" && theme !== "light") return;
+  const settings = useSettingsStore.getState();
+  await settings.loadSettings(); // the saved theme would otherwise arrive later and win
+  settings.setTheme(theme);
+}
+
 export async function loadDemo(): Promise<void> {
+  void applyAskedTheme();
   const now = Date.now();
   const albumIndex = new Map(DEMO_ALBUMS.map((a, i) => [a.album, i]));
   const tracks: Track[] = demoTracks(now).map((t) => ({

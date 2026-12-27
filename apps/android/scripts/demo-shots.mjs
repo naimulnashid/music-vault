@@ -15,7 +15,8 @@
  *    demo's own content. If one doesn't, the script fails and the pictures
  *    already there stay. Nothing else on the device changes.
  *
- * `--no-build` reuses the last demo build.
+ * `--no-build` reuses the last demo build. `--out <folder>` writes PNGs there
+ * instead, for the visual check, and leaves the README's pictures alone.
  *
  * Needs the Android SDK (local.properties sdk.dir, ANDROID_HOME or
  * ANDROID_SDK_ROOT) and a JDK (JAVA_HOME, or Android Studio's on Windows).
@@ -27,6 +28,8 @@ import sharp from "sharp";
 import { ACTIVITY, ADB, adb, ANDROID, APK, build, PKG, runningEmulators, shell, sleep, startEmulator, statusBarHeight } from "./emulator.mjs";
 
 const OUT = resolve(ANDROID, "..", "..", "docs", "screenshots");
+const outFlag = process.argv.indexOf("--out");
+const SCRATCH = outFlag > 0 ? resolve(process.argv[outFlag + 1]) : null;
 
 // `shows`: text only the loaded demo puts on that screen, all of it needed.
 const SHOTS = [
@@ -63,7 +66,7 @@ async function capture(serial) {
   adb(serial, ["install", "-r", APK]);
   shell(serial, `pm clear ${PKG}`);
   shell(serial, `pm grant ${PKG} android.permission.POST_NOTIFICATIONS`);
-  const top = statusBarHeight(serial);
+  let top; // read once the app is up: a phone just started still moves its status bar
   try {
     for (const theme of ["dark", "light"]) {
       for (const shot of SHOTS) {
@@ -73,13 +76,15 @@ async function capture(serial) {
         try {
           await demoShown(serial, shot);
           await sleep(2500); // animations
+          top ??= statusBarHeight(serial);
           png = adb(serial, ["exec-out", "screencap", "-p"]);
           await demoShown(serial, shot); // still there, so it is what the picture shows
         } catch (e) {
           throw new Error(`${name}: the demo is not on the screen, nothing was saved`, { cause: e });
         }
         const { width, height } = await sharp(png).metadata();
-        files.push([name, await sharp(png).extract({ left: 0, top, width, height: height - top }).webp({ quality: 82 }).toBuffer()]);
+        const page = sharp(png).extract({ left: 0, top, width, height: height - top });
+        files.push([name, await (SCRATCH ? page.png() : page.webp({ quality: 82 })).toBuffer()]);
         console.log("captured", name);
       }
     }
@@ -91,6 +96,11 @@ async function capture(serial) {
 
 /** Replaces the Android pictures. The web ones come from apps/web/scripts/demo-shots.mjs. */
 function save(files) {
+  if (SCRATCH) {
+    mkdirSync(SCRATCH, { recursive: true });
+    for (const [name, bytes] of files) writeFileSync(join(SCRATCH, name.replace(/webp$/, "png")), bytes);
+    return;
+  }
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (f.startsWith("android-") && f.endsWith(".webp")) rmSync(join(OUT, f));
   for (const [name, bytes] of files) writeFileSync(join(OUT, name), bytes);
