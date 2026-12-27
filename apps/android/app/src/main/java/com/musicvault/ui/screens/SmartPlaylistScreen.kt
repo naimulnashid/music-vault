@@ -41,6 +41,7 @@ fun SmartPlaylistScreen(
         SmartPlaylists.computeSmartTracks(smartKey, tracks, history.toHistoryData())
     }
 
+    val loading by libraryViewModel.loading.collectAsStateWithLifecycle()
     TrackList(
         tracks = result,
         currentTrackId = playback.currentTrack?.id,
@@ -52,7 +53,7 @@ fun SmartPlaylistScreen(
         onDownload = libraryViewModel::downloadTrack,
         onAddToPlaylist = libraryViewModel::addTrackToPlaylist,
         onArtistClick = onArtistClick,
-        emptyMessage = def.emptyMessage,
+        emptyMessage = if (loading) null else def.emptyMessage,
         header = {
             CollectionHeader(
                 kind = "Smart playlist",

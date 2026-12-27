@@ -86,10 +86,11 @@ fun GroupedBrowseScreen(
     val isArtist = smartKey == SmartKey.ARTIST
     val coverAspect = if (smartKey == SmartKey.COUNTRY) CollectionCovers.FLAG_ASPECT else 1f
 
+    val loading by libraryViewModel.loading.collectAsStateWithLifecycle()
     if (groups.isEmpty()) {
         Column(Modifier.fillMaxSize()) {
             ScreenTitle(def.label)
-            EmptyMessage(def.emptyMessage)
+            if (!loading) EmptyMessage(def.emptyMessage)
         }
         return
     }

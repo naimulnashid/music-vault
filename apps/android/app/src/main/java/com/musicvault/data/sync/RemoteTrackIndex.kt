@@ -24,6 +24,12 @@ class RemoteTrackIndex @Inject constructor() {
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
+    /** Whether the account's first sync has finished or failed: an empty library is then really empty. */
+    private val _settled = MutableStateFlow(false)
+    val settled: StateFlow<Boolean> = _settled.asStateFlow()
+
+    fun markSettled() { _settled.value = true }
+
     private val _pending = MutableStateFlow<List<PendingEdit>>(emptyList())
     val pending: StateFlow<List<PendingEdit>> = _pending.asStateFlow()
 
@@ -64,6 +70,7 @@ class RemoteTrackIndex @Inject constructor() {
 
     fun clear() {
         _loaded.value = false
+        _settled.value = false
         _tracks.value = emptyList()
         _pending.value = emptyList()
         _favorites.value = emptyMap()

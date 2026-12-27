@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { formatDurationLong, type SmartKey } from "@musicvault/core";
 import type { Track } from "@app/types";
+import { useLibraryLoading } from "../lib/libraryLoading";
 import { ListControls } from "./ListControls";
 import { TrackCollection } from "./TrackCollection";
 import { Hero, PlayShuffleButtons } from "./ViewHeader";
@@ -20,6 +21,7 @@ interface SimpleTrackViewProps {
 /** Hero + song list for the built-in smart collections (Favorites, Most Played, …). */
 export function SimpleTrackView({ title, tracks, emptyMessage, action, smartKey }: SimpleTrackViewProps) {
   const Icon = SMART_ICONS[smartKey];
+  const loading = useLibraryLoading();
   const total = tracks.reduce((sum, t) => sum + t.duration, 0);
   return (
     <div className="h-full overflow-y-auto">
@@ -46,7 +48,7 @@ export function SimpleTrackView({ title, tracks, emptyMessage, action, smartKey 
         }
         controls={tracks.length > 0 && <ListControls page={`smart.${smartKey}`} sortId={`smart:${smartKey}`} />}
       />
-      {tracks.length === 0 ? (
+      {loading ? null : tracks.length === 0 ? (
         <p className="text-small text-text-dim px-8 py-10 text-center">{emptyMessage}</p>
       ) : (
         <TrackCollection page={`smart.${smartKey}`} tracks={tracks} sortId={`smart:${smartKey}`} />

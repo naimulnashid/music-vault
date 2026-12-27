@@ -143,10 +143,14 @@ function startEngine(session: Session, deviceId: string | null): void {
         await engine!.syncNow(true); // startup full pull heals any cursor gap
       } finally {
         if (storage === claimed) useSyncStore.setState({ initialPullDone: true });
+        // The pull's rows are applied on their own time: read them before calling an empty library empty.
+        if (useLibraryStore.getState().tracks.length === 0) await loadVaultRows();
       }
       await maybeRestoreQueue();
     } catch (err) {
       console.error("[sync] startup failed:", err);
+    } finally {
+      if (storage === claimed) useLibraryStore.setState({ settled: true });
     }
   })();
 }
@@ -171,6 +175,7 @@ function stopEngine(): void {
   storage = null;
   engineKey = null;
   useSyncStore.setState({ status: null, remoteQueue: null, initialPullDone: false });
+  useLibraryStore.setState({ settled: false });
 }
 
 /**

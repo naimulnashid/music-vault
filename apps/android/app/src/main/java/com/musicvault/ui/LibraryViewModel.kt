@@ -3,6 +3,9 @@ package com.musicvault.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.net.Uri
+import com.musicvault.data.cloud.AuthRepository
+import com.musicvault.data.sync.RemoteTrackIndex
+import io.github.jan.supabase.auth.status.SessionStatus
 import com.musicvault.data.vault.ArtistPhotos
 import com.musicvault.data.vault.CollectionCovers
 import com.musicvault.data.vault.DownloadRepository
@@ -28,6 +31,10 @@ import javax.inject.Inject
 /** Web libraryStore sort keys. */
 enum class SortKey(val label: String) { ARTIST("Artist"), ALBUM("Album"), TITLE("Title") }
 
+/** [shown] is the sorted list on screen, a step behind the songs [inVault]. Web: libraryLoading.ts. */
+internal fun isLibraryLoading(shown: Int, inVault: Int, restoring: Boolean, signedIn: Boolean, settled: Boolean): Boolean =
+    shown == 0 && (inVault > 0 || restoring || (signedIn && !settled))
+
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     private val libraryRepository: LibraryRepository,
@@ -36,6 +43,8 @@ class LibraryViewModel @Inject constructor(
     private val artistPhotos: ArtistPhotos,
     private val collectionCovers: CollectionCovers,
     private val uploads: UploadManager,
+    authRepository: AuthRepository,
+    remoteTrackIndex: RemoteTrackIndex,
 ) : ViewModel() {
 
     /** Artist → cached photo file, for artists given a photo of their own. */
@@ -82,6 +91,19 @@ class LibraryViewModel @Inject constructor(
     val tracks: StateFlow<List<Track>> = combine(libraryRepository.tracks, sortKey) { tracks, key ->
         sortTracks(tracks, key)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** True while an empty list must not say it is empty: the songs may still be on their way. */
+    val loading: StateFlow<Boolean> = combine(
+        tracks, libraryRepository.tracks, authRepository.sessionStatus, remoteTrackIndex.settled,
+    ) { shown, inVault, session, settled ->
+        isLibraryLoading(
+            shown = shown.size,
+            inVault = inVault.size,
+            restoring = session is SessionStatus.Initializing,
+            signedIn = session is SessionStatus.Authenticated,
+            settled = settled,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     /** Search filter over title/artist/album (LibraryView.tsx). */
     val filteredTracks: StateFlow<List<Track>> = combine(tracks, search) { tracks, query ->

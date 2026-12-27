@@ -68,6 +68,7 @@ fun PlaylistScreen(
         return
     }
 
+    val loading by libraryViewModel.loading.collectAsStateWithLifecycle()
     val byId = remember(allTracks) { allTracks.associateBy { it.id } }
     val history by libraryViewModel.history.collectAsStateWithLifecycle()
     val pinnedIds by libraryViewModel.pinnedIds.collectAsStateWithLifecycle()
@@ -115,7 +116,7 @@ fun PlaylistScreen(
             },
             draggable = !playlist.isSmart,
             // A manual playlist's empty state (with Add songs) is drawn under the header.
-            emptyMessage = if (playlist.isSmart) "No songs match these rules yet." else null,
+            emptyMessage = if (playlist.isSmart && !loading) "No songs match these rules yet." else null,
             header = {
                 Column {
                 CollectionHeader(
@@ -169,7 +170,7 @@ fun PlaylistScreen(
                         }
                     },
                 )
-                if (!playlist.isSmart && playlistTracks.isEmpty()) {
+                if (!playlist.isSmart && playlistTracks.isEmpty() && !loading) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),

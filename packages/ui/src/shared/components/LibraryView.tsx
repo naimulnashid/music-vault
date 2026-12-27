@@ -4,6 +4,7 @@ import { formatDurationLong } from "@musicvault/core";
 import { useLibraryStore } from "@app/store/libraryStore";
 import { useUploadStore } from "@app/store/uploadStore";
 import { useAuthStore } from "@app/store/authStore";
+import { useLibraryLoading } from "../lib/libraryLoading";
 import { ListControls } from "./ListControls";
 import { TrackCollection } from "./TrackCollection";
 import { PlayShuffleButtons, ViewHeader } from "./ViewHeader";
@@ -14,6 +15,7 @@ export function LibraryView() {
   const tracks = useLibraryStore((s) => s.tracks);
   const signedIn = useAuthStore((s) => s.status === "signedIn");
   const openUpload = useUploadStore((s) => s.openWith);
+  const loading = useLibraryLoading();
 
   const total = useMemo(() => tracks.reduce((sum, t) => sum + t.duration, 0), [tracks]);
 
@@ -32,7 +34,7 @@ export function LibraryView() {
           </div>
         )}
       </ViewHeader>
-      {tracks.length === 0 ? (
+      {loading ? null : tracks.length === 0 ? (
         <EmptyLibrary signedIn={signedIn} onUpload={() => openUpload()} />
       ) : (
         <TrackCollection page="library" tracks={tracks} sortId={LIBRARY_SORT_ID} />

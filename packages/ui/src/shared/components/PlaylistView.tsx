@@ -15,6 +15,7 @@ import { Hero, PlayShuffleButtons } from "./ViewHeader";
 import { Mosaic } from "./Mosaic";
 import { useCoverMenuItems } from "./CollectionCoverMenu";
 import { artKeyOf } from "@app/components/AlbumArt";
+import { useLibraryLoading } from "../lib/libraryLoading";
 import { NotFound } from "./NotFound";
 import { Button, IconButton } from "./ui/Button";
 import { Menu, anchorFromElement, type MenuAnchor } from "./ui/Menu";
@@ -24,6 +25,7 @@ export function PlaylistView() {
   const showTracks = useUiStore((s) => s.showTracks);
   const playlists = useLibraryStore((s) => s.playlists);
   const tracks = useLibraryStore((s) => s.tracks);
+  const loading = useLibraryLoading();
   const renamePlaylist = useLibraryStore((s) => s.renamePlaylist);
   const deletePlaylist = useLibraryStore((s) => s.deletePlaylist);
   const removeTrackFromPlaylist = useLibraryStore((s) => s.removeTrackFromPlaylist);
@@ -156,7 +158,7 @@ export function PlaylistView() {
         <AddSongsDialog open={addingSongs} onClose={() => setAddingSongs(false)} playlist={playlist} />
       )}
 
-      {playlistTracks.length === 0 ? (
+      {loading ? null : playlistTracks.length === 0 ? (
         playlist.isSmart ? (
           <p className="px-8 py-10 text-center text-small text-text-dim">No songs match these rules yet.</p>
         ) : (

@@ -165,6 +165,11 @@ class SyncManager @Inject constructor(
         scope.launch {
             newEngine.syncNow(fullPull = true) // startup safety-net pull
             firstCycleDone.value = true
+            if (engine === newEngine) {
+                // The pull's rows are applied on their own time: read them before calling an empty library empty.
+                if (remoteTrackIndex.tracks.value.isEmpty()) refreshRemoteTrackIndex()
+                remoteTrackIndex.markSettled()
+            }
         }
         Timber.i("sync engine started (device=%s)", deviceId)
     }

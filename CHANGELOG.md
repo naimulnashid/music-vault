@@ -15,11 +15,20 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7`, 2026-12-27, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.8] - 2026-12-27
+
+No false "library is empty" while the app loads. Versions: 1.14.8 everywhere; Android `versionCode 25`. No migration.
+
+### Fixed
+- Windows, web and Android: opening the app no longer says "Your library is empty" while the songs are still
+  loading. Albums, the Browse pages and playlists wait too, and so does "not found" on Windows and the web. An
+  empty vault still says so once the first sync is over.
 
 ## [1.14.7] - 2026-12-27
 

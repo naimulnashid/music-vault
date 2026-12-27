@@ -65,7 +65,9 @@ fun LibraryScreen(
     val playback by playerViewModel.uiState.collectAsStateWithLifecycle()
     val totalMs = remember(allTracks) { allTracks.sumOf { it.durationMs } }
 
+    val loading by libraryViewModel.loading.collectAsStateWithLifecycle()
     if (allTracks.isEmpty()) {
+        if (loading) return
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,

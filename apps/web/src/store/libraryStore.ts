@@ -21,8 +21,8 @@ interface LibraryState {
   cloudTracks: Track[];
   playlists: Playlist[];
   search: string;
-  /** True once the sync store hydrated the library from the local shadow. */
-  hydrated: boolean;
+  /** True once the account's first sync has finished or failed: an empty library is then really empty. */
+  settled: boolean;
   /** Bulk replace from hydration (tracks already carry favorite/rating). */
   setLibrary: (tracks: Track[], playlists: Playlist[]) => void;
   /** Metadata refresh: replaces track rows but keeps favorite/rating/cache flags. */
@@ -93,13 +93,12 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
     cloudTracks: [],
     playlists: [],
     search: "",
-    hydrated: false,
+    settled: false,
 
     setLibrary: (cloudTracks, playlists) => {
       set((state) => ({
         cloudTracks,
         playlists,
-        hydrated: true,
         tracks: merged({ ...state, cloudTracks }),
       }));
     },

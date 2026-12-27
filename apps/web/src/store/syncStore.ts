@@ -121,9 +121,13 @@ function startEngine(session: Session, deviceId: string | null): void {
       await hydrateFromShadow();
       engine!.start();
       await engine!.syncNow(true); // startup full pull heals any cursor gap
+      // The pull's rows are applied on their own time: read them before calling an empty library empty.
+      if (useLibraryStore.getState().tracks.length === 0) await refreshTracksFromShadow();
       await maybeRestoreQueue();
     } catch (err) {
       console.error("[sync] startup failed:", err);
+    } finally {
+      if (storage === claimed) useLibraryStore.setState({ settled: true });
     }
   })();
 }
@@ -144,6 +148,7 @@ function stopEngine(): void {
   storage = null;
   engineKey = null;
   useSyncStore.setState({ status: null, remoteQueue: null });
+  useLibraryStore.setState({ settled: false });
 }
 
 /**
@@ -171,7 +176,7 @@ function clearAccountPlayback(): void {
  */
 function stopAndHide(): void {
   stopEngine();
-  useLibraryStore.setState({ tracks: [], cloudTracks: [], playlists: [], hydrated: false });
+  useLibraryStore.setState({ tracks: [], cloudTracks: [], playlists: [] });
   clearAccountPlayback();
 }
 
@@ -180,7 +185,7 @@ function stopAndClear(): void {
   const s = storage;
   stopEngine();
   void s?.clearAll();
-  useLibraryStore.setState({ tracks: [], cloudTracks: [], playlists: [], hydrated: false });
+  useLibraryStore.setState({ tracks: [], cloudTracks: [], playlists: [] });
   clearAccountPlayback();
 }
 

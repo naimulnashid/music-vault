@@ -3,6 +3,7 @@ import { Disc3 } from "lucide-react";
 import { useLibraryStore } from "@app/store/libraryStore";
 import { ALBUM_SORTS, groupAlbums, sortAlbums, type AlbumSort } from "@musicvault/core";
 import { RangeMenu } from "@musicvault/ui";
+import { useLibraryLoading } from "../lib/libraryLoading";
 import { ViewHeader } from "./ViewHeader";
 import { AlbumCard, CardGrid } from "./AlbumCard";
 
@@ -19,6 +20,7 @@ function loadSort(): AlbumSort {
 
 export function AlbumGrid() {
   const tracks = useLibraryStore((s) => s.tracks);
+  const loading = useLibraryLoading();
   const [sort, setSort] = useState(loadSort);
   const albums = useMemo(() => sortAlbums(groupAlbums(tracks), sort), [tracks, sort]);
 
@@ -42,7 +44,7 @@ export function AlbumGrid() {
         )}
       </ViewHeader>
       <div className="px-6 md:px-8 pb-10">
-        {albums.length === 0 ? (
+        {loading ? null : albums.length === 0 ? (
           <div className="flex flex-col items-center text-center py-20 text-text-dim">
             <Disc3 className="w-12 h-12 mb-4 text-text-faint" strokeWidth={1.5} />
             <p className="font-semibold text-text">No albums yet</p>

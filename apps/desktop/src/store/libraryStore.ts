@@ -32,6 +32,8 @@ function hashKeys(contentHash: string | null | undefined): string[] {
 interface LibraryState {
   /** The library: every track in the vault, with favorites/ratings overlaid. */
   tracks: Track[];
+  /** True once the account's first sync has finished or failed: an empty library is then really empty. */
+  settled: boolean;
   /** Every canonical track row from the sync shadow (incl. tombstones). */
   vaultRows: RemoteTrackRow[];
   /** track.edit ops still in the outbox, overlaid until they flush. */
@@ -115,6 +117,7 @@ export const useLibraryStore = create<LibraryState>((set, get) => {
 
   return {
   tracks: [],
+  settled: false,
   vaultRows: [],
   pendingEdits: [],
   vaultArt: {},

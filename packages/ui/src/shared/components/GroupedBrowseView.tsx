@@ -20,6 +20,7 @@ import { Mosaic } from "./Mosaic";
 import { ArtistAvatar } from "@app/components/ArtistAvatar";
 import { artKeyOf } from "@app/components/AlbumArt";
 import { DownloadAllButton } from "@app/components/DownloadAllButton";
+import { useLibraryLoading } from "../lib/libraryLoading";
 import { NotFound } from "./NotFound";
 import { CardCoverButton, CollectionCoverButton, useCoverContextMenu } from "./CollectionCoverMenu";
 import type { Track } from "@app/types";
@@ -30,6 +31,7 @@ import type { Track } from "@app/types";
  */
 export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
   const tracks = useLibraryStore((s) => s.tracks);
+  const loading = useLibraryLoading();
   const activeGroup = useUiStore((s) => s.activeGroup);
   const showGroup = useUiStore((s) => s.showGroup);
   const showArtist = useUiStore((s) => s.showArtist);
@@ -81,7 +83,7 @@ export function GroupedBrowseView({ smartKey }: { smartKey: SmartKey }) {
         subtitle={groups.length > 0 ? groupCount(smartKey, groups.length) : undefined}
       />
       <div className="px-6 md:px-8 pb-10">
-        {groups.length === 0 ? (
+        {loading ? null : groups.length === 0 ? (
           <p className="text-small text-text-dim py-10 text-center">{def.emptyMessage}</p>
         ) : (
           <CardGrid min={isArtist ? 150 : flag ? 200 : 168}>
