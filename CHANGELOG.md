@@ -15,11 +15,23 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, `v1.14.10` and `v1.14.11`, all 2026-12-28, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, `v1.14.10`, `v1.14.11` and `v1.15.0`, all 2026-12-28, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.15.0] - 2026-12-28
+
+More of the sidebar is there when it is folded. Versions: 1.15.0 everywhere; Android `versionCode 29`. No migration.
+
+### Added
+- Windows and web: the folded sidebar has New playlist, New smart playlist and the six Browse pages (Artist, Genre,
+  Year, Language, Country, Vocals). New playlist asks for the name in a dialog, so the sidebar stays folded.
+
+### Changed
+- Windows and web: in the open sidebar, New playlist and New smart playlist are two rows, both with their names.
+- Windows and web: in a short window the whole folded sidebar scrolls, not only the playlists.
 
 ## [1.14.11] - 2026-12-28
 

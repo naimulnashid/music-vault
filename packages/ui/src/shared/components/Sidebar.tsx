@@ -12,6 +12,7 @@ import type { Playlist } from "@app/types";
 import { AlbumArt, artKeyOf } from "@app/components/AlbumArt";
 import { Logo } from "./Logo";
 import { SmartPlaylistDialog } from "./SmartPlaylistDialog";
+import { Dialog } from "./ui/Dialog";
 
 type Icon = IconType;
 
@@ -71,45 +72,84 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
     />
   );
 
+  // The same fields in the open sidebar and in the folded one's dialog.
+  const createFields = (
+    <>
+      <input
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") cancelCreate();
+        }}
+        placeholder="Playlist name"
+        aria-label="Playlist name"
+        className="mv-field"
+      />
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          disabled={!name.trim()}
+          className="flex-1 h-8 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)] transition-shadow disabled:opacity-40"
+        >
+          Create
+        </button>
+        <button
+          type="button"
+          onClick={cancelCreate}
+          className="flex-1 h-8 rounded-full text-small font-semibold bg-surface-hover hover:bg-border-strong transition-colors"
+        >
+          Cancel
+        </button>
+      </div>
+    </>
+  );
+
   if (collapsed) {
     return (
       // Less the 1px edge its column draws, so the rail is the token's width in all.
-      <nav className="w-[calc(var(--side-w-collapsed)-1px)] h-full flex flex-col items-center pt-1 pb-3">
-        <div className="flex flex-col items-center gap-1 shrink-0">
+      <div className="w-[calc(var(--side-w-collapsed)-1px)] h-full">
+        {/* No scrollbar: its gutter would push the icons off the bar's centre line. */}
+        <nav className="h-full overflow-y-auto [scrollbar-width:none] flex flex-col items-center gap-1 pt-1 pb-3">
           {nav.map((item) => (
-            <button
-              key={item.label}
-              onClick={item.onClick}
-              title={item.label}
-              aria-label={item.label}
-              className={`w-11 h-11 flex items-center justify-center rounded-control transition-colors ${
-                item.active ? "bg-selected-fill text-text" : "text-text-dim hover:bg-hover-fill hover:text-text"
-              }`}
-            >
-              <item.icon
-                className={`w-5 h-5 ${item.active ? "text-accent" : ""}`}
-                strokeWidth={item.active ? 2.2 : 1.8}
-              />
-            </button>
+            <RailButton key={item.label} {...item} />
           ))}
-        </div>
-        {playlists.length > 0 && (
-          <>
-            <div className="my-3 w-10 h-px shrink-0 bg-border" />
-            {/* No scrollbar: its gutter would push the covers off the icons' centre line. */}
-            <div className="flex-1 min-h-0 w-full overflow-y-auto [scrollbar-width:none] flex flex-col items-center gap-1 pb-1">
-              {playlists.map((p) => (
-                <RailPlaylist
-                  key={p.id}
-                  playlist={p}
-                  active={mainView === "playlist" && activePlaylistId === p.id}
-                  onClick={() => showPlaylist(p.id)}
-                />
-              ))}
-            </div>
-          </>
-        )}
-      </nav>
+          <RailDivider />
+          <RailButton label="New playlist" icon={Plus} onClick={() => setCreating(true)} />
+          <RailButton label="New smart playlist" icon={ListFilterPlus} onClick={() => setSmartDialog(true)} />
+          <RailDivider />
+          {SMART_PLAYLISTS.filter((sp) => sp.kind === "group").map((sp) => (
+            <RailButton
+              key={sp.key}
+              label={sp.label}
+              icon={SMART_ICONS[sp.key]}
+              active={mainView === "smart" && smartKey === sp.key}
+              onClick={() => showSmart(sp.key)}
+            />
+          ))}
+          {playlists.length > 0 && <RailDivider />}
+          {playlists.map((p) => (
+            <RailPlaylist
+              key={p.id}
+              playlist={p}
+              active={mainView === "playlist" && activePlaylistId === p.id}
+              onClick={() => showPlaylist(p.id)}
+            />
+          ))}
+        </nav>
+        <Dialog open={creating} onClose={cancelCreate} title="New playlist" widthClass="max-w-sm">
+          <form
+            className="px-5 pb-5 space-y-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleCreate();
+            }}
+          >
+            {createFields}
+          </form>
+        </Dialog>
+        <SmartPlaylistDialog open={smartDialog} onClose={() => setSmartDialog(false)} />
+      </div>
     );
   }
 
@@ -136,20 +176,18 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
 
         <div className="my-4 mx-3 h-px bg-border" />
 
-        <div className="flex items-center gap-2 px-1">
+        <div className="flex flex-col gap-2 px-1">
           <button
             onClick={() => setCreating(true)}
-            className="flex-1 h-10 flex items-center justify-center gap-2 rounded-full bg-surface-hover border border-control-edge hover:bg-border-strong text-small font-semibold transition-[background-color,transform] active:scale-[0.97]"
+            className="h-10 flex items-center justify-center gap-2 rounded-full bg-surface-hover border border-control-edge hover:bg-border-strong text-small font-semibold transition-[background-color,transform] active:scale-[0.97]"
           >
             <Plus className="w-4 h-4" /> New playlist
           </button>
           <button
             onClick={() => setSmartDialog(true)}
-            title="New smart playlist"
-            aria-label="New smart playlist"
-            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-full bg-surface-hover border border-control-edge hover:bg-border-strong transition-[background-color,transform] active:scale-95"
+            className="h-10 flex items-center justify-center gap-2 rounded-full bg-surface-hover border border-control-edge hover:bg-border-strong text-small font-semibold transition-[background-color,transform] active:scale-[0.97]"
           >
-            <ListFilterPlus className="w-4 h-4" />
+            <ListFilterPlus className="w-4 h-4" /> New smart playlist
           </button>
         </div>
 
@@ -167,33 +205,7 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
               if (!e.currentTarget.contains(e.relatedTarget as Node | null)) void handleCreate();
             }}
           >
-            <input
-              autoFocus
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") cancelCreate();
-              }}
-              placeholder="Playlist name"
-              aria-label="Playlist name"
-              className="mv-field"
-            />
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                disabled={!name.trim()}
-                className="flex-1 h-8 rounded-full text-small font-semibold bg-accent-fill text-on-accent hover:shadow-[0_0_0_4px_var(--accent-glow)] transition-shadow disabled:opacity-40"
-              >
-                Create
-              </button>
-              <button
-                type="button"
-                onClick={cancelCreate}
-                className="flex-1 h-8 rounded-full text-small font-semibold bg-surface-hover hover:bg-border-strong transition-colors"
-              >
-                Cancel
-              </button>
-            </div>
+            {createFields}
           </motion.form>
         )}
 
@@ -350,6 +362,36 @@ function coverLetters(name: string): string {
   const qualifier = /\(([^)]+)\)/.exec(name)?.[1];
   const head = initial(name.replace(/\([^)]*\)/g, "")) || initial(name) || "?";
   return qualifier && initial(qualifier) ? `${head}(${initial(qualifier)})` : head;
+}
+
+function RailDivider() {
+  return <div className="my-2 w-10 h-px shrink-0 bg-border" />;
+}
+
+/** An icon on the collapsed rail; its name shows on hover. */
+function RailButton({
+  icon: Icon,
+  label,
+  active = false,
+  onClick,
+}: {
+  icon: Icon;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className={`w-11 h-11 shrink-0 flex items-center justify-center rounded-control transition-colors ${
+        active ? "bg-selected-fill text-text" : "text-text-dim hover:bg-hover-fill hover:text-text"
+      }`}
+    >
+      <Icon className={`w-5 h-5 ${active ? "text-accent" : ""}`} strokeWidth={active ? 2.2 : 1.8} />
+    </button>
+  );
 }
 
 /** A playlist on the collapsed rail: its cover alone, with the same right-click menu. */

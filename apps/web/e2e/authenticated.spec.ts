@@ -51,7 +51,7 @@ test("playlist: create, see it in the sidebar, delete it", async ({ page }) => {
   await expect(page.getByText("Playlists", { exact: true })).toBeVisible({ timeout: 30_000 });
 
   const name = `e2e-playlist-${Date.now()}`;
-  await page.getByTitle("New playlist").click();
+  await page.getByRole("button", { name: "New playlist", exact: true }).click();
   await page.getByPlaceholder("Playlist name").fill(name);
   await page.getByPlaceholder("Playlist name").press("Enter");
 

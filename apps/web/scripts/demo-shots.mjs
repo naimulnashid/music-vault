@@ -37,7 +37,7 @@ const SHOTS = [
 
 /** The New smart playlist dialog with a few rules filled in. Nothing is saved. */
 async function openSmartPlaylist(page) {
-  await page.click('button[aria-label="New smart playlist"]');
+  await page.getByRole("button", { name: "New smart playlist" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByPlaceholder("Smart playlist name").fill("English indie and folk");
   const add = (what, i) => dialog.getByRole("button", { name: what, exact: true }).nth(i).click();

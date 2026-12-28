@@ -581,7 +581,8 @@ status with Sync now, Settings (desktop and Android), sign out (Android adds Upl
 **Sidebar** (desktop/web): Smart playlists (the five lists) and Browse (By Artist, Genre, Year,
 Language, Country, Vocals) are separate sections that fold; Browse starts folded, and each choice is
 remembered on the device. Android's Collections shows them in one row, which scrolls sideways. The
-sidebar collapses to an icon rail (names on hover) that also lists the playlists. A playlist
+sidebar collapses to an icon rail (names on hover) with the four pages, New playlist, New smart playlist,
+the six Browse pages and the playlists. A playlist
 with no cover shows the first letter of its name, plus a bracketed qualifier's initial
 ("Bangla (India)" reads B(I)); playlist pages and Android's Collections use a 2×2 mosaic of
 four song covers ([Mosaic.tsx](../packages/ui/src/shared/components/Mosaic.tsx),
