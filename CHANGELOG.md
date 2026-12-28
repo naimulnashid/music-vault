@@ -21,6 +21,9 @@
 
 ## [Unreleased]
 
+### Added
+- Landing page: the top bar marks the section being read.
+
 ## [1.15.0] - 2026-12-28
 
 More of the sidebar is there when it is folded. Versions: 1.15.0 everywhere; Android `versionCode 29`. No migration.
