@@ -15,11 +15,19 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9` and `v1.14.10`, both 2026-12-28, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, `v1.14.10` and `v1.14.11`, all 2026-12-28, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.11] - 2026-12-28
+
+A narrower folded sidebar. Versions: 1.14.11 everywhere; Android `versionCode 28`. No migration.
+
+### Changed
+- Windows and web: the folded sidebar shows icons only and is 62px wide instead of 77px, as in the owner's other
+  apps. Hovering an icon shows its name. Playlist covers are the size they are in the open sidebar.
 
 ## [1.14.10] - 2026-12-28
 

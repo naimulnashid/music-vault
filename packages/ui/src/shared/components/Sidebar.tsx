@@ -73,28 +73,31 @@ export function Sidebar({ collapsed = false }: { collapsed?: boolean }) {
 
   if (collapsed) {
     return (
-      <nav className="w-[76px] h-full flex flex-col items-center pt-1 pb-3">
+      // Less the 1px edge its column draws, so the rail is the token's width in all.
+      <nav className="w-[calc(var(--side-w-collapsed)-1px)] h-full flex flex-col items-center pt-1 pb-3">
         <div className="flex flex-col items-center gap-1 shrink-0">
           {nav.map((item) => (
             <button
               key={item.label}
               onClick={item.onClick}
-              className={`w-16 flex flex-col items-center gap-1 py-3 rounded-control text-caption font-medium transition-colors ${
+              title={item.label}
+              aria-label={item.label}
+              className={`w-11 h-11 flex items-center justify-center rounded-control transition-colors ${
                 item.active ? "bg-selected-fill text-text" : "text-text-dim hover:bg-hover-fill hover:text-text"
               }`}
             >
               <item.icon
-                className={`w-6 h-6 ${item.active ? "text-accent" : ""}`}
+                className={`w-5 h-5 ${item.active ? "text-accent" : ""}`}
                 strokeWidth={item.active ? 2.2 : 1.8}
               />
-              {item.label}
             </button>
           ))}
         </div>
         {playlists.length > 0 && (
           <>
             <div className="my-3 w-10 h-px shrink-0 bg-border" />
-            <div className="flex-1 min-h-0 w-full overflow-y-auto mv-quiet-scroll flex flex-col items-center gap-2 pb-1">
+            {/* No scrollbar: its gutter would push the covers off the icons' centre line. */}
+            <div className="flex-1 min-h-0 w-full overflow-y-auto [scrollbar-width:none] flex flex-col items-center gap-1 pb-1">
               {playlists.map((p) => (
                 <RailPlaylist
                   key={p.id}
@@ -361,7 +364,7 @@ function RailPlaylist({ playlist, active, onClick }: { playlist: Playlist; activ
         aria-label={playlist.name}
         className={`shrink-0 rounded-control p-1 transition-colors ${active ? "bg-selected-fill" : "hover:bg-hover-fill"}`}
       >
-        <PlaylistCover playlist={playlist} className={`w-11 h-11 ${active ? "ring-2 ring-accent" : ""}`} />
+        <PlaylistCover playlist={playlist} className={`w-9 h-9 ${active ? "ring-2 ring-accent" : ""}`} />
       </button>
       {context.menu}
     </>
