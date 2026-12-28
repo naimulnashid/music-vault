@@ -28,13 +28,20 @@ val OnyxColors.isDark: Boolean get() = canvas == OnyxDarkColors.canvas
 val OnyxColors.playerGround: Color get() = if (isDark) Color(0xFF0D0D10) else canvas
 
 /*
- * Light surfaces, as on the web and Windows (theme.css): the top and bottom
- * bars are a white frame around the grey page, and what sits straight on the
- * grey is white with an edge, because surfaceHover is 1.08:1 against it. In
- * dark these change nothing.
+ * The bars, as on the web and Windows (theme.css). In dark the bottom bar is on
+ * surface and the top bar on topbarBg, each with a border line on the page's
+ * side: the shades are close to black, so the line is what separates them. In
+ * light both are a white frame around the grey page.
  */
-val OnyxColors.frame: Color get() = if (isDark) canvas else surface
-val OnyxColors.frameEdge: Color get() = if (isDark) Color.Transparent else borderStrong
+val OnyxColors.frame: Color get() = surface
+val OnyxColors.topBar: Color get() = if (isDark) topbarBg else surface
+val OnyxColors.frameEdge: Color get() = if (isDark) border else borderStrong
+
+/*
+ * What sits straight on the light page is white with an edge, because
+ * surfaceHover is 1.08:1 against it. In dark these change nothing.
+ */
+val OnyxColors.controlEdge: Color get() = if (isDark) Color.Transparent else borderStrong
 val OnyxColors.control: Color get() = if (isDark) surfaceHover else surface
 
 fun vaultColors(theme: ThemeMode): OnyxColors =

@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
@@ -61,7 +62,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.control
-import com.musicvault.ui.theme.frameEdge
+import com.musicvault.ui.theme.controlEdge
 import com.musicvault.ui.theme.isDark
 import java.io.File
 import kotlinx.coroutines.Dispatchers
@@ -151,7 +152,7 @@ fun PillButton(
             .height(44.dp)
             .clip(CircleShape)
             .background(if (enabled) bg else bg.copy(alpha = 0.5f))
-            .border(1.dp, if (primary) Color.Transparent else colors.frameEdge, CircleShape)
+            .border(1.dp, if (primary) Color.Transparent else colors.controlEdge, CircleShape)
             .clickable(interactionSource = interaction, indication = androidx.compose.material3.ripple(), enabled = enabled, onClick = onClick)
             .padding(contentPadding),
     ) {
@@ -190,7 +191,7 @@ fun <T> ChipRow(
                     .height(34.dp)
                     .clip(CircleShape)
                     .background(bg)
-                    .border(1.dp, if (active || onCard) Color.Transparent else colors.frameEdge, CircleShape)
+                    .border(1.dp, if (active || onCard) Color.Transparent else colors.controlEdge, CircleShape)
                     .clickable { onSelect(key) }
                     .padding(horizontal = 14.dp),
             ) {
@@ -309,4 +310,11 @@ fun Hairline(modifier: Modifier = Modifier) {
             .height(1.dp)
             .background(LocalOnyx.current.border),
     )
+}
+
+/** A hairline along a bar's edge, drawn over it so the bar keeps its height. */
+fun Modifier.edgeLine(color: Color, top: Boolean) = drawWithContent {
+    drawContent()
+    val h = 1.dp.toPx()
+    drawRect(color, topLeft = Offset(0f, if (top) 0f else size.height - h), size = Size(size.width, h))
 }

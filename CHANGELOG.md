@@ -15,11 +15,26 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, 2026-12-28, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9` and `v1.14.10`, both 2026-12-28, published the same way.
 
 ---
 
 ## [Unreleased]
+
+## [1.14.10] - 2026-12-28
+
+The bars stand apart from the page in the dark theme. Versions: 1.14.10 everywhere; Android `versionCode 27`. No migration.
+
+### Fixed
+- Windows and web, dark theme: the sidebar is a shade lighter than the page, and a line separates it and the top
+  bar from the page and from each other, as in the owner's other apps. All three were the same black with no line.
+  The narrow window's sidebar drawer has an edge too.
+- Android, dark theme: a line under the top bar, and the bottom bar is a shade lighter with a line above it. Edit
+  details has the same lines around its form.
+
+### Changed
+- Windows and web, dark theme: the search box and the buttons in the top bar and sidebar have a visible edge, as
+  they do in light. The light theme looks the same.
 
 ## [1.14.9] - 2026-12-28
 

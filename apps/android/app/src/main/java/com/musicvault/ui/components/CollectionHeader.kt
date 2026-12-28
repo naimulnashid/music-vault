@@ -44,7 +44,7 @@ import com.musicvault.ui.icons.Shuffle
 import com.musicvault.ui.player.PlayerViewModel
 import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.control
-import com.musicvault.ui.theme.frameEdge
+import com.musicvault.ui.theme.controlEdge
 import com.musicvault.ui.theme.isDark
 
 /**
@@ -156,7 +156,7 @@ fun CollectionHeader(
                         .size(44.dp)
                         .clip(CircleShape)
                         .background(colors.control)
-                        .border(1.dp, colors.frameEdge, CircleShape)
+                        .border(1.dp, colors.controlEdge, CircleShape)
                         .clickable {
                             when {
                                 download.active.isNotEmpty() -> download.active.forEach { actions!!.cancelDownload(it) }

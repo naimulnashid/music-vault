@@ -19,6 +19,7 @@
    and the cards set these differently (see "Light surfaces"). */
 @theme inline {
   --color-frame: var(--frame);
+  --color-topbar: var(--topbar);
   --color-frame-edge: var(--frame-edge);
   --color-control-edge: var(--control-edge);
   --color-chip: var(--chip);
@@ -111,9 +112,12 @@
 }
 
 /*
- * Light surfaces. Dark is one black sheet, so there these change nothing. In
- * light the top bar and sidebar are a white frame around the grey page, song
- * lists are white cards, and what sits straight on the grey (buttons, chips,
+ * The bars. In dark they are Onyx's app shell: the sidebar on surface, the top
+ * bar on topbar-bg, a border line on the page's side of each. The shades are
+ * close to black, so the line is what separates them: never drop it.
+ *
+ * Light surfaces. In light the top bar and sidebar are a white frame around the
+ * grey page, song lists are white cards, and what sits straight on the grey (buttons, chips,
  * hovers) is white with an edge: Onyx's surface-hover is made for white and is
  * 1.08:1 against the page. Inside a card, surface-hover is itself again.
  *
@@ -123,8 +127,12 @@
  */
 :root,
 [data-theme="dark"] {
-  --frame: var(--canvas);
-  --frame-edge: transparent;
+  --frame: var(--surface);
+  --topbar: var(--topbar-bg);
+  --frame-edge: var(--border);
+  /* The Windows title bar takes solid colours only. This is how the see-through
+     topbar-bg comes out over the page. */
+  --caption: var(--canvas);
   --control-edge: transparent;
   --chip: transparent;
   /* What is selected: about 1.35:1, a step over Onyx's hover-fill, so hovering
@@ -133,9 +141,19 @@
 }
 :is(:root, .mv-theme)[data-theme="light"] {
   --frame: var(--surface);
+  --topbar: var(--surface);
   --frame-edge: var(--border-strong);
+  --caption: var(--surface);
   --hover-on-surface: var(--surface-hover);
   --hover-fill-on-surface: var(--hover-fill);
+}
+/* On the sidebar a button's own fill is nearly its ground, so it takes an edge. */
+[data-theme="dark"] :is(.mv-frame, .mv-drawer) {
+  --control-edge: var(--border-strong);
+}
+/* The narrow window's drawer slides over a dimmed page, black on black without a line. */
+[data-theme="dark"] .mv-drawer {
+  border-right: 1px solid var(--border-strong);
 }
 [data-theme="light"] .mv-frame {
   --control-edge: var(--border-strong);

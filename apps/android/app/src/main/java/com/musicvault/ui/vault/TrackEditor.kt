@@ -44,8 +44,10 @@ import com.musicvault.data.vault.TrackForm
 import com.musicvault.domain.Format
 import com.musicvault.domain.model.Track
 import com.musicvault.ui.icons.CloudOff
+import com.musicvault.ui.components.edgeLine
 import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.frame
+import com.musicvault.ui.theme.isDark
 
 /**
  * Edit track details — one track or several at once. Details live online:
@@ -77,6 +79,8 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
     // A full-screen layer over the app (like Now Playing) rather than a Dialog:
     // a Dialog window ran taller than the display and hid the Save row.
     BackHandler { if (!busy) viewModel.closeEditor() }
+    // In light, white on the grey page is separation enough.
+    val edge = if (colors.isDark) colors.border else Color.Transparent
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -86,7 +90,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
     ) {
         Column(modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().background(colors.surface).padding(start = 16.dp, end = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().background(colors.surface).edgeLine(edge, top = false).padding(start = 16.dp, end = 4.dp)) {
                 Text(
                     if (single != null) "Edit “${single.title}”" else "Edit ${tracks.size} tracks",
                     color = colors.text,
@@ -145,7 +149,7 @@ fun TrackEditor(tracks: List<Track>, viewModel: VaultViewModel) {
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth().background(colors.surface).padding(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.fillMaxWidth().background(colors.surface).edgeLine(edge, top = true).padding(horizontal = 8.dp, vertical = 8.dp),
             ) {
                 if (inVault.isNotEmpty()) {
                     TextButton(onClick = { confirmDelete = true }, enabled = !busy) {

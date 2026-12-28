@@ -16,7 +16,7 @@ export function useWindowTheme() {
     if (!loaded) return;
     const root = document.documentElement;
     const apply = () => {
-      const caption = getComputedStyle(root).getPropertyValue("--frame").trim();
+      const caption = getComputedStyle(root).getPropertyValue("--caption").trim();
       invoke("window_theme", { theme: followSystemTheme ? null : theme, caption }).catch((err) =>
         console.warn("[theme] title bar:", err),
       );

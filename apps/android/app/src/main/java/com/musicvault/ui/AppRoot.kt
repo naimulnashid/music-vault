@@ -48,9 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -71,6 +68,7 @@ import com.musicvault.domain.SmartKey
 import com.musicvault.domain.model.ThemeMode
 import com.musicvault.ui.components.LocalTrackActions
 import com.musicvault.ui.components.TrackActions
+import com.musicvault.ui.components.edgeLine
 import com.musicvault.ui.icons.BarChart
 import com.musicvault.ui.icons.DarkMode
 import com.musicvault.ui.icons.GridView
@@ -96,6 +94,7 @@ import com.musicvault.ui.theme.LocalOnyx
 import com.musicvault.ui.theme.frame
 import com.musicvault.ui.theme.frameEdge
 import com.musicvault.ui.theme.isDark
+import com.musicvault.ui.theme.topBar
 import java.net.URLDecoder
 import java.net.URLEncoder
 
@@ -491,13 +490,6 @@ fun AppRoot() {
     }
 }
 
-/** A hairline along a bar's edge, drawn over it so the bar keeps its height. */
-private fun Modifier.edgeLine(color: Color, top: Boolean) = drawWithContent {
-    drawContent()
-    val h = 1.dp.toPx()
-    drawRect(color, topLeft = Offset(0f, if (top) 0f else size.height - h), size = Size(size.width, h))
-}
-
 @Composable
 private fun TopBar(
     isTopLevel: Boolean,
@@ -517,7 +509,7 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .background(colors.frame)
+            .background(colors.topBar)
             .edgeLine(colors.frameEdge, top = false)
             .statusBarsPadding()
             .height(56.dp)

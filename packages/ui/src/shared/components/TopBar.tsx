@@ -64,7 +64,7 @@ export function TopBar() {
   };
 
   return (
-    <header className="mv-frame bg-frame border-b border-frame-edge h-16 shrink-0 flex items-center gap-2 md:gap-4 px-2 md:px-4 relative z-20">
+    <header className="mv-frame bg-topbar border-b border-frame-edge h-16 shrink-0 flex items-center gap-2 md:gap-4 px-2 md:px-4 relative z-20">
       <div className="flex items-center gap-1 md:w-[13.5rem] shrink-0">
         <IconButton label="Menu" size="md" onClick={toggleSidebar} className="md:hidden">
           <MenuIcon className="w-5 h-5" />
