@@ -15,7 +15,7 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, `v1.14.10`, `v1.14.11` and `v1.15.0`, all 2026-12-28, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, `v1.14.10`, `v1.14.11` and `v1.15.0`, all 2026-12-28, published the same way; `v1.15.1`, 2026-12-30, published the same way.
 
 ---
 
@@ -23,6 +23,13 @@
 
 ### Added
 - Landing page: the top bar marks the section being read.
+
+## [1.15.1] - 2026-12-30
+
+The bar you point at in a chart can be seen. Versions: 1.15.1 everywhere; Android `versionCode 30`. No migration.
+
+### Fixed
+- Windows and web: the band behind a hovered bar on the Stats page could hardly be seen, above all in the light theme.
 
 ## [1.15.0] - 2026-12-28
 
