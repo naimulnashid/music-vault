@@ -26,6 +26,12 @@ export const DEMO_ALBUMS: DemoAlbum[] = [
   { artist: "Lumen Drift", album: "Glass Orbit", genre: "Ambient", language: "Instrumental", country: "Norway", releaseDate: "2024-01-19", titles: ["Glass Orbit", "Aurora Field", "Slow Satellite", "Polar Night", "Driftwood"] },
   { artist: "Velvet Static", album: "Night Bus Radio", genre: "Synthwave", language: "English", country: "United Kingdom", releaseDate: "2022-11-04", titles: ["Night Bus Radio", "Neon Rain", "Last Train Out", "Overpass", "Midnight Mile"] },
   { artist: "Ana Ferreira", album: "Casa Azul", genre: "Bossa Nova", language: "Portuguese", country: "Brazil", releaseDate: "2018-03-09", titles: ["Casa Azul", "Manhã de Sal", "Varanda", "Samba Lento", "Céu de Abril"] },
+  { artist: "Mira Sol", album: "Moon Over Tiles", genre: "Electronic", language: "English", country: "Portugal", releaseDate: "2025-05-09", titles: ["Moon Over Tiles", "Slow Elevator", "Alfama at Two", "Glass of Water", "Undertow", "Every Window Lit"] },
+  { artist: "Tomas Elk Trio", album: "Winter Telephone", genre: "Jazz", language: "Instrumental", country: "Sweden", releaseDate: "2017-11-24", titles: ["Winter Telephone", "Snow on the Line", "Hold Music", "Wrong Number Waltz", "Call Me in March"] },
+  { artist: "Hana Mori", album: "Paper Umbrella", genre: "City Pop", language: "Japanese", country: "Japan", releaseDate: "2023-06-16", titles: ["紙の傘", "雨の駅", "Vinyl Weather", "午前二時の窓", "Crosswalk", "また明日"] },
+  { artist: "The Copper Kettles", album: "Songs for a Long Table and Other Slow Recipes from the Back Kitchen", genre: "Folk", language: "English", country: "United Kingdom", releaseDate: "2021-10-01", titles: ["Set One More Place", "Bread and Salt", "The Night We Missed the Last Ferry and Walked Home Along the Harbour Wall", "Kettle Song", "Plum Season", "Washing Up"] },
+  { artist: "Ritu Sen", album: "Kashphul", genre: "Classical", language: "Bangla", country: "Bangladesh", releaseDate: "2016-10-07", titles: ["কাশফুল", "শরতের আলো", "নৌকার ঘাট", "ভোরের রাগ", "ফেরা"] },
+  { artist: "Delta Arcade", album: "Coin Slot Summer", genre: "Chiptune", language: "Instrumental", country: "United States", releaseDate: "2024-07-12", titles: ["Coin Slot Summer", "Insert Player Two", "Boardwalk 8-Bit", "High Score", "Salt and Solder", "Low Battery", "Continue?"] },
 ];
 
 /** An album's file in demo-covers/ (DemoLibrary.kt names them the same way). */

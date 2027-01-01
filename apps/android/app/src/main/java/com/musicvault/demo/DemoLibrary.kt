@@ -64,6 +64,12 @@ class DemoLibrary @Inject constructor(
         DemoAlbum("Lumen Drift", "Glass Orbit", "Ambient", "Instrumental", "Norway", "2024-01-19", listOf("Glass Orbit", "Aurora Field", "Slow Satellite", "Polar Night", "Driftwood")),
         DemoAlbum("Velvet Static", "Night Bus Radio", "Synthwave", "English", "United Kingdom", "2022-11-04", listOf("Night Bus Radio", "Neon Rain", "Last Train Out", "Overpass", "Midnight Mile")),
         DemoAlbum("Ana Ferreira", "Casa Azul", "Bossa Nova", "Portuguese", "Brazil", "2018-03-09", listOf("Casa Azul", "Manhã de Sal", "Varanda", "Samba Lento", "Céu de Abril")),
+        DemoAlbum("Mira Sol", "Moon Over Tiles", "Electronic", "English", "Portugal", "2025-05-09", listOf("Moon Over Tiles", "Slow Elevator", "Alfama at Two", "Glass of Water", "Undertow", "Every Window Lit")),
+        DemoAlbum("Tomas Elk Trio", "Winter Telephone", "Jazz", "Instrumental", "Sweden", "2017-11-24", listOf("Winter Telephone", "Snow on the Line", "Hold Music", "Wrong Number Waltz", "Call Me in March")),
+        DemoAlbum("Hana Mori", "Paper Umbrella", "City Pop", "Japanese", "Japan", "2023-06-16", listOf("紙の傘", "雨の駅", "Vinyl Weather", "午前二時の窓", "Crosswalk", "また明日")),
+        DemoAlbum("The Copper Kettles", "Songs for a Long Table and Other Slow Recipes from the Back Kitchen", "Folk", "English", "United Kingdom", "2021-10-01", listOf("Set One More Place", "Bread and Salt", "The Night We Missed the Last Ferry and Walked Home Along the Harbour Wall", "Kettle Song", "Plum Season", "Washing Up")),
+        DemoAlbum("Ritu Sen", "Kashphul", "Classical", "Bangla", "Bangladesh", "2016-10-07", listOf("কাশফুল", "শরতের আলো", "নৌকার ঘাট", "ভোরের রাগ", "ফেরা")),
+        DemoAlbum("Delta Arcade", "Coin Slot Summer", "Chiptune", "Instrumental", "United States", "2024-07-12", listOf("Coin Slot Summer", "Insert Player Two", "Boardwalk 8-Bit", "High Score", "Salt and Solder", "Low Battery", "Continue?")),
     )
 
     /** Park–Miller: the same sequence on every run (and the same as the web demo's). */

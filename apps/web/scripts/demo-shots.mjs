@@ -26,7 +26,7 @@ const OUT = resolve(WEB, "..", "..", "docs", "screenshots");
 // `shows`: text only the loaded demo puts on that page. A heading is not enough:
 // an empty library has the same one.
 const SHOTS = [
-  { name: "library", path: "/", shows: (page) => page.locator("main").getByText(/^41 songs/) },
+  { name: "library", path: "/", shows: (page) => page.locator("main").getByText(/^76 songs/) },
   { name: "album", path: "/albums", click: "main >> text=Saltwater Hours", shows: (page) => page.locator("main").getByText("Static Bloom", { exact: true }) },
   // A smaller window, so the dialog is large enough to read where the image is scaled down.
   { name: "smart-playlist", path: "/", open: openSmartPlaylist, width: 1120, height: 700, shows: (page) => page.getByRole("dialog").getByText(/^[1-9]\d* songs match/) },

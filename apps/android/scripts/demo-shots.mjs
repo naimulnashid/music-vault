@@ -33,7 +33,7 @@ const SCRATCH = outFlag > 0 ? resolve(process.argv[outFlag + 1]) : null;
 
 // `shows`: text only the loaded demo puts on that screen, all of it needed.
 const SHOTS = [
-  { name: "library", shows: [/^41 songs/, /^Saltwater Hours$/] },
+  { name: "library", shows: [/^76 songs/, /^Saltwater Hours$/] },
   { name: "album", shows: [/\b6 songs\b/, /^Blue Room$/] },
   { name: "now-playing", shows: [/^Saltwater Hours$/, /^2:49$/, /^lyrics$/i] },
   { name: "statistics", shows: [/^Listening Time$/i, /^[1-9]\d*h \d+m$/, /^Saltwater Hours$/] },
