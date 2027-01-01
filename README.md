@@ -274,7 +274,7 @@ npm run desktop:test && npm run web:test      # app-level unit tests
 npm run vault:test                            # the vault function
 npm run desktop:build                         # the Rust tests embed the built frontend
 # Rust: audio, cache, database. The skipped test plays a tone through your speakers.
-cd apps/desktop/src-tauri && cargo test -- --skip plays_hires_tone_through_default_device
+npm run desktop:engine-test
 cd apps/android && ./gradlew testDebugUnitTest
 npm run web:e2e                               # Playwright (E2E_EMAIL/E2E_PASSWORD for signed-in flows)
 ```

@@ -25,6 +25,7 @@
     "vault:test": "vitest run --root supabase/functions",
     "vault:typecheck": "tsc -p supabase/functions",
     "desktop:test": "npm run test -w music-vault-desktop",
+    "desktop:engine-test": "npm run test:engine -w music-vault-desktop",
     "web:test": "npm run test -w music-vault-web",
     "site:dev": "npm run dev -w music-vault-site",
     "site:build": "npm run build -w music-vault-site",

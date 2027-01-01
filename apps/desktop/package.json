@@ -9,8 +9,10 @@
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "preview": "vite preview",
+    "pretauri": "node scripts/prune-target.mjs",
     "tauri": "tauri",
-    "test": "vitest run src"
+    "test": "vitest run src && node --test scripts/prune-target.test.mjs",
+    "test:engine": "node scripts/prune-target.mjs && cd src-tauri && cargo test --quiet -- --skip plays_hires_tone_through_default_device"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
