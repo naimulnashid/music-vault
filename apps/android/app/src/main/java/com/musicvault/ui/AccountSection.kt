@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -30,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -212,6 +214,7 @@ private fun AuthDialog(authViewModel: AuthViewModel, reauthEmail: String?, onDis
                     placeholder = { Text("Email") },
                     singleLine = true,
                     enabled = !busy,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
                 Spacer(Modifier.size(8.dp))
                 OutlinedTextField(
@@ -221,6 +224,8 @@ private fun AuthDialog(authViewModel: AuthViewModel, reauthEmail: String?, onDis
                     singleLine = true,
                     enabled = !busy,
                     visualTransformation = PasswordVisualTransformation(),
+                    // Dots alone do not stop a keyboard from suggesting, and learning, what is typed.
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 )
                 error?.let {
                     Spacer(Modifier.size(8.dp))

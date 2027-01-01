@@ -15,14 +15,22 @@
 > published the same way; `v1.6.0`, 2026-12-16, published the same way; `v1.7.0`, 2026-12-17, published the same way;
 > `v1.8.0`, `v1.9.0`, `v1.10.0`, `v1.11.0`, `v1.11.1` and `v1.12.0`, all 2026-12-22, published the same way;
 > `v1.13.0` and `v1.14.0`, both 2026-12-23, published the same way; `v1.14.1`, `v1.14.2`, `v1.14.3` and `v1.14.4`, all 2026-12-25,
-> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, `v1.14.10`, `v1.14.11` and `v1.15.0`, all 2026-12-28, published the same way; `v1.15.1`, 2026-12-30, published the same way.
+> published the same way; `v1.14.5` and `v1.14.6`, both 2026-12-26, published the same way; `v1.14.7` and `v1.14.8`, both 2026-12-27, published the same way; `v1.14.9`, `v1.14.10`, `v1.14.11` and `v1.15.0`, all 2026-12-28, published the same way; `v1.15.1`, 2026-12-30, published the same way; `v1.15.2`, 2027-01-01, published the same way.
 
 ---
 
 ## [Unreleased]
 
+## [1.15.2] - 2027-01-01
+
+Your password stays out of the phone keyboard's word list. Versions: 1.15.2 everywhere; Android `versionCode 31`. No migration.
+
 ### Added
 - Landing page: the top bar marks the section being read.
+
+### Fixed
+- Android: the sign-in password field tells the keyboard what it is, so the keyboard no longer suggests words there
+  and does not learn what you type. The email field brings up the keyboard with `@` on it.
 
 ## [1.15.1] - 2026-12-30
 
