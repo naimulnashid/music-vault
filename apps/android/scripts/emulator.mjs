@@ -79,7 +79,7 @@ export async function startEmulator() {
   const avd = process.env.MV_SHOTS_AVD || (avds.includes(DEFAULT_AVD) ? DEFAULT_AVD : avds[0]);
   if (!avd) throw new Error("No emulator is running and no AVD exists to start");
   const before = new Set(runningEmulators());
-  const proc = spawn(EMULATOR, ["-avd", avd, "-no-snapshot-load", "-no-snapshot-save", "-no-audio", "-no-boot-anim"], { stdio: "ignore", detached: true });
+  const proc = spawn(EMULATOR, ["-avd", avd, "-no-snapshot-load", "-no-snapshot-save", "-no-window", "-no-audio", "-no-boot-anim"], { stdio: "ignore", detached: true });
   proc.unref();
   for (let i = 0; i < 180; i++) {
     const serial = runningEmulators().find((s) => !before.has(s));
